@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/EnemyProjectile.gd" id="1_proj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_proj"]
+radius = 9.0
+
+[node name="EnemyProjectile" type="Area2D"]
+z_index = 7
+collision_layer = 0
+collision_mask = 11
+script = ExtResource("1_proj")
+
+[node name="OuterGlow" type="Polygon2D" parent="."]
+color = Color(0.62, 0.2, 0.82, 0.65)
+polygon = PackedVector2Array(0, -13, 10, -8, 13, 0, 10, 8, 0, 13, -10, 8, -13, 0, -10, -8)
+
+[node name="CoreOrb" type="Polygon2D" parent="."]
+color = Color(0.95, 0.68, 1, 0.96)
+polygon = PackedVector2Array(0, -7, 6, -3, 6, 3, 0, 7, -6, 3, -6, -3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_proj")

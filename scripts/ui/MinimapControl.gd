@@ -5,18 +5,24 @@ extends Control
 
 var map_size: Vector2 = Vector2(3200.0, 4220.0)
 var fog_barrier_y: float = 2700.0
+var safe_bg_color: Color = Color(0.45, 0.72, 0.43, 0.96)
+var danger_bg_color: Color = Color(0.14, 0.30, 0.19, 0.96)
 var river_rect: Rect2 = Rect2(2420.0, 1280.0, 130.0, 1400.0)
+var water_rects: Array = []
 var bridge_rects: Array = []
 var road_rects: Array = []
 var house_rects: Array = []
+var bamboo_rects: Array = []
 var landmark_rects: Array = []
 
 var tabib_node: Node2D = null
 var bahula_node: Node2D = null
 var patients_container: Node2D = null
+var seals_container: Node2D = null
 var herbs_container: Node2D = null
 var enemies_container: Node2D = null
 var north_gate_node: Node2D = null
+var alchemy_station_node: Node2D = null
 var camera_node: Camera2D = null
 
 var _blink_time: float = 0.0
@@ -32,22 +38,32 @@ func setup_minimap(config: Dictionary) -> void:
 		map_size = config["map_size"]
 	if config.has("fog_barrier_y"):
 		fog_barrier_y = float(config["fog_barrier_y"])
+	if config.has("safe_bg_color"):
+		safe_bg_color = config["safe_bg_color"]
+	if config.has("danger_bg_color"):
+		danger_bg_color = config["danger_bg_color"]
 	if config.has("river_rect"):
 		river_rect = config["river_rect"]
+	if config.has("water_rects"):
+		water_rects = config["water_rects"]
 	if config.has("bridge_rects"):
 		bridge_rects = config["bridge_rects"]
 	if config.has("road_rects"):
 		road_rects = config["road_rects"]
 	if config.has("house_rects"):
 		house_rects = config["house_rects"]
+	if config.has("bamboo_rects"):
+		bamboo_rects = config["bamboo_rects"]
 	if config.has("landmark_rects"):
 		landmark_rects = config["landmark_rects"]
 	tabib_node = config.get("tabib", null)
 	bahula_node = config.get("bahula", null)
 	patients_container = config.get("patients", null)
+	seals_container = config.get("seals", null)
 	herbs_container = config.get("herbs", null)
 	enemies_container = config.get("enemies", null)
 	north_gate_node = config.get("north_gate", null)
+	alchemy_station_node = config.get("alchemy_station", null)
 	camera_node = config.get("camera", null)
 	queue_redraw()
 
@@ -73,14 +89,19 @@ func _draw() -> void:
 	if size.x <= 2.0 or size.y <= 2.0:
 		return
 
-	# 1. Latar Zona Aman (Desa Pinggiran Girah - Selatan)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.45, 0.72, 0.43, 0.96), true)
+	# 1. Latar Zona Aman (Selatan)
+	draw_rect(Rect2(Vector2.ZERO, size), safe_bg_color, true)
 
-	# 2. Zona Hutan Liar 4x Luas (Utara)
+	# 2. Zona Hutan / Kabut Berbahaya (Utara)
 	var barrier_y_px: float = _to_mini(Vector2(0.0, fog_barrier_y)).y
-	draw_rect(Rect2(0.0, 0.0, size.x, barrier_y_px), Color(0.14, 0.30, 0.19, 0.96), true)
+	var north_col: Color = danger_bg_color
+	if not GameManager.use_safe_corridor and GameManager.north_gate_unlocked:
+		north_col = Color(0.24, 0.44, 0.30, 0.96)
+	draw_rect(Rect2(0.0, 0.0, size.x, barrier_y_px), north_col, true)
 
-	# 3. 4 Sub-Area / Landmark Hutan (bambu, reruntuhan, sarang babi, tepi sungai)
+	# 3. Sub-Area / Landmark & Rumpun Bambu
+	for bm in bamboo_rects:
+		draw_rect(_rect_to_mini(bm), Color(0.14, 0.32, 0.19, 0.85), true)
 	for lm in landmark_rects:
 		if typeof(lm) == TYPE_DICTIONARY and lm.has("rect") and lm.has("color"):
 			draw_rect(_rect_to_mini(lm["rect"]), lm["color"], true)
@@ -89,23 +110,36 @@ func _draw() -> void:
 	for r in road_rects:
 		draw_rect(_rect_to_mini(r), Color(0.76, 0.66, 0.48, 0.85), true)
 
-	# 5. Sungai Hutan & Jembatan Kayu
-	draw_rect(_rect_to_mini(river_rect), Color(0.22, 0.56, 0.86, 0.95), true)
+	# 5. Sungai / Sendang & Jembatan Kayu
+	if water_rects.is_empty():
+		if river_rect.size.x > 1.0 and river_rect.size.y > 1.0:
+			draw_rect(_rect_to_mini(river_rect), Color(0.22, 0.56, 0.86, 0.95), true)
+	else:
+		for wr in water_rects:
+			draw_rect(_rect_to_mini(wr), Color(0.22, 0.56, 0.86, 0.95), true)
 	for br in bridge_rects:
 		draw_rect(_rect_to_mini(br), Color(0.64, 0.43, 0.22, 1.0), true)
 
-	# 6. Rumah-rumah Pemukiman Desa
+	# 6. Rumah-rumah / Tenda Pengungsi / Posko
 	for hr in house_rects:
 		draw_rect(_rect_to_mini(hr), Color(0.48, 0.29, 0.16, 0.96), true)
 
-	# 7. Garis Batas Hutan & Tepi Koridor Jalan Setapak Aman (Terbuka lurus ke Gerbang Utara)
-	var corr_left_px: float = _to_mini(Vector2(GameManager.SAFE_CORRIDOR_MIN_X, 0.0)).x
-	var corr_right_px: float = _to_mini(Vector2(GameManager.SAFE_CORRIDOR_MAX_X, 0.0)).x
-	var border_col: Color = Color(0.92, 0.44, 0.24, 0.95)
-	draw_line(Vector2(0.0, barrier_y_px), Vector2(corr_left_px, barrier_y_px), border_col, 2.0)
-	draw_line(Vector2(corr_right_px, barrier_y_px), Vector2(size.x, barrier_y_px), border_col, 2.0)
-	draw_line(Vector2(corr_left_px, 0.0), Vector2(corr_left_px, barrier_y_px), border_col, 1.5)
-	draw_line(Vector2(corr_right_px, 0.0), Vector2(corr_right_px, barrier_y_px), border_col, 1.5)
+	if alchemy_station_node != null and is_instance_valid(alchemy_station_node):
+		var apos: Vector2 = _to_mini(alchemy_station_node.global_position)
+		draw_rect(Rect2(apos - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color(0.35, 0.9, 0.82, 0.95), true)
+
+	# 7. Garis Batas Hutan/Kabut (& Tepi Koridor Jalan Setapak Aman jika aktif di Stage 1)
+	if GameManager.use_safe_corridor:
+		var corr_left_px: float = _to_mini(Vector2(GameManager.safe_corridor_min_x, 0.0)).x
+		var corr_right_px: float = _to_mini(Vector2(GameManager.safe_corridor_max_x, 0.0)).x
+		var border_col: Color = Color(0.92, 0.44, 0.24, 0.95)
+		draw_line(Vector2(0.0, barrier_y_px), Vector2(corr_left_px, barrier_y_px), border_col, 2.0)
+		draw_line(Vector2(corr_right_px, barrier_y_px), Vector2(size.x, barrier_y_px), border_col, 2.0)
+		draw_line(Vector2(corr_left_px, 0.0), Vector2(corr_left_px, barrier_y_px), border_col, 1.5)
+		draw_line(Vector2(corr_right_px, 0.0), Vector2(corr_right_px, barrier_y_px), border_col, 1.5)
+	else:
+		var barrier_col: Color = Color(0.42, 0.92, 0.56, 0.85) if GameManager.north_gate_unlocked else Color(0.76, 0.36, 0.92, 0.95)
+		draw_line(Vector2(0.0, barrier_y_px), Vector2(size.x, barrier_y_px), barrier_col, 2.0)
 
 	# 8. Klaster Herbal Hutan (Titik Hijau)
 	if herbs_container != null:
@@ -166,6 +200,21 @@ func _draw() -> void:
 			else:
 				draw_circle(ppos, 4.6, Color(1.0, 0.88, 0.16, blink_alpha * 0.5))
 				draw_circle(ppos, 3.0, Color(1.0, 0.92, 0.2, blink_alpha))
+
+	# 12b. Titik Batu Segel Lipyakara (Ungu = Aktif, Emas/Hijau = Nonaktif)
+	if seals_container != null:
+		var seal_pulse: float = 0.65 + 0.35 * sin(_blink_time * 5.2)
+		for child in seals_container.get_children():
+			if not (child is Node2D):
+				continue
+			var spos: Vector2 = _to_mini(child.global_position)
+			var active_seal: bool = ("is_active" in child and bool(child.is_active))
+			if active_seal:
+				draw_circle(spos, 5.2, Color(0.76, 0.32, 0.98, seal_pulse * 0.55))
+				draw_circle(spos, 3.4, Color(0.84, 0.44, 1.0, 0.96))
+			else:
+				draw_circle(spos, 4.0, Color(0.95, 0.82, 0.24, 0.95))
+				draw_circle(spos, 2.2, Color(0.32, 0.92, 0.48, 1.0))
 
 	# 13. Penanda Mpu Bahula (Kotak Oranye-Merah Berbingkai Putih)
 	if bahula_node != null and is_instance_valid(bahula_node):

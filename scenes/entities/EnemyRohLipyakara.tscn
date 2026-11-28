@@ -1,0 +1,126 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/EnemyRohLipyakara.gd" id="1_roh"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 28.0
+
+[node name="EnemyRohLipyakara" type="CharacterBody2D"]
+z_index = 6
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_roh")
+
+[node name="ChargeLineIndicator" type="Node2D" parent="."]
+visible = false
+z_index = -1
+
+[node name="BeamOuter" type="ColorRect" parent="ChargeLineIndicator"]
+offset_left = 18.0
+offset_top = -14.0
+offset_right = 275.0
+offset_bottom = 14.0
+color = Color(0.98, 0.78, 0.12, 0.35)
+
+[node name="BeamCore" type="ColorRect" parent="ChargeLineIndicator"]
+offset_left = 18.0
+offset_top = -5.0
+offset_right = 270.0
+offset_bottom = 5.0
+color = Color(1, 0.95, 0.32, 0.85)
+
+[node name="BeamTip" type="Polygon2D" parent="ChargeLineIndicator"]
+color = Color(1, 0.94, 0.25, 0.95)
+polygon = PackedVector2Array(266, -15, 294, 0, 266, 15)
+
+[node name="YellowAuraGlow" type="Polygon2D" parent="."]
+visible = false
+z_index = -1
+color = Color(1, 0.9, 0.18, 0.55)
+polygon = PackedVector2Array(0, -34, 24, -22, 32, 0, 22, 24, 0, 32, -22, 24, -32, 0, -24, -22)
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 17)
+color = Color(0.05, 0.04, 0.12, 0.48)
+polygon = PackedVector2Array(-20, 0, -12, 8, 12, 8, 20, 0, 12, -6, -12, -6)
+
+[node name="BodyVisual" type="Polygon2D" parent="."]
+color = Color(0.18, 0.22, 0.42, 1)
+polygon = PackedVector2Array(-15, -16, 15, -16, 20, 16, 10, 22, 0, 15, -10, 22, -20, 16)
+
+[node name="SpectralRune" type="Polygon2D" parent="."]
+color = Color(0.45, 0.75, 0.98, 0.9)
+polygon = PackedVector2Array(0, -10, 8, 0, 0, 11, -8, 0)
+
+[node name="MaskVisual" type="Polygon2D" parent="."]
+position = Vector2(0, -19)
+color = Color(0.86, 0.84, 0.78, 1)
+polygon = PackedVector2Array(-10, -11, 10, -11, 12, 5, 0, 10, -12, 5)
+
+[node name="CrownVisual" type="Polygon2D" parent="."]
+position = Vector2(0, -31)
+color = Color(0.95, 0.76, 0.2, 1)
+polygon = PackedVector2Array(-12, 2, -6, -8, 0, -2, 6, -8, 12, 2)
+
+[node name="EyeLeft" type="ColorRect" parent="."]
+offset_left = -7.0
+offset_top = -21.0
+offset_right = -2.0
+offset_bottom = -16.0
+color = Color(1, 0.9, 0.22, 1)
+
+[node name="EyeRight" type="ColorRect" parent="."]
+offset_left = 2.0
+offset_top = -21.0
+offset_right = 7.0
+offset_bottom = -16.0
+color = Color(1, 0.9, 0.22, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="ChargeHitArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChargeHitArea"]
+shape = SubResource("CircleShape2D_hit")
+
+[node name="HpBarBg" type="ColorRect" parent="."]
+offset_left = -30.0
+offset_top = -46.0
+offset_right = 30.0
+offset_bottom = -39.0
+color = Color(0.12, 0.1, 0.2, 0.92)
+
+[node name="HpBarFill" type="ColorRect" parent="HpBarBg"]
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 7.0
+color = Color(1, 0.84, 0.2, 1)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -96.0
+offset_top = -66.0
+offset_right = 96.0
+offset_bottom = -46.0
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "Roh Penjaga Lipyakara"
+horizontal_alignment = 1
+
+[node name="StateHintLabel" type="Label" parent="."]
+offset_left = -110.0
+offset_top = -86.0
+offset_right = 110.0
+offset_bottom = -68.0
+theme_override_colors/font_outline_color = Color(0.14, 0.08, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 1

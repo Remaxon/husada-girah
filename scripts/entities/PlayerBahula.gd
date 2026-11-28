@@ -17,6 +17,7 @@ extends CharacterBody2D
 @export var follow_speed: float = 285.0
 @export var catchup_speed: float = 460.0
 @export var fog_stop_y: float = 2746.0
+@export var use_river_bridges: bool = true
 @export var river_x_left: float = 2385.0
 @export var river_x_right: float = 2585.0
 @export var river_min_y: float = 1260.0
@@ -35,6 +36,7 @@ var tabib_ref: Node2D = null
 var home_position: Vector2 = Vector2.ZERO
 var facing_dir: Vector2 = Vector2.UP
 var is_sprinting: bool = false
+var fog_cleared: bool = false
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
@@ -63,13 +65,23 @@ func _ready() -> void:
 	EventBus.active_character_changed.connect(_on_active_character_changed)
 	EventBus.bahula_retreated.connect(_on_bahula_retreated)
 	EventBus.bahula_retreat_cooldown_updated.connect(_on_retreat_cd_updated)
+	EventBus.all_patients_cured.connect(_on_all_patients_cured)
 	_refresh_visual_state()
 
 
-func setup_companion(tabib: Node2D, barrier_y: float) -> void:
+func setup_companion(tabib: Node2D, barrier_y: float, river_bridges_enabled: bool = true) -> void:
 	tabib_ref = tabib
 	safe_zone_y_threshold = barrier_y + 28.0
 	fog_stop_y = barrier_y + 46.0
+	use_river_bridges = river_bridges_enabled
+
+
+func is_invulnerable() -> bool:
+	return _dash_timer > 0.0 or _invuln_timer > 0.0
+
+
+func _on_all_patients_cured() -> void:
+	fog_cleared = true
 
 
 func _physics_process(delta: float) -> void:
@@ -164,16 +176,16 @@ func _process_follow_companion(delta: float) -> void:
 			behind_dir = -d.normalized()
 
 	var desired_pos: Vector2 = tabib_pos + behind_dir * follow_distance
-	var corr_min_x: float = GameManager.SAFE_CORRIDOR_MIN_X + 26.0
-	var corr_max_x: float = GameManager.SAFE_CORRIDOR_MAX_X - 26.0
+	var corr_min_x: float = GameManager.safe_corridor_min_x + 26.0
+	var corr_max_x: float = GameManager.safe_corridor_max_x - 26.0
 
-	# Jaga agar Mpu Bahula tetap di dalam Zona Aman (Desa / Koridor Jalan Setapak) saat mengikuti Tabib
-	if tabib_pos.y < GameManager.SAFE_VILLAGE_MIN_Y:
-		# Tabib sedang berjalan di koridor jalan setapak utama -> Bahula ikut sepanjang koridor
+	# Jaga agar Mpu Bahula tetap di dalam Zona Aman saat mengikuti Tabib
+	if GameManager.use_safe_corridor and tabib_pos.y < GameManager.safe_village_min_y:
+		# Stage 1: Tabib sedang berjalan di koridor jalan setapak utama -> Bahula ikut sepanjang koridor
 		desired_pos.x = clampf(desired_pos.x, corr_min_x, corr_max_x)
-	elif global_position.y >= fog_stop_y - 4.0:
-		# Tabib di Desa di luar jalur tengah -> Bahula berhenti sopan sebelum batas hutan
-		if desired_pos.x < corr_min_x or desired_pos.x > corr_max_x:
+	elif not fog_cleared and global_position.y >= fog_stop_y - 4.0:
+		# Tabib di zona aman di luar jalur koridor -> Bahula berhenti sopan sebelum batas kabut/hutan
+		if not GameManager.use_safe_corridor or desired_pos.x < corr_min_x or desired_pos.x > corr_max_x:
 			desired_pos.y = maxf(desired_pos.y, fog_stop_y)
 
 	var dist_to_tabib: float = global_position.distance_to(tabib_pos)
@@ -183,12 +195,12 @@ func _process_follow_companion(delta: float) -> void:
 		var away: Vector2 = (global_position - tabib_pos).normalized()
 		if away.length_squared() < 0.01:
 			away = behind_dir
-		if tabib_pos.y < GameManager.SAFE_VILLAGE_MIN_Y:
+		if GameManager.use_safe_corridor and tabib_pos.y < GameManager.safe_village_min_y:
 			away.x = 0.0
 			if absf(away.y) < 0.2:
 				away.y = 1.0
 			away = away.normalized()
-		elif global_position.y <= fog_stop_y + 4.0 and (global_position.x < corr_min_x or global_position.x > corr_max_x) and away.y < 0.0:
+		elif not fog_cleared and global_position.y <= fog_stop_y + 4.0 and (not GameManager.use_safe_corridor or global_position.x < corr_min_x or global_position.x > corr_max_x) and away.y < 0.0:
 			away.y = 0.25
 			away = away.normalized()
 		velocity = away * 145.0
@@ -237,7 +249,7 @@ func _process_follow_companion(delta: float) -> void:
 		speed = lerpf(115.0, base_follow, dist_nav / 50.0)
 
 	velocity = move_dir * speed
-	if tabib_pos.y >= GameManager.SAFE_VILLAGE_MIN_Y and (global_position.x < corr_min_x or global_position.x > corr_max_x):
+	if not fog_cleared and tabib_pos.y >= GameManager.safe_village_min_y and (not GameManager.use_safe_corridor or global_position.x < corr_min_x or global_position.x > corr_max_x):
 		if global_position.y >= fog_stop_y - 2.0 and velocity.y < 0.0 and global_position.y + velocity.y * delta < fog_stop_y:
 			velocity.y = 0.0
 
@@ -250,6 +262,8 @@ func _process_follow_companion(delta: float) -> void:
 
 
 func _resolve_bridge_waypoint(target_pos: Vector2) -> Vector2:
+	if not use_river_bridges:
+		return target_pos
 	# Bantu Mpu Bahula menyeberangi jembatan sungai hutan saat menyusul kembali ke desa
 	if global_position.y < river_min_y or global_position.y >= safe_zone_y_threshold:
 		return target_pos
@@ -374,8 +388,8 @@ func _on_bahula_retreated(_cooldown_sec: float) -> void:
 	_knockback_vel = Vector2.ZERO
 	if tabib_ref != null and is_instance_valid(tabib_ref):
 		var safe_retreat: Vector2 = tabib_ref.global_position + Vector2(0.0, 56.0)
-		if tabib_ref.global_position.y < GameManager.SAFE_VILLAGE_MIN_Y:
-			safe_retreat.x = clampf(tabib_ref.global_position.x, GameManager.SAFE_CORRIDOR_MIN_X + 28.0, GameManager.SAFE_CORRIDOR_MAX_X - 28.0)
+		if GameManager.use_safe_corridor and tabib_ref.global_position.y < GameManager.safe_village_min_y:
+			safe_retreat.x = clampf(tabib_ref.global_position.x, GameManager.safe_corridor_min_x + 28.0, GameManager.safe_corridor_max_x - 28.0)
 		else:
 			safe_retreat = tabib_ref.global_position + Vector2(-64.0, 24.0)
 			safe_retreat.y = maxf(safe_retreat.y, fog_stop_y + 12.0)

@@ -8,10 +8,13 @@ signal cauldron_button_pressed()
 signal switch_button_pressed()
 signal pause_button_pressed()
 signal retry_stage_requested()
+signal simulate_patient_requested()
 
 const MinimapControlScript = preload("res://scripts/ui/MinimapControl.gd")
+const PortraitControlScript = preload("res://scripts/ui/CharacterPortraitControl.gd")
 
 var _char_panel: PanelContainer
+var _char_portrait: Control
 var _char_name_label: Label
 var _char_controls_label: Label
 var _bahula_hp_bar: ProgressBar
@@ -23,10 +26,19 @@ var _plague_label: Label
 var _plague_bar: ProgressBar
 var _plague_bar_fill_style: StyleBoxFlat
 var _patient_counter_label: Label
+var _seal_counter_label: Label
 
 var _score_label: Label
 var _streak_label: Label
+var _seal_hud_btn: Button
+var _seal_mission_strip: PanelContainer
+var _seal_strip_badges: Array[PanelContainer] = []
+var _seal_strip_labels: Array[Label] = []
+var _seal_rate_label: Label
+var _sim_bar: PanelContainer
 
+var _minimap_title_label: Label
+var _minimap_legend_label: Label
 var _minimap_control: Control
 var _diag_list_vbox: VBoxContainer
 var _prompt_panel: PanelContainer
@@ -41,10 +53,34 @@ var _herbs_flow: HFlowContainer
 var _potions_hbox: HBoxContainer
 
 var _pause_overlay: Control
+var _pause_retry_btn: Button
+var _pause_stage1_btn: Button
+var _pause_stage2_btn: Button
+var _pause_stage3_btn: Button
+var _seal_detail_overlay: Control
+var _seal_detail_cards_vbox: VBoxContainer
+var _seal_detail_rate_label: Label
+var _inventory_overlay: Control
+var _inventory_list_vbox: VBoxContainer
+var _inventory_hint_label: Label
+var _ratna_dialog_overlay: Control
+var _ratna_dialog_label: Label
+var _ratna_page_label: Label
+var _ratna_next_btn: Button
+var _ratna_page_idx: int = 0
+const RATNA_DIALOG_PAGES: Array[String] = [
+	"\"Bahula, Tabib Wira... tiga batu segel itu menjadi sumber kutukan yang menyelimuti pedepokan. Nonaktifkan segelnya dan gunakan herbal sakral untuk menyelamatkan warga.\"",
+	"\"Setiap Batu Segel Lipyakara yang kamu padamkan (ungu -> emas/hijau) akan memperlambat laju Wabah Meter secara permanen! Namun waspadai Murid Teluh Girah dengan proyektil kabut kembarnya serta Roh Penjaga Lipyakara yang menyala kuning sebelum menerjang lurus.\"",
+	"\"Warga yang terbelenggu Kutukan Kabut membutuhkan gabungan [Penawar Racun / detoks] dan herbal sakral [Penawar Suci / suci_teluh] seperti Daun Bidara, Kayu Cendana, dan Bunga Kenanga — dibantu Temu Putih, Pasak Bumi, atau Kulit Pule. Hati-hati terhadap Biji Kecubung yang beracun!\""
+]
 var _end_overlay: Control
 var _end_title_label: Label
 var _end_stars_label: Label
 var _end_body_label: Label
+var _end_primary_btn: Button
+var _end_secondary_btn: Button
+var _end_primary_action: String = "retry"
+var _end_secondary_action: String = "retry"
 
 
 func _ready() -> void:
@@ -54,6 +90,10 @@ func _ready() -> void:
 
 
 func setup_minimap(config: Dictionary) -> void:
+	if _minimap_title_label != null and config.has("minimap_title"):
+		_minimap_title_label.text = String(config["minimap_title"])
+	if _minimap_legend_label != null and config.has("minimap_legend"):
+		_minimap_legend_label.text = String(config["minimap_legend"])
 	if _minimap_control != null and _minimap_control.has_method("setup_minimap"):
 		_minimap_control.setup_minimap(config)
 
@@ -75,6 +115,10 @@ func _connect_signals() -> void:
 	EventBus.patient_diagnosed.connect(_on_patient_diagnosed)
 	EventBus.patient_cured.connect(_on_patient_cured)
 	EventBus.all_patients_cured.connect(_on_all_patients_cured)
+	EventBus.seal_state_changed.connect(_on_seal_state_changed)
+	EventBus.seal_panel_requested.connect(open_seal_detail_modal)
+	EventBus.inventory_panel_requested.connect(open_inventory_modal)
+	EventBus.ratna_dialog_requested.connect(open_ratna_dialog)
 	EventBus.interaction_prompt_changed.connect(_on_prompt_changed)
 	EventBus.feedback_requested.connect(_on_feedback_requested)
 	EventBus.bahula_hp_changed.connect(_on_bahula_hp_changed)
@@ -87,10 +131,26 @@ func _connect_signals() -> void:
 func set_pause_overlay_visible(is_open: bool) -> void:
 	if _pause_overlay != null:
 		_pause_overlay.visible = is_open
+	if is_open:
+		_refresh_pause_buttons()
 
 
 func is_pause_overlay_visible() -> bool:
 	return _pause_overlay != null and _pause_overlay.visible
+
+
+func is_submodal_open() -> bool:
+	return (
+		(_seal_detail_overlay != null and _seal_detail_overlay.visible)
+		or (_inventory_overlay != null and _inventory_overlay.visible)
+		or (_ratna_dialog_overlay != null and _ratna_dialog_overlay.visible)
+	)
+
+
+func close_active_submodal() -> void:
+	close_seal_detail_modal()
+	close_inventory_modal()
+	close_ratna_dialog()
 
 
 func _refresh_all() -> void:
@@ -100,9 +160,11 @@ func _refresh_all() -> void:
 	_on_bahula_hp_changed(GameManager.bahula_hp, GameManager.bahula_max_hp)
 	_on_bahula_pouch_changed(GameManager.get_bahula_pouch_total(), GameManager.bahula_expedition_pouch)
 	_on_patient_cured("", GameManager.cured_patients, GameManager.total_patients)
+	_refresh_seal_hud()
 	_refresh_inventory()
 	_refresh_potions()
 	_refresh_diagnosis_panel()
+	_refresh_pause_buttons()
 
 
 func _build_hud() -> void:
@@ -124,12 +186,22 @@ func _build_hud() -> void:
 
 	# --- Kiri Atas: Karakter Aktif, HP Bahula & Kantong Ekspedisi Bahula ---
 	_char_panel = PanelContainer.new()
-	_char_panel.custom_minimum_size = Vector2(395, 0)
+	_char_panel.custom_minimum_size = Vector2(445, 0)
 	top_hbox.add_child(_char_panel)
 
+	var char_row: HBoxContainer = HBoxContainer.new()
+	char_row.add_theme_constant_override("separation", 8)
+	_char_panel.add_child(char_row)
+
+	_char_portrait = PortraitControlScript.new()
+	_char_portrait.custom_minimum_size = Vector2(54, 54)
+	_char_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	char_row.add_child(_char_portrait)
+
 	var char_vbox: VBoxContainer = VBoxContainer.new()
+	char_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	char_vbox.add_theme_constant_override("separation", 2)
-	_char_panel.add_child(char_vbox)
+	char_row.add_child(char_vbox)
 
 	var char_top: HBoxContainer = HBoxContainer.new()
 	char_vbox.add_child(char_top)
@@ -208,6 +280,12 @@ func _build_hud() -> void:
 	_patient_counter_label.add_theme_color_override("font_color", Color(0.68, 0.96, 0.72))
 	plague_top.add_child(_patient_counter_label)
 
+	_seal_counter_label = Label.new()
+	_seal_counter_label.visible = false
+	_seal_counter_label.add_theme_font_size_override("font_size", 13)
+	_seal_counter_label.add_theme_color_override("font_color", Color(0.88, 0.68, 1.0))
+	plague_top.add_child(_seal_counter_label)
+
 	_plague_bar = ProgressBar.new()
 	_plague_bar.custom_minimum_size = Vector2(0, 20)
 	_plague_bar.max_value = 100.0
@@ -220,7 +298,7 @@ func _build_hud() -> void:
 
 	# --- Kanan Tengah-Atas: Skor & Pintasan ---
 	var right_panel: PanelContainer = PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(248, 0)
+	right_panel.custom_minimum_size = Vector2(276, 0)
 	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.17, 0.11, 0.08, 0.92), Color(0.83, 0.63, 0.09), 2, 8))
 	top_hbox.add_child(right_panel)
 
@@ -266,6 +344,23 @@ func _build_hud() -> void:
 	top_cauldron_btn.pressed.connect(func() -> void: cauldron_button_pressed.emit())
 	util_row.add_child(top_cauldron_btn)
 
+	var inv_btn: Button = Button.new()
+	inv_btn.text = "[I] Herbal"
+	inv_btn.focus_mode = Control.FOCUS_NONE
+	inv_btn.add_theme_font_size_override("font_size", 11)
+	inv_btn.add_theme_stylebox_override("normal", _make_box(Color(0.26, 0.38, 0.18), Color(0.72, 0.9, 0.45), 1, 5))
+	inv_btn.pressed.connect(open_inventory_modal)
+	util_row.add_child(inv_btn)
+
+	_seal_hud_btn = Button.new()
+	_seal_hud_btn.text = "[M] Segel"
+	_seal_hud_btn.visible = false
+	_seal_hud_btn.focus_mode = Control.FOCUS_NONE
+	_seal_hud_btn.add_theme_font_size_override("font_size", 11)
+	_seal_hud_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.16, 0.46), Color(0.84, 0.56, 0.98), 1, 5))
+	_seal_hud_btn.pressed.connect(open_seal_detail_modal)
+	util_row.add_child(_seal_hud_btn)
+
 	var pause_btn: Button = Button.new()
 	pause_btn.text = "[Esc]"
 	pause_btn.focus_mode = Control.FOCUS_NONE
@@ -289,12 +384,12 @@ func _build_hud() -> void:
 	mini_vbox.add_theme_constant_override("separation", 3)
 	mini_panel.add_child(mini_vbox)
 
-	var mini_title: Label = Label.new()
-	mini_title.text = "PETA GIRAH & HUTAN (U↑)"
-	mini_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mini_title.add_theme_font_size_override("font_size", 10)
-	mini_title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.52))
-	mini_vbox.add_child(mini_title)
+	_minimap_title_label = Label.new()
+	_minimap_title_label.text = "PETA GIRAH & HUTAN (U↑)"
+	_minimap_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_minimap_title_label.add_theme_font_size_override("font_size", 10)
+	_minimap_title_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.52))
+	mini_vbox.add_child(_minimap_title_label)
 
 	_minimap_control = MinimapControlScript.new()
 	_minimap_control.custom_minimum_size = Vector2(152, 186)
@@ -302,12 +397,12 @@ func _build_hud() -> void:
 	_minimap_control.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mini_vbox.add_child(_minimap_control)
 
-	var mini_legend: Label = Label.new()
-	mini_legend.text = "Hijau:Herbal Merah:Buas Kuning:Warga"
-	mini_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mini_legend.add_theme_font_size_override("font_size", 8)
-	mini_legend.add_theme_color_override("font_color", Color(0.88, 0.84, 0.72))
-	mini_vbox.add_child(mini_legend)
+	_minimap_legend_label = Label.new()
+	_minimap_legend_label.text = "Hijau:Herbal Merah:Buas Kuning:Warga"
+	_minimap_legend_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_minimap_legend_label.add_theme_font_size_override("font_size", 8)
+	_minimap_legend_label.add_theme_color_override("font_color", Color(0.88, 0.84, 0.72))
+	mini_vbox.add_child(_minimap_legend_label)
 
 	# ===================== PANEL CATATAN DIAGNOSA (DI BAWAH MINIMAP) =====================
 	var diag_panel: PanelContainer = PanelContainer.new()
@@ -475,8 +570,436 @@ func _build_hud() -> void:
 	pot_vbox.add_child(_potions_hbox)
 
 	# ===================== OVERLAY JEDA (PAUSE) & MENANG / KALAH =====================
+	_build_seal_mission_strip(root)
+	_build_seal_detail_overlay(root)
+	_build_inventory_overlay(root)
+	_build_ratna_dialog_overlay(root)
 	_build_pause_overlay(root)
 	_build_end_overlay(root)
+
+
+func _build_seal_mission_strip(parent: Control) -> void:
+	_seal_mission_strip = PanelContainer.new()
+	_seal_mission_strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_seal_mission_strip.offset_left = 12.0
+	_seal_mission_strip.offset_top = 106.0
+	_seal_mission_strip.offset_right = -192.0
+	_seal_mission_strip.offset_bottom = 142.0
+	_seal_mission_strip.visible = false
+	_seal_mission_strip.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.11, 0.24, 0.94), Color(0.76, 0.46, 0.95), 2, 7))
+	parent.add_child(_seal_mission_strip)
+
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_seal_mission_strip.add_child(row)
+
+	var hdr: Label = Label.new()
+	hdr.text = "SEGEL LIPYAKARA:"
+	hdr.add_theme_font_size_override("font_size", 11)
+	hdr.add_theme_color_override("font_color", Color(0.95, 0.84, 1.0))
+	row.add_child(hdr)
+
+	_seal_strip_badges.clear()
+	_seal_strip_labels.clear()
+	for idx in range(1, 4):
+		var badge: PanelContainer = PanelContainer.new()
+		badge.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.14, 0.48), Color(0.84, 0.45, 1.0), 2, 5))
+		var blbl: Label = Label.new()
+		blbl.text = "Segel %d: Aktif" % idx
+		blbl.add_theme_font_size_override("font_size", 11)
+		blbl.add_theme_color_override("font_color", Color(0.98, 0.86, 1.0))
+		badge.add_child(blbl)
+		row.add_child(badge)
+		_seal_strip_badges.append(badge)
+		_seal_strip_labels.append(blbl)
+
+	_seal_rate_label = Label.new()
+	_seal_rate_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seal_rate_label.text = "Laju Wabah: 100% (Segel nonaktif melambatkan Wabah!)"
+	_seal_rate_label.clip_text = true
+	_seal_rate_label.add_theme_font_size_override("font_size", 11)
+	_seal_rate_label.add_theme_color_override("font_color", Color(0.98, 0.9, 0.62))
+	row.add_child(_seal_rate_label)
+
+	var detail_btn: Button = Button.new()
+	detail_btn.text = "Misi Segel"
+	detail_btn.focus_mode = Control.FOCUS_NONE
+	detail_btn.add_theme_font_size_override("font_size", 11)
+	detail_btn.add_theme_stylebox_override("normal", _make_box(Color(0.42, 0.18, 0.56), Color(0.92, 0.72, 1.0), 1, 5))
+	detail_btn.pressed.connect(open_seal_detail_modal)
+	row.add_child(detail_btn)
+
+	var ratna_btn: Button = Button.new()
+	ratna_btn.text = "Dialog Ratna"
+	ratna_btn.focus_mode = Control.FOCUS_NONE
+	ratna_btn.add_theme_font_size_override("font_size", 11)
+	ratna_btn.add_theme_stylebox_override("normal", _make_box(Color(0.16, 0.36, 0.42), Color(0.65, 0.92, 0.96), 1, 5))
+	ratna_btn.pressed.connect(open_ratna_dialog)
+	row.add_child(ratna_btn)
+
+	var sim_toggle_btn: Button = Button.new()
+	sim_toggle_btn.text = "Simulasi ▾"
+	sim_toggle_btn.focus_mode = Control.FOCUS_NONE
+	sim_toggle_btn.add_theme_font_size_override("font_size", 11)
+	sim_toggle_btn.add_theme_stylebox_override("normal", _make_box(Color(0.38, 0.28, 0.12), Color(0.94, 0.76, 0.26), 1, 5))
+	sim_toggle_btn.pressed.connect(func() -> void:
+		if _sim_bar != null:
+			_sim_bar.visible = not _sim_bar.visible
+	)
+	row.add_child(sim_toggle_btn)
+
+	# Panel Simulasi Ringkas Stage 3 (bisa dibuka lewat tombol Simulasi)
+	_sim_bar = PanelContainer.new()
+	_sim_bar.anchor_left = 0.5
+	_sim_bar.anchor_right = 0.5
+	_sim_bar.offset_left = -295.0
+	_sim_bar.offset_top = 146.0
+	_sim_bar.offset_right = 295.0
+	_sim_bar.offset_bottom = 182.0
+	_sim_bar.visible = false
+	_sim_bar.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.11, 0.08, 0.95), Color(0.92, 0.74, 0.24), 2, 7))
+	parent.add_child(_sim_bar)
+
+	var sim_row: HBoxContainer = HBoxContainer.new()
+	sim_row.add_theme_constant_override("separation", 8)
+	_sim_bar.add_child(sim_row)
+
+	var sim_lbl: Label = Label.new()
+	sim_lbl.text = "SIMULASI STAGE 3:"
+	sim_lbl.add_theme_font_size_override("font_size", 11)
+	sim_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+	sim_row.add_child(sim_lbl)
+
+	var sim_pat_btn: Button = Button.new()
+	sim_pat_btn.text = "+1 Pasien Sembuh"
+	sim_pat_btn.focus_mode = Control.FOCUS_NONE
+	sim_pat_btn.add_theme_font_size_override("font_size", 11)
+	sim_pat_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.44, 0.25), Color(0.55, 0.92, 0.62), 1, 5))
+	sim_pat_btn.pressed.connect(func() -> void: simulate_patient_requested.emit())
+	sim_row.add_child(sim_pat_btn)
+
+	var sim_seal_btn: Button = Button.new()
+	sim_seal_btn.text = "+1 Segel Nonaktif"
+	sim_seal_btn.focus_mode = Control.FOCUS_NONE
+	sim_seal_btn.add_theme_font_size_override("font_size", 11)
+	sim_seal_btn.add_theme_stylebox_override("normal", _make_box(Color(0.38, 0.22, 0.5), Color(0.88, 0.66, 1.0), 1, 5))
+	sim_seal_btn.pressed.connect(_on_sim_seal_pressed)
+	sim_row.add_child(sim_seal_btn)
+
+	var sim_win_btn: Button = Button.new()
+	sim_win_btn.text = "Buka Stage Clear"
+	sim_win_btn.focus_mode = Control.FOCUS_NONE
+	sim_win_btn.add_theme_font_size_override("font_size", 11)
+	sim_win_btn.add_theme_stylebox_override("normal", _make_box(Color(0.45, 0.34, 0.1), Color(1.0, 0.86, 0.3), 1, 5))
+	sim_win_btn.pressed.connect(func() -> void: GameManager.trigger_stage_clear_simulation())
+	sim_row.add_child(sim_win_btn)
+
+
+func _build_seal_detail_overlay(parent: Control) -> void:
+	_seal_detail_overlay = ColorRect.new()
+	_seal_detail_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_seal_detail_overlay.color = Color(0.05, 0.03, 0.08, 0.78)
+	_seal_detail_overlay.visible = false
+	parent.add_child(_seal_detail_overlay)
+
+	var box: PanelContainer = PanelContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.5
+	box.anchor_bottom = 0.5
+	box.offset_left = -360.0
+	box.offset_right = 360.0
+	box.offset_top = -255.0
+	box.offset_bottom = 255.0
+	box.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.1, 0.22, 0.98), Color(0.82, 0.54, 0.96), 3, 12))
+	_seal_detail_overlay.add_child(box)
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	box.add_child(v)
+
+	var hdr_row: HBoxContainer = HBoxContainer.new()
+	v.add_child(hdr_row)
+
+	var title_lbl: Label = Label.new()
+	title_lbl.text = "MISI BATU SEGEL KITAB LIPYAKARA (STAGE 3)"
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.add_theme_font_size_override("font_size", 19)
+	title_lbl.add_theme_color_override("font_color", Color(0.96, 0.86, 1.0))
+	hdr_row.add_child(title_lbl)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = " [X] Tutup "
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.add_theme_stylebox_override("normal", _make_box(Color(0.5, 0.18, 0.2), Color(0.95, 0.65, 0.6), 1, 6))
+	close_btn.pressed.connect(close_seal_detail_modal)
+	hdr_row.add_child(close_btn)
+
+	var info_box: PanelContainer = PanelContainer.new()
+	info_box.add_theme_stylebox_override("panel", _make_box(Color(0.22, 0.14, 0.28), Color(0.92, 0.76, 0.24), 1, 8))
+	v.add_child(info_box)
+
+	_seal_detail_rate_label = Label.new()
+	_seal_detail_rate_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_seal_detail_rate_label.add_theme_font_size_override("font_size", 13)
+	_seal_detail_rate_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
+	info_box.add_child(_seal_detail_rate_label)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+
+	_seal_detail_cards_vbox = VBoxContainer.new()
+	_seal_detail_cards_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seal_detail_cards_vbox.add_theme_constant_override("separation", 8)
+	scroll.add_child(_seal_detail_cards_vbox)
+
+	var sim_footer: HBoxContainer = HBoxContainer.new()
+	sim_footer.add_theme_constant_override("separation", 8)
+	v.add_child(sim_footer)
+
+	var s_seal_btn: Button = Button.new()
+	s_seal_btn.text = "Simulasi +1 Segel Nonaktif"
+	s_seal_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_seal_btn.focus_mode = Control.FOCUS_NONE
+	s_seal_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.2, 0.48), Color(0.88, 0.65, 1.0), 1, 6))
+	s_seal_btn.pressed.connect(_on_sim_seal_pressed)
+	sim_footer.add_child(s_seal_btn)
+
+	var s_pat_btn: Button = Button.new()
+	s_pat_btn.text = "Simulasi +1 Pasien Sembuh"
+	s_pat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_pat_btn.focus_mode = Control.FOCUS_NONE
+	s_pat_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.44, 0.25), Color(0.55, 0.92, 0.62), 1, 6))
+	s_pat_btn.pressed.connect(func() -> void: simulate_patient_requested.emit())
+	sim_footer.add_child(s_pat_btn)
+
+	var s_win_btn: Button = Button.new()
+	s_win_btn.text = "Simulasi Stage Clear"
+	s_win_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_win_btn.focus_mode = Control.FOCUS_NONE
+	s_win_btn.add_theme_stylebox_override("normal", _make_box(Color(0.45, 0.34, 0.1), Color(1.0, 0.85, 0.28), 1, 6))
+	s_win_btn.pressed.connect(func() -> void:
+		close_seal_detail_modal()
+		GameManager.trigger_stage_clear_simulation()
+	)
+	sim_footer.add_child(s_win_btn)
+
+
+func _build_inventory_overlay(parent: Control) -> void:
+	_inventory_overlay = ColorRect.new()
+	_inventory_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_inventory_overlay.color = Color(0.05, 0.04, 0.02, 0.78)
+	_inventory_overlay.visible = false
+	parent.add_child(_inventory_overlay)
+
+	var box: PanelContainer = PanelContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.5
+	box.anchor_bottom = 0.5
+	box.offset_left = -410.0
+	box.offset_right = 410.0
+	box.offset_top = -275.0
+	box.offset_bottom = 275.0
+	box.add_theme_stylebox_override("panel", _make_box(Color(0.17, 0.11, 0.07, 0.98), Color(0.84, 0.66, 0.14), 3, 12))
+	_inventory_overlay.add_child(box)
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	box.add_child(v)
+
+	var hdr: HBoxContainer = HBoxContainer.new()
+	v.add_child(hdr)
+
+	var tlbl: Label = Label.new()
+	tlbl.text = "INVENTARIS HERBAL & TAG EFEK (STAGE 1–3)"
+	tlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tlbl.add_theme_font_size_override("font_size", 19)
+	tlbl.add_theme_color_override("font_color", Color(0.98, 0.88, 0.5))
+	hdr.add_child(tlbl)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = " [X] Tutup "
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.add_theme_stylebox_override("normal", _make_box(Color(0.52, 0.18, 0.16), Color(0.95, 0.62, 0.5), 1, 6))
+	close_btn.pressed.connect(close_inventory_modal)
+	hdr.add_child(close_btn)
+
+	_inventory_hint_label = Label.new()
+	_inventory_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inventory_hint_label.add_theme_font_size_override("font_size", 12)
+	_inventory_hint_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.76))
+	v.add_child(_inventory_hint_label)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+
+	_inventory_list_vbox = VBoxContainer.new()
+	_inventory_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inventory_list_vbox.add_theme_constant_override("separation", 6)
+	scroll.add_child(_inventory_list_vbox)
+
+	var footer: HBoxContainer = HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 10)
+	v.add_child(footer)
+
+	var go_kuali_btn: Button = Button.new()
+	go_kuali_btn.text = "Buka Kuali / Meja Alkimia (R)"
+	go_kuali_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go_kuali_btn.focus_mode = Control.FOCUS_NONE
+	go_kuali_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.42, 0.34), Color(0.55, 0.92, 0.78), 1, 6))
+	go_kuali_btn.pressed.connect(func() -> void:
+		close_inventory_modal()
+		cauldron_button_pressed.emit()
+	)
+	footer.add_child(go_kuali_btn)
+
+	var go_lontar_btn: Button = Button.new()
+	go_lontar_btn.text = "Buka Buku Lontar Usada (L)"
+	go_lontar_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go_lontar_btn.focus_mode = Control.FOCUS_NONE
+	go_lontar_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.24, 0.12), Color(0.92, 0.76, 0.24), 1, 6))
+	go_lontar_btn.pressed.connect(func() -> void:
+		close_inventory_modal()
+		lontar_button_pressed.emit()
+	)
+	footer.add_child(go_lontar_btn)
+
+
+func _build_ratna_dialog_overlay(parent: Control) -> void:
+	_ratna_dialog_overlay = ColorRect.new()
+	_ratna_dialog_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ratna_dialog_overlay.color = Color(0.06, 0.04, 0.11, 0.84)
+	_ratna_dialog_overlay.visible = false
+	parent.add_child(_ratna_dialog_overlay)
+
+	var mist_sky: ColorRect = ColorRect.new()
+	mist_sky.anchor_left = 0.5
+	mist_sky.anchor_right = 0.5
+	mist_sky.anchor_top = 0.5
+	mist_sky.anchor_bottom = 0.5
+	mist_sky.offset_left = -410.0
+	mist_sky.offset_right = 410.0
+	mist_sky.offset_top = -230.0
+	mist_sky.offset_bottom = 220.0
+	mist_sky.color = Color(0.11, 0.09, 0.19, 1.0)
+	_ratna_dialog_overlay.add_child(mist_sky)
+
+	var temple_silhouette_left: ColorRect = ColorRect.new()
+	temple_silhouette_left.offset_left = 40.0
+	temple_silhouette_left.offset_top = 60.0
+	temple_silhouette_left.offset_right = 150.0
+	temple_silhouette_left.offset_bottom = 250.0
+	temple_silhouette_left.color = Color(0.18, 0.14, 0.28, 0.9)
+	mist_sky.add_child(temple_silhouette_left)
+
+	var temple_silhouette_mid: ColorRect = ColorRect.new()
+	temple_silhouette_mid.offset_left = 290.0
+	temple_silhouette_mid.offset_top = 34.0
+	temple_silhouette_mid.offset_right = 530.0
+	temple_silhouette_mid.offset_bottom = 250.0
+	temple_silhouette_mid.color = Color(0.16, 0.12, 0.25, 0.92)
+	mist_sky.add_child(temple_silhouette_mid)
+
+	var mist_band_upper: ColorRect = ColorRect.new()
+	mist_band_upper.offset_top = 120.0
+	mist_band_upper.offset_right = 820.0
+	mist_band_upper.offset_bottom = 240.0
+	mist_band_upper.color = Color(0.38, 0.22, 0.54, 0.36)
+	mist_sky.add_child(mist_band_upper)
+
+	var backdrop_lbl: Label = Label.new()
+	backdrop_lbl.offset_left = 20.0
+	backdrop_lbl.offset_top = 18.0
+	backdrop_lbl.offset_right = 800.0
+	backdrop_lbl.offset_bottom = 52.0
+	backdrop_lbl.text = "SEKITAR PEDEPOKAN GIRAH — LORONG BERKABUT"
+	backdrop_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	backdrop_lbl.add_theme_font_size_override("font_size", 15)
+	backdrop_lbl.add_theme_color_override("font_color", Color(0.92, 0.82, 1.0, 0.85))
+	mist_sky.add_child(backdrop_lbl)
+
+	var dialog_panel: PanelContainer = PanelContainer.new()
+	dialog_panel.anchor_left = 0.5
+	dialog_panel.anchor_right = 0.5
+	dialog_panel.anchor_top = 0.5
+	dialog_panel.anchor_bottom = 0.5
+	dialog_panel.offset_left = -390.0
+	dialog_panel.offset_right = 390.0
+	dialog_panel.offset_top = -135.0
+	dialog_panel.offset_bottom = 200.0
+	dialog_panel.add_theme_stylebox_override("panel", _make_box(Color(0.17, 0.11, 0.14, 0.98), Color(0.92, 0.76, 0.28), 3, 12))
+	_ratna_dialog_overlay.add_child(dialog_panel)
+
+	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 16)
+	dialog_panel.add_child(hbox)
+
+	var portrait_col: VBoxContainer = VBoxContainer.new()
+	portrait_col.add_theme_constant_override("separation", 6)
+	hbox.add_child(portrait_col)
+
+	var ratna_portrait: Control = PortraitControlScript.new()
+	ratna_portrait.portrait_id = "ratna"
+	ratna_portrait.custom_minimum_size = Vector2(124, 124)
+	portrait_col.add_child(ratna_portrait)
+
+	var name_badge: PanelContainer = PanelContainer.new()
+	name_badge.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.34, 0.38), Color(0.92, 0.76, 0.28), 1, 6))
+	portrait_col.add_child(name_badge)
+	var name_lbl: Label = Label.new()
+	name_lbl.text = "RATNA\nMANGGALI"
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 12)
+	name_lbl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.74))
+	name_badge.add_child(name_lbl)
+
+	var text_col: VBoxContainer = VBoxContainer.new()
+	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_theme_constant_override("separation", 10)
+	hbox.add_child(text_col)
+
+	var speaker_hdr: Label = Label.new()
+	speaker_hdr.text = "RATNA MANGGALI (Pertemuan Rahasia di Lorong Pedepokan)"
+	speaker_hdr.add_theme_font_size_override("font_size", 16)
+	speaker_hdr.add_theme_color_override("font_color", Color(0.98, 0.88, 0.48))
+	text_col.add_child(speaker_hdr)
+
+	_ratna_dialog_label = Label.new()
+	_ratna_dialog_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_ratna_dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ratna_dialog_label.add_theme_font_size_override("font_size", 15)
+	_ratna_dialog_label.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
+	text_col.add_child(_ratna_dialog_label)
+
+	var ctrl_row: HBoxContainer = HBoxContainer.new()
+	ctrl_row.add_theme_constant_override("separation", 8)
+	text_col.add_child(ctrl_row)
+
+	_ratna_page_label = Label.new()
+	_ratna_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ratna_page_label.text = "Dialog 1 / 3"
+	_ratna_page_label.add_theme_font_size_override("font_size", 12)
+	_ratna_page_label.add_theme_color_override("font_color", Color(0.84, 0.78, 0.9))
+	ctrl_row.add_child(_ratna_page_label)
+
+	var skip_btn: Button = Button.new()
+	skip_btn.text = "Tutup"
+	skip_btn.focus_mode = Control.FOCUS_NONE
+	skip_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.2, 0.22), Color(0.75, 0.56, 0.5), 1, 6))
+	skip_btn.pressed.connect(close_ratna_dialog)
+	ctrl_row.add_child(skip_btn)
+
+	_ratna_next_btn = Button.new()
+	_ratna_next_btn.text = "Lanjutkan →"
+	_ratna_next_btn.custom_minimum_size = Vector2(150, 40)
+	_ratna_next_btn.focus_mode = Control.FOCUS_NONE
+	_ratna_next_btn.add_theme_font_size_override("font_size", 14)
+	_ratna_next_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.5, 0.28), Color(0.95, 0.8, 0.24), 2, 6))
+	_ratna_next_btn.pressed.connect(_on_ratna_next_pressed)
+	ctrl_row.add_child(_ratna_next_btn)
 
 
 func _build_pause_overlay(parent: Control) -> void:
@@ -491,15 +1014,15 @@ func _build_pause_overlay(parent: Control) -> void:
 	box.anchor_right = 0.5
 	box.anchor_top = 0.5
 	box.anchor_bottom = 0.5
-	box.offset_left = -210.0
-	box.offset_right = 210.0
-	box.offset_top = -155.0
-	box.offset_bottom = 155.0
+	box.offset_left = -240.0
+	box.offset_right = 240.0
+	box.offset_top = -225.0
+	box.offset_bottom = 225.0
 	box.add_theme_stylebox_override("panel", _make_box(Color(0.2, 0.13, 0.08, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
 	_pause_overlay.add_child(box)
 
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 8)
 	box.add_child(v)
 
 	var lbl: Label = Label.new()
@@ -518,7 +1041,7 @@ func _build_pause_overlay(parent: Control) -> void:
 
 	var btn_resume: Button = Button.new()
 	btn_resume.text = "Lanjutkan Permainan (Esc)"
-	btn_resume.custom_minimum_size = Vector2(0, 44)
+	btn_resume.custom_minimum_size = Vector2(0, 40)
 	btn_resume.focus_mode = Control.FOCUS_NONE
 	btn_resume.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.5, 0.26), Color(0.85, 0.75, 0.25), 2, 6))
 	btn_resume.pressed.connect(func() -> void: pause_button_pressed.emit())
@@ -526,19 +1049,50 @@ func _build_pause_overlay(parent: Control) -> void:
 
 	var btn_lontar: Button = Button.new()
 	btn_lontar.text = "Buka Buku Lontar Usada (L)"
-	btn_lontar.custom_minimum_size = Vector2(0, 42)
+	btn_lontar.custom_minimum_size = Vector2(0, 38)
 	btn_lontar.focus_mode = Control.FOCUS_NONE
 	btn_lontar.add_theme_stylebox_override("normal", _make_box(Color(0.35, 0.24, 0.12), Color(0.83, 0.63, 0.09), 2, 6))
 	btn_lontar.pressed.connect(func() -> void: lontar_button_pressed.emit())
 	v.add_child(btn_lontar)
 
-	var btn_retry: Button = Button.new()
-	btn_retry.text = "Ulangi Stage 1 dari Awal"
-	btn_retry.custom_minimum_size = Vector2(0, 42)
-	btn_retry.focus_mode = Control.FOCUS_NONE
-	btn_retry.add_theme_stylebox_override("normal", _make_box(Color(0.5, 0.2, 0.16), Color(0.88, 0.55, 0.42), 2, 6))
-	btn_retry.pressed.connect(func() -> void: retry_stage_requested.emit())
-	v.add_child(btn_retry)
+	_pause_retry_btn = Button.new()
+	_pause_retry_btn.text = "Ulangi Stage dari Awal"
+	_pause_retry_btn.custom_minimum_size = Vector2(0, 38)
+	_pause_retry_btn.focus_mode = Control.FOCUS_NONE
+	_pause_retry_btn.add_theme_stylebox_override("normal", _make_box(Color(0.5, 0.2, 0.16), Color(0.88, 0.55, 0.42), 2, 6))
+	_pause_retry_btn.pressed.connect(func() -> void: retry_stage_requested.emit())
+	v.add_child(_pause_retry_btn)
+
+	var nav_hdr: Label = Label.new()
+	nav_hdr.text = "PILIH STAGE PROTOTYPE:"
+	nav_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nav_hdr.add_theme_font_size_override("font_size", 12)
+	nav_hdr.add_theme_color_override("font_color", Color(0.92, 0.84, 0.6))
+	v.add_child(nav_hdr)
+
+	_pause_stage1_btn = Button.new()
+	_pause_stage1_btn.text = "Stage 1: Desa Girah"
+	_pause_stage1_btn.custom_minimum_size = Vector2(0, 35)
+	_pause_stage1_btn.focus_mode = Control.FOCUS_NONE
+	_pause_stage1_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.34, 0.44), Color(0.65, 0.85, 0.95), 2, 6))
+	_pause_stage1_btn.pressed.connect(func() -> void: GameManager.go_to_stage(1))
+	v.add_child(_pause_stage1_btn)
+
+	_pause_stage2_btn = Button.new()
+	_pause_stage2_btn.text = "Stage 2: Hutan Bambu & Sendang Girah"
+	_pause_stage2_btn.custom_minimum_size = Vector2(0, 35)
+	_pause_stage2_btn.focus_mode = Control.FOCUS_NONE
+	_pause_stage2_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.34, 0.44), Color(0.65, 0.85, 0.95), 2, 6))
+	_pause_stage2_btn.pressed.connect(func() -> void: GameManager.go_to_stage(2))
+	v.add_child(_pause_stage2_btn)
+
+	_pause_stage3_btn = Button.new()
+	_pause_stage3_btn.text = "Stage 3: Sekitar Pedepokan Girah"
+	_pause_stage3_btn.custom_minimum_size = Vector2(0, 35)
+	_pause_stage3_btn.focus_mode = Control.FOCUS_NONE
+	_pause_stage3_btn.add_theme_stylebox_override("normal", _make_box(Color(0.34, 0.18, 0.46), Color(0.84, 0.62, 0.98), 2, 6))
+	_pause_stage3_btn.pressed.connect(func() -> void: GameManager.go_to_stage(3))
+	v.add_child(_pause_stage3_btn)
 
 
 func _build_end_overlay(parent: Control) -> void:
@@ -553,10 +1107,10 @@ func _build_end_overlay(parent: Control) -> void:
 	box.anchor_right = 0.5
 	box.anchor_top = 0.5
 	box.anchor_bottom = 0.5
-	box.offset_left = -295.0
-	box.offset_right = 295.0
-	box.offset_top = -225.0
-	box.offset_bottom = 225.0
+	box.offset_left = -315.0
+	box.offset_right = 315.0
+	box.offset_top = -255.0
+	box.offset_bottom = 255.0
 	box.add_theme_stylebox_override("panel", _make_box(Color(0.2, 0.13, 0.08, 0.98), Color(0.88, 0.68, 0.14), 3, 12))
 	_end_overlay.add_child(box)
 
@@ -566,7 +1120,7 @@ func _build_end_overlay(parent: Control) -> void:
 
 	_end_title_label = Label.new()
 	_end_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_title_label.add_theme_font_size_override("font_size", 22)
+	_end_title_label.add_theme_font_size_override("font_size", 21)
 	_end_title_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
 	v.add_child(_end_title_label)
 
@@ -583,27 +1137,52 @@ func _build_end_overlay(parent: Control) -> void:
 	_end_body_label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
 	v.add_child(_end_body_label)
 
-	var btn_retry: Button = Button.new()
-	btn_retry.text = "Main Lagi Stage 1 (Desa Girah)"
-	btn_retry.custom_minimum_size = Vector2(0, 48)
-	btn_retry.focus_mode = Control.FOCUS_NONE
-	btn_retry.add_theme_font_size_override("font_size", 16)
-	btn_retry.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.54, 0.28), Color(0.95, 0.8, 0.25), 2, 8))
-	btn_retry.pressed.connect(func() -> void: retry_stage_requested.emit())
-	v.add_child(btn_retry)
+	_end_primary_btn = Button.new()
+	_end_primary_btn.text = "Lanjutkan"
+	_end_primary_btn.custom_minimum_size = Vector2(0, 46)
+	_end_primary_btn.focus_mode = Control.FOCUS_NONE
+	_end_primary_btn.add_theme_font_size_override("font_size", 15)
+	_end_primary_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.54, 0.28), Color(0.95, 0.8, 0.25), 2, 8))
+	_end_primary_btn.pressed.connect(_on_end_primary_pressed)
+	v.add_child(_end_primary_btn)
+
+	_end_secondary_btn = Button.new()
+	_end_secondary_btn.text = "Ulangi Stage"
+	_end_secondary_btn.custom_minimum_size = Vector2(0, 40)
+	_end_secondary_btn.focus_mode = Control.FOCUS_NONE
+	_end_secondary_btn.add_theme_font_size_override("font_size", 14)
+	_end_secondary_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.21, 0.13), Color(0.75, 0.56, 0.22), 2, 8))
+	_end_secondary_btn.pressed.connect(_on_end_secondary_pressed)
+	v.add_child(_end_secondary_btn)
 
 
 ## --- Signal Handlers ---
 
 func _on_character_changed(character_id: int) -> void:
 	if character_id == GameManager.ActiveCharacter.TABIB:
+		if _char_portrait != null:
+			_char_portrait.portrait_id = "tabib"
 		_char_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.29, 0.17, 0.94), Color(0.42, 0.82, 0.48), 2, 8))
-		_char_name_label.text = "TABIB WIRA (Zona Aman • Desa)"
+		if GameManager.current_stage == 3:
+			_char_name_label.text = "TABIB WIRA (Zona Aman • Pedepokan)"
+		elif GameManager.current_stage == 2:
+			_char_name_label.text = "TABIB WIRA (Zona Aman • Sendang)"
+		else:
+			_char_name_label.text = "TABIB WIRA (Zona Aman • Desa)"
 		_char_controls_label.text = "WASD + Shift(Sprint) | E: Diagnosa | R: Kuali | L: Lontar"
 	else:
+		if _char_portrait != null:
+			_char_portrait.portrait_id = "bahula"
 		_char_panel.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.13, 0.11, 0.94), Color(0.92, 0.45, 0.28), 2, 8))
-		_char_name_label.text = "MPU BAHULA (Ekspedisi Hutan)"
-		_char_controls_label.text = "WASD + Shift(Sprint) | Spasi: Tebas | E: Petik Herbal Hutan"
+		if GameManager.current_stage == 3:
+			_char_name_label.text = "MPU BAHULA (Pelataran Pedepokan)"
+			_char_controls_label.text = "WASD + Shift(Sprint) | RMB: Dash | Spasi: Tebas | E: Segel/Petik"
+		elif GameManager.current_stage == 2:
+			_char_name_label.text = "MPU BAHULA (Zona Kabut)"
+			_char_controls_label.text = "WASD + Shift(Sprint) | RMB: Dash | Spasi: Tebas | E: Petik"
+		else:
+			_char_name_label.text = "MPU BAHULA (Ekspedisi Hutan)"
+			_char_controls_label.text = "WASD + Shift(Sprint) | RMB: Dash | Spasi: Tebas | E: Petik"
 
 
 func _on_plague_updated(value: float, is_paused: bool) -> void:
@@ -690,6 +1269,289 @@ func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) 
 
 func _on_all_patients_cured() -> void:
 	_on_patient_cured("", GameManager.cured_patients, GameManager.total_patients)
+	_refresh_seal_hud()
+
+
+func _on_seal_state_changed(_seal_id: int, _is_active: bool, _deact: int, _total: int) -> void:
+	_refresh_seal_hud()
+	if _seal_detail_overlay != null and _seal_detail_overlay.visible:
+		_refresh_seal_detail_modal()
+
+
+func _on_sim_seal_pressed() -> void:
+	var deactivated_id: int = GameManager.simulate_next_seal()
+	if deactivated_id == 0:
+		EventBus.feedback_requested.emit("GOOD", "SEMUA SEGEL SUDAH NONAKTIF", "3/3 Batu Segel Lipyakara telah berhasil dinonaktifkan!")
+
+
+func _refresh_seal_hud() -> void:
+	var has_seals: bool = GameManager.total_seals > 0
+	if _seal_counter_label != null:
+		_seal_counter_label.visible = has_seals
+		if has_seals:
+			_seal_counter_label.text = "|  Batu Segel: %d/%d" % [GameManager.deactivated_seals, GameManager.total_seals]
+			_seal_counter_label.add_theme_color_override(
+				"font_color",
+				Color(0.55, 1.0, 0.68) if GameManager.deactivated_seals >= GameManager.total_seals else Color(0.88, 0.68, 1.0)
+			)
+	if _seal_hud_btn != null:
+		_seal_hud_btn.visible = has_seals
+	if _seal_mission_strip != null:
+		_seal_mission_strip.visible = has_seals
+	if not has_seals:
+		return
+
+	for i in range(_seal_strip_badges.size()):
+		var seal_idx: int = i + 1
+		var active_val: bool = GameManager.is_seal_active(seal_idx)
+		var badge: PanelContainer = _seal_strip_badges[i]
+		var blbl: Label = _seal_strip_labels[i]
+		if active_val:
+			badge.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.14, 0.48), Color(0.84, 0.45, 1.0), 2, 5))
+			blbl.text = "Segel %d: Aktif" % seal_idx
+			blbl.add_theme_color_override("font_color", Color(0.98, 0.86, 1.0))
+		else:
+			badge.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.38, 0.22), Color(0.95, 0.82, 0.24), 2, 5))
+			blbl.text = "Segel %d: Nonaktif ✓" % seal_idx
+			blbl.add_theme_color_override("font_color", Color(0.82, 1.0, 0.72))
+
+	if _seal_rate_label != null:
+		var pct: int = int(round(GameManager.get_seal_plague_factor() * 100.0))
+		var eff_rate: float = GameManager.plague_rate_per_sec * GameManager.get_seal_plague_factor()
+		_seal_rate_label.text = "Laju Wabah: %d%% (+%.2f%%/dtk) • Nonaktif memperlambat Wabah" % [pct, eff_rate]
+
+
+func open_seal_detail_modal() -> void:
+	if _seal_detail_overlay == null or GameManager.stage_ended:
+		return
+	close_active_submodal()
+	_seal_detail_overlay.visible = true
+	GameManager.set_plague_paused("seal_detail", true)
+	GameManager.set_modal_open("seal_detail", true)
+	_refresh_seal_detail_modal()
+
+
+func close_seal_detail_modal() -> void:
+	if _seal_detail_overlay == null or not _seal_detail_overlay.visible:
+		return
+	_seal_detail_overlay.visible = false
+	GameManager.set_plague_paused("seal_detail", false)
+	GameManager.set_modal_open("seal_detail", false)
+
+
+func _refresh_seal_detail_modal() -> void:
+	if _seal_detail_rate_label != null:
+		var pct: int = int(round(GameManager.get_seal_plague_factor() * 100.0))
+		var eff_rate: float = GameManager.plague_rate_per_sec * GameManager.get_seal_plague_factor()
+		_seal_detail_rate_label.text = (
+			"Setiap Batu Segel Lipyakara yang dinonaktifkan memperlambat laju Wabah Meter secara permanen "
+			+ "(0/3 = 100%%, 1/3 = 75%%, 2/3 = 50%%, 3/3 = 30%%).\n"
+			+ "Status Saat Ini: %d/%d Segel Nonaktif  •  Laju Wabah Aktif: %d%% (+%.2f%%/detik)"
+		) % [GameManager.deactivated_seals, GameManager.total_seals, pct, eff_rate]
+
+	if _seal_detail_cards_vbox == null:
+		return
+	for ch in _seal_detail_cards_vbox.get_children():
+		ch.queue_free()
+
+	var seal_specs: Array = [
+		[1, "Segel 1 — Pelataran Barat Laut Pedepokan", "Dijaga Murid Teluh Girah (proyektil kabut kembar). Di sekitar segel tumbuh Daun Bidara [suci_teluh] dan Temu Putih [detoks]."],
+		[2, "Segel 2 — Gerbang Tengah Pelataran Lipyakara", "Dijaga Roh Penjaga Lipyakara (HP 85, charge lurus cahaya kuning). Dekat Kayu Cendana [suci_teluh] dan Kulit Kayu Pule [detoks]."],
+		[3, "Segel 3 — Pelataran Timur Laut Pedepokan", "Dijaga Murid Teluh Girah. Dekat Bunga Kenanga [suci_teluh], Pasak Bumi, dan waspadai Kecubung [! TOKSIK]."],
+	]
+	for spec in seal_specs:
+		var sid: int = int(spec[0])
+		var sname: String = String(spec[1])
+		var sdesc: String = String(spec[2])
+		var is_act: bool = GameManager.is_seal_active(sid)
+
+		var card: PanelContainer = PanelContainer.new()
+		var bg: Color = Color(0.28, 0.12, 0.38) if is_act else Color(0.14, 0.34, 0.2)
+		var border: Color = Color(0.84, 0.45, 1.0) if is_act else Color(0.95, 0.82, 0.24)
+		card.add_theme_stylebox_override("panel", _make_box(bg, border, 2, 8))
+		_seal_detail_cards_vbox.add_child(card)
+
+		var cv: VBoxContainer = VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		card.add_child(cv)
+
+		var top_r: HBoxContainer = HBoxContainer.new()
+		cv.add_child(top_r)
+
+		var title_l: Label = Label.new()
+		title_l.text = sname
+		title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_l.add_theme_font_size_override("font_size", 14)
+		title_l.add_theme_color_override("font_color", Color(0.98, 0.92, 1.0) if is_act else Color(0.94, 1.0, 0.72))
+		top_r.add_child(title_l)
+
+		var st_lbl: Label = Label.new()
+		st_lbl.text = "● AKTIF (Kutukan Ungu)" if is_act else "★ NONAKTIF (Emas / Hijau ✓)"
+		st_lbl.add_theme_font_size_override("font_size", 13)
+		st_lbl.add_theme_color_override("font_color", Color(0.95, 0.68, 1.0) if is_act else Color(0.65, 1.0, 0.72))
+		top_r.add_child(st_lbl)
+
+		var desc_l: Label = Label.new()
+		desc_l.text = sdesc
+		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_l.add_theme_font_size_override("font_size", 12)
+		desc_l.add_theme_color_override("font_color", Color(0.92, 0.88, 0.96) if is_act else Color(0.84, 0.96, 0.86))
+		cv.add_child(desc_l)
+
+
+func open_inventory_modal() -> void:
+	if _inventory_overlay == null or GameManager.stage_ended:
+		return
+	close_active_submodal()
+	_inventory_overlay.visible = true
+	GameManager.set_plague_paused("inventory_modal", true)
+	GameManager.set_modal_open("inventory_modal", true)
+	_refresh_inventory_modal()
+
+
+func close_inventory_modal() -> void:
+	if _inventory_overlay == null or not _inventory_overlay.visible:
+		return
+	_inventory_overlay.visible = false
+	GameManager.set_plague_paused("inventory_modal", false)
+	GameManager.set_modal_open("inventory_modal", false)
+
+
+func _refresh_inventory_modal() -> void:
+	if _inventory_hint_label != null:
+		_inventory_hint_label.text = (
+			"Menampilkan stok Kantong Bersama + daftar herbal Stage 3 & pendukung Stage 1–2. "
+			+ "Perhatikan tag [Penawar Suci / suci_teluh] untuk menyembuhkan Kutukan Kabut, serta peringatan TOKSIK pada Kecubung Gunung."
+		)
+	if _inventory_list_vbox == null:
+		return
+	for ch in _inventory_list_vbox.get_children():
+		ch.queue_free()
+
+	var priority_ids: Array[String] = [
+		"daun_bidara", "kayu_cendana", "bunga_kenanga", "temu_putih", "pasak_bumi", "kulit_pule", "biji_kecubung",
+		"sambiloto", "temulawak", "kunyit", "jahe_merah", "asam_jawa", "daun_sirih", "brotowali", "pegagan", "bunga_melati", "cengkeh", "kayu_secang"
+	]
+	var displayed: Dictionary = {}
+	var ordered_ids: Array[String] = []
+	for pid in priority_ids:
+		ordered_ids.append(pid)
+		displayed[pid] = true
+	for k in GameManager.get_available_herbs().keys():
+		var ks: String = String(k)
+		if not displayed.has(ks):
+			ordered_ids.append(ks)
+			displayed[ks] = true
+
+	for hid in ordered_ids:
+		var herb: Dictionary = AlchemyDatabase.get_herb(hid)
+		if herb.is_empty():
+			continue
+		var stock: int = GameManager.get_herb_count(hid)
+		var tags: Array = herb.get("effect_tags", [])
+		var is_toxic: bool = tags.has("toksik")
+		var is_sacred: bool = tags.has("suci_teluh")
+
+		var card: PanelContainer = PanelContainer.new()
+		var bg: Color = Color(0.32, 0.11, 0.36) if is_toxic else (Color(0.28, 0.22, 0.1) if is_sacred else Color(0.22, 0.15, 0.1))
+		var border: Color = Color(0.95, 0.36, 0.62) if is_toxic else (Color(0.95, 0.8, 0.22) if is_sacred else AlchemyDatabase.get_herb_color(hid))
+		card.add_theme_stylebox_override("panel", _make_box(bg, border, 2, 7))
+		_inventory_list_vbox.add_child(card)
+
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		card.add_child(row)
+
+		var swatch: ColorRect = ColorRect.new()
+		swatch.custom_minimum_size = Vector2(22, 22)
+		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		swatch.color = AlchemyDatabase.get_herb_color(hid)
+		row.add_child(swatch)
+
+		var info_v: VBoxContainer = VBoxContainer.new()
+		info_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_v.add_theme_constant_override("separation", 2)
+		row.add_child(info_v)
+
+		var title_line: String = "%s (%s)  —  Stok: %d  •  %s" % [
+			String(herb.get("name", hid)),
+			String(herb.get("local_name", "")),
+			stock,
+			String(herb.get("location_label", ""))
+		]
+		if is_toxic:
+			title_line += "   [⚠ BAHAYA TOKSIK!]"
+		elif is_sacred:
+			title_line += "   [★ HERBAL SAKRAL: suci_teluh]"
+
+		var t_lbl: Label = Label.new()
+		t_lbl.text = title_line
+		t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t_lbl.add_theme_font_size_override("font_size", 13)
+		t_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.94) if is_toxic else (Color(1.0, 0.92, 0.54) if is_sacred else Color(0.98, 0.94, 0.84)))
+		info_v.add_child(t_lbl)
+
+		var tag_flow: HFlowContainer = HFlowContainer.new()
+		tag_flow.add_theme_constant_override("h_separation", 6)
+		tag_flow.add_theme_constant_override("v_separation", 4)
+		info_v.add_child(tag_flow)
+		for tid_raw in tags:
+			var tid: String = String(tid_raw)
+			var tpill: PanelContainer = PanelContainer.new()
+			var tcol: Color = AlchemyDatabase.get_tag_color(tid)
+			tpill.add_theme_stylebox_override("panel", _make_box(tcol, tcol.lightened(0.28), 1, 4))
+			var tpl: Label = Label.new()
+			tpl.text = "%s (%s)" % [AlchemyDatabase.get_tag_label(tid), tid]
+			tpl.add_theme_font_size_override("font_size", 10)
+			tpl.add_theme_color_override("font_color", Color(0.08, 0.06, 0.05) if tcol.get_luminance() > 0.6 else Color(1.0, 1.0, 1.0))
+			tpill.add_child(tpl)
+			tag_flow.add_child(tpill)
+
+		if is_toxic:
+			var wlbl: Label = Label.new()
+			wlbl.text = "⚠ PERINGATAN BAHAYA: Beracun jika diracik tanpa herbal bertag [Penawar Racun / detoks] seperti Temu Putih, Kulit Pule, Temulawak, atau Sambiloto!"
+			wlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			wlbl.add_theme_font_size_override("font_size", 11)
+			wlbl.add_theme_color_override("font_color", Color(1.0, 0.68, 0.78))
+			info_v.add_child(wlbl)
+
+
+func open_ratna_dialog() -> void:
+	if _ratna_dialog_overlay == null or GameManager.stage_ended:
+		return
+	close_active_submodal()
+	_ratna_page_idx = 0
+	_ratna_dialog_overlay.visible = true
+	GameManager.set_plague_paused("ratna_dialog", true)
+	GameManager.set_modal_open("ratna_dialog", true)
+	_refresh_ratna_dialog()
+
+
+func close_ratna_dialog() -> void:
+	if _ratna_dialog_overlay == null or not _ratna_dialog_overlay.visible:
+		return
+	_ratna_dialog_overlay.visible = false
+	GameManager.set_plague_paused("ratna_dialog", false)
+	GameManager.set_modal_open("ratna_dialog", false)
+
+
+func _refresh_ratna_dialog() -> void:
+	if _ratna_dialog_label == null:
+		return
+	_ratna_page_idx = clampi(_ratna_page_idx, 0, RATNA_DIALOG_PAGES.size() - 1)
+	_ratna_dialog_label.text = RATNA_DIALOG_PAGES[_ratna_page_idx]
+	if _ratna_page_label != null:
+		_ratna_page_label.text = "Dialog %d / %d" % [_ratna_page_idx + 1, RATNA_DIALOG_PAGES.size()]
+	if _ratna_next_btn != null:
+		_ratna_next_btn.text = "Mulai Misi Stage 3 ✓" if _ratna_page_idx >= RATNA_DIALOG_PAGES.size() - 1 else "Lanjutkan →"
+
+
+func _on_ratna_next_pressed() -> void:
+	if _ratna_page_idx < RATNA_DIALOG_PAGES.size() - 1:
+		_ratna_page_idx += 1
+		_refresh_ratna_dialog()
+	else:
+		close_ratna_dialog()
 
 
 func _on_prompt_changed(prompt_text: String) -> void:
@@ -763,16 +1625,23 @@ func _refresh_inventory() -> void:
 		var herb: Dictionary = AlchemyDatabase.get_herb(hid)
 		var tags: Array = herb.get("effect_tags", [])
 		var is_toxic: bool = tags.has("toksik")
+		var is_sacred: bool = tags.has("suci_teluh")
 
-		var chip: PanelContainer = PanelContainer.new()
-		var bg: Color = Color(0.36, 0.12, 0.4) if is_toxic else Color(0.24, 0.17, 0.1)
-		var border: Color = Color(0.86, 0.38, 0.95) if is_toxic else AlchemyDatabase.get_herb_color(hid)
-		chip.add_theme_stylebox_override("panel", _make_box(bg, border, 2, 5))
-		var clbl: Label = Label.new()
-		clbl.text = "%s x%d%s" % [AlchemyDatabase.get_herb_name(hid), count, " [!]" if is_toxic else ""]
-		clbl.add_theme_font_size_override("font_size", 11)
-		clbl.add_theme_color_override("font_color", Color(1.0, 0.85, 1.0) if is_toxic else Color(0.98, 0.95, 0.86))
-		chip.add_child(clbl)
+		var chip: Button = Button.new()
+		chip.focus_mode = Control.FOCUS_NONE
+		var bg: Color = Color(0.36, 0.12, 0.4) if is_toxic else (Color(0.3, 0.22, 0.08) if is_sacred else Color(0.24, 0.17, 0.1))
+		var border: Color = Color(0.95, 0.36, 0.62) if is_toxic else (Color(0.96, 0.82, 0.22) if is_sacred else AlchemyDatabase.get_herb_color(hid))
+		chip.add_theme_stylebox_override("normal", _make_box(bg, border, 2, 5))
+		var tag_badge_txt: String = " [⚠ TOKSIK]" if is_toxic else (" [★ suci_teluh]" if is_sacred else "")
+		chip.text = "%s x%d%s" % [AlchemyDatabase.get_herb_name(hid), count, tag_badge_txt]
+		chip.tooltip_text = "%s\nTag Efek: %s%s\nKlik untuk detail inventaris herbal." % [
+			AlchemyDatabase.get_herb_name(hid),
+			AlchemyDatabase.format_tag_list(tags),
+			"\n⚠ BAHAYA: Kecubung bersifat TOKSIK! Padukan dengan [detoks]." if is_toxic else ""
+		]
+		chip.add_theme_font_size_override("font_size", 11)
+		chip.add_theme_color_override("font_color", Color(1.0, 0.85, 1.0) if is_toxic else (Color(1.0, 0.94, 0.62) if is_sacred else Color(0.98, 0.95, 0.86)))
+		chip.pressed.connect(open_inventory_modal)
 		_herbs_flow.add_child(chip)
 
 
@@ -855,52 +1724,161 @@ func _refresh_diagnosis_panel() -> void:
 
 func _on_stage_won(summary: Dictionary) -> void:
 	_end_overlay.visible = true
-	_end_title_label.text = "STAGE 1 SELESAI — GERBANG STAGE 2 TERBUKA!"
+	var stage_num: int = int(summary.get("stage", GameManager.current_stage))
 	_end_stars_label.text = String(summary.get("rank_title", "LULUS (★☆☆)"))
+
+	var intro_line: String = ""
+	var seal_line: String = ""
+	var lore_fact: String = ""
+	if stage_num == 1:
+		_end_title_label.text = "STAGE 1 SELESAI — GERBANG STAGE 2 TERBUKA!"
+		intro_line = "Seluruh warga (%d / %d) sembuh & perjalanan menuju Stage 2 (Hutan Bambu & Sendang Girah) siap dimulai!" % [
+			int(summary.get("cured_patients", 0)),
+			int(summary.get("total_patients", 0)),
+		]
+		lore_fact = "Fakta Sejarah: Desa Girah pada masa Kerajaan Kahuripan (abad ke-11, Prabu Airlangga) kini dikenal sebagai wilayah Kecamatan Gurah, Kabupaten Kediri, Jawa Timur."
+		_end_primary_action = "goto_stage_2"
+		_end_primary_btn.text = "Lanjut ke Stage 2: Hutan Bambu & Sendang Girah →"
+		_end_secondary_action = "retry"
+		_end_secondary_btn.text = "Ulangi Stage 1 (Desa Girah)"
+		_end_secondary_btn.visible = true
+	elif stage_num == 2:
+		_end_title_label.text = "STAGE 2 SELESAI — SENDANG GIRAH PULIH!"
+		intro_line = "Seluruh pengungsi (%d / %d) sembuh & Gerbang Utara menuju Stage 3 (Sekitar Pedepokan Girah) kini terbuka!" % [
+			int(summary.get("cured_patients", 0)),
+			int(summary.get("total_patients", 0)),
+		]
+		lore_fact = "Edukasi Usada: Kecubung Gunung (Datura metel) mengandung alkaloid beracun yang dalam gim wajib dinetralkan herbal bertag [Penawar Racun / detoks] seperti Temu Ireng, Kumis Kucing, atau Brotowali."
+		_end_primary_action = "goto_stage_3"
+		_end_primary_btn.text = "Lanjut ke Stage 3: Sekitar Pedepokan Girah →"
+		_end_secondary_action = "retry"
+		_end_secondary_btn.text = "Ulangi Stage 2 (Hutan Bambu & Sendang)"
+		_end_secondary_btn.visible = true
+	else:
+		_end_title_label.text = "STAGE 3 SELESAI"
+		intro_line = "%d/%d warga disembuhkan  •  %d/%d Batu Segel Lipyakara dinonaktifkan!" % [
+			int(summary.get("cured_patients", 0)),
+			int(summary.get("total_patients", 0)),
+			int(summary.get("deactivated_seals", 0)),
+			int(summary.get("total_seals", 3)),
+		]
+		seal_line = "• Bonus Batu Segel Lipyakara : +%d\n" % int(summary.get("seal_bonus_points", 0))
+		lore_fact = "Fakta Usada Sakral: Daun Bidara, Kayu Cendana, dan Bunga Kenanga dikenal dalam tradisi Jawa-Bali sebagai unsur pembersihan & penenang (suci_teluh) yang melengkapi penawar racun Temu Putih & Kulit Pule."
+		_end_primary_action = "goto_stage_4"
+		_end_primary_btn.text = "Lanjut ke Stage 4: Altar Kuil Durga →"
+		_end_secondary_action = "retry"
+		_end_secondary_btn.text = "Ulangi Stage 3 (Pedepokan Girah)"
+		_end_secondary_btn.visible = true
+
 	_end_body_label.text = (
-		"Seluruh warga (%d / %d) sembuh & perjalanan menuju Stage 2 (Hutan Bambu & Sendang Girah) siap dimulai!\n\n"
-		+ "• Poin Penyembuhan Warga : +%d\n"
-		+ "• Bonus Akurasi Usada    : +%d\n"
-		+ "• Bonus Streak Akurasi   : +%d\n"
-		+ "• Bonus Penemuan Herbal  : +%d\n"
-		+ "• Bonus Efisiensi Wabah  : +%d (Wabah akhir %.0f%%)\n"
-		+ "• Penalti Gagal/Toksik   : -%d (%d kali)\n"
+		"%s\n\n"
+		+ "• Poin Penyembuhan Pasien : +%d\n"
+		+ "• Bonus Akurasi Usada     : +%d\n"
+		+ "• Bonus Streak Akurasi    : +%d\n"
+		+ "• Bonus Penemuan Herbal   : +%d\n"
+		+ "%s"
+		+ "• Bonus Efisiensi Wabah   : +%d (Wabah akhir %.0f%%)\n"
+		+ "• Penalti Gagal/Toksik    : -%d (%d kali)\n"
 		+ "-----------------------------------------\n"
-		+ "TOTAL SKOR STAGE 1       : %d Poin\n\n"
-		+ "Fakta Sejarah: Desa Girah pada masa Kerajaan Kahuripan (abad ke-11, Prabu Airlangga) kini dikenal sebagai wilayah Kecamatan Gurah, Kabupaten Kediri, Jawa Timur."
+		+ "SKOR AKHIR STAGE %d        : %d Poin\n\n"
+		+ "%s"
 	) % [
-		int(summary.get("cured_patients", 0)),
-		int(summary.get("total_patients", 0)),
+		intro_line,
 		int(summary.get("cure_points", 0)),
 		int(summary.get("accuracy_bonus_points", 0)),
 		int(summary.get("streak_bonus_points", 0)),
 		int(summary.get("discovery_points", 0)),
+		seal_line,
 		int(summary.get("plague_efficiency_points", 0)),
 		float(summary.get("plague_meter", 0.0)),
 		int(summary.get("penalty_points", 0)),
 		int(summary.get("wrong_brew_count", 0)),
+		stage_num,
 		int(summary.get("total_score", 0)),
+		lore_fact,
 	]
 
 
 func _on_stage_lost(summary: Dictionary) -> void:
 	_end_overlay.visible = true
+	var stage_num: int = int(summary.get("stage", GameManager.current_stage))
 	_end_title_label.text = "KABUT TELUH MELUAS (WABAH 100%)"
-	_end_stars_label.text = "Desa Girah Terpaksa Ditinggalkan Sementara"
+	if stage_num == 3:
+		_end_stars_label.text = "Pelataran Pedepokan Girah Diselimuti Kutukan"
+	elif stage_num == 2:
+		_end_stars_label.text = "Hutan Bambu & Sendang Terpaksa Ditinggalkan"
+	else:
+		_end_stars_label.text = "Desa Girah Terpaksa Ditinggalkan Sementara"
+	var seal_lost_line: String = ""
+	if int(summary.get("total_seals", 0)) > 0:
+		seal_lost_line = "Batu Segel Lipyakara nonaktif: %d / %d\n" % [
+			int(summary.get("deactivated_seals", 0)),
+			int(summary.get("total_seals", 0)),
+		]
 	_end_body_label.text = (
-		"Warga yang berhasil disembuhkan: %d / %d\n"
+		"Pasien yang berhasil disembuhkan: %d / %d\n"
+		+ "%s"
 		+ "Skor sementara: %d poin (Gagal racik: %d kali, Gagal toksik: %d kali)\n\n"
 		+ "Tips Usada:\n"
 		+ "• Tekan [L] membuka Buku Lontar Usada (Wabah Meter DIJEDA!) untuk melihat 40 herbal & resep valid tiap gejala.\n"
-		+ "• Tekan [R] kapan saja membuka Kuali Portabel tanpa perlu kembali ke posko.\n"
-		+ "• Selalu netralkan Kecubung Gunung dengan herbal [Penawar Racun / detoks] seperti Temulawak atau Sambiloto!"
+		+ "• Nonaktifkan Batu Segel Lipyakara lebih awal agar laju Wabah Meter melambat!\n"
+		+ "• Selalu netralkan Kecubung Gunung dengan herbal [Penawar Racun / detoks] seperti Temu Putih, Kulit Pule, atau Sambiloto!"
 	) % [
 		int(summary.get("cured_patients", 0)),
 		int(summary.get("total_patients", 0)),
+		seal_lost_line,
 		int(summary.get("total_score", 0)),
 		int(summary.get("wrong_brew_count", 0)),
 		int(summary.get("toxic_fail_count", 0)),
 	]
+	_end_primary_action = "retry"
+	_end_primary_btn.text = "Coba Lagi Stage %d" % stage_num
+	if stage_num >= 2:
+		_end_secondary_action = "goto_stage_2" if stage_num == 3 else "goto_stage_1"
+		_end_secondary_btn.text = "Kembali ke Stage 2 (Hutan Sendang)" if stage_num == 3 else "Kembali ke Stage 1 (Desa Girah)"
+		_end_secondary_btn.visible = true
+	else:
+		_end_secondary_btn.visible = false
+
+
+func _refresh_pause_buttons() -> void:
+	if _pause_retry_btn != null:
+		_pause_retry_btn.text = "Ulangi Stage %d dari Awal" % GameManager.current_stage
+	if _pause_stage1_btn != null:
+		_pause_stage1_btn.disabled = (GameManager.current_stage == 1)
+		_pause_stage1_btn.text = "Stage 1: Desa Girah" + (" (Aktif)" if GameManager.current_stage == 1 else "")
+	if _pause_stage2_btn != null:
+		_pause_stage2_btn.disabled = (GameManager.current_stage == 2)
+		_pause_stage2_btn.text = "Stage 2: Hutan Bambu & Sendang" + (" (Aktif)" if GameManager.current_stage == 2 else "")
+	if _pause_stage3_btn != null:
+		_pause_stage3_btn.disabled = (GameManager.current_stage == 3)
+		_pause_stage3_btn.text = "Stage 3: Sekitar Pedepokan Girah" + (" (Aktif)" if GameManager.current_stage == 3 else "")
+
+
+func _on_end_primary_pressed() -> void:
+	_run_end_action(_end_primary_action)
+
+
+func _on_end_secondary_pressed() -> void:
+	_run_end_action(_end_secondary_action)
+
+
+func _run_end_action(action_name: String) -> void:
+	match action_name:
+		"goto_stage_1":
+			GameManager.go_to_stage(1)
+		"goto_stage_2":
+			GameManager.go_to_stage(2)
+		"goto_stage_3":
+			GameManager.go_to_stage(3)
+		"goto_stage_4":
+			EventBus.feedback_requested.emit(
+				"INFO",
+				"STAGE 4: ALTAR KUIL DURGA (TAHAP BERIKUTNYA)",
+				"Stage 3 selesai! Pertarungan Boss Fight melawan Calon Arang akan hadir di Stage 4 (Altar Kuil Durga)."
+			)
+		_:
+			retry_stage_requested.emit()
 
 
 func _make_box(bg: Color, border: Color, border_w: int = 2, radius: int = 6) -> StyleBoxFlat:

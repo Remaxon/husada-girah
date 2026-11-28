@@ -13,15 +13,17 @@ extends Node2D
 var tabib_node: Node2D = null
 var bahula_node: Node2D = null
 var patients_container: Node2D = null
+var seals_container: Node2D = null
 var north_gate_node: Node2D = null
 var _pulse: float = 0.0
 
 
-func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D) -> void:
+func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D, seals: Node2D = null) -> void:
 	tabib_node = tabib
 	bahula_node = bahula
 	patients_container = patients
 	north_gate_node = gate
+	seals_container = seals
 
 
 func _process(delta: float) -> void:
@@ -38,20 +40,40 @@ func _process(delta: float) -> void:
 	var target_pos: Vector2 = Vector2.ZERO
 	var target_text: String = ""
 	var is_gate_target: bool = false
+	var is_seal_target: bool = false
 	var has_target: bool = false
 
 	if GameManager.north_gate_unlocked and north_gate_node != null and is_instance_valid(north_gate_node):
 		target_pos = north_gate_node.global_position
-		target_text = "★ Gerbang Stage 2"
+		var gate_lbl: String = "★ Gerbang Stage %d" % (GameManager.current_stage + 1)
+		if "target_stage_label" in north_gate_node:
+			gate_lbl = "★ Gerbang %s" % String(north_gate_node.target_stage_label).capitalize()
+		target_text = gate_lbl
 		is_gate_target = true
 		has_target = true
-	elif patients_container != null:
+	elif GameManager.active_character == GameManager.ActiveCharacter.BAHULA and seals_container != null:
+		var best_seal: Node2D = _find_nearest_active_seal(active_actor.global_position)
+		if best_seal != null:
+			target_pos = best_seal.global_position
+			var sname: String = String(best_seal.seal_name) if "seal_name" in best_seal else "Batu Segel"
+			target_text = sname
+			is_seal_target = true
+			has_target = true
+
+	if not has_target and patients_container != null:
 		var best_patient: Node2D = _find_priority_patient(active_actor.global_position)
 		if best_patient != null:
 			target_pos = best_patient.global_position
 			var pname: String = String(best_patient.patient_name) if "patient_name" in best_patient else "Warga Sakit"
 			target_text = pname
 			has_target = true
+		elif seals_container != null:
+			var rem_seal: Node2D = _find_nearest_active_seal(active_actor.global_position)
+			if rem_seal != null:
+				target_pos = rem_seal.global_position
+				target_text = "[Tab] Mpu Bahula → %s" % (String(rem_seal.seal_name) if "seal_name" in rem_seal else "Batu Segel")
+				is_seal_target = true
+				has_target = true
 
 	if not has_target:
 		visible = false
@@ -71,11 +93,38 @@ func _process(delta: float) -> void:
 	if arrow_pivot != null:
 		arrow_pivot.rotation = dir.angle()
 	if arrow_poly != null:
-		arrow_poly.color = Color(0.28, 0.96, 0.54, 0.95) if is_gate_target else Color(0.98, 0.82, 0.22, 0.95)
+		if is_gate_target:
+			arrow_poly.color = Color(0.28, 0.96, 0.54, 0.95)
+		elif is_seal_target:
+			arrow_poly.color = Color(0.84, 0.44, 1.0, 0.96)
+		else:
+			arrow_poly.color = Color(0.98, 0.82, 0.22, 0.95)
 	if target_label != null:
 		var meters: int = maxi(1, int(round(dist / 32.0)))
 		target_label.text = "%s (%dm)" % [target_text, meters]
-		target_label.modulate = Color(0.68, 1.0, 0.78) if is_gate_target else Color(1.0, 0.95, 0.65)
+		if is_gate_target:
+			target_label.modulate = Color(0.68, 1.0, 0.78)
+		elif is_seal_target:
+			target_label.modulate = Color(0.94, 0.78, 1.0)
+		else:
+			target_label.modulate = Color(1.0, 0.95, 0.65)
+
+
+func _find_nearest_active_seal(origin: Vector2) -> Node2D:
+	if seals_container == null:
+		return null
+	var nearest: Node2D = null
+	var nearest_dist: float = INF
+	for child in seals_container.get_children():
+		if not (child is Node2D):
+			continue
+		if "is_active" in child and not bool(child.is_active):
+			continue
+		var d: float = origin.distance_squared_to(child.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = child
+	return nearest
 
 
 func _find_priority_patient(origin: Vector2) -> Node2D:

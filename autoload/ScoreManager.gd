@@ -7,6 +7,7 @@ const PERFECT_ACCURACY_BONUS: int = 150
 const STREAK_UNIT_BONUS: int = 50
 const STREAK_MAX_BONUS: int = 250
 const FIRST_DISCOVERY_BONUS: int = 100
+const SEAL_DEACTIVATE_BONUS: int = 150
 const FAIL_PENALTY: int = 50
 
 var current_stage: int = 1
@@ -15,6 +16,7 @@ var cure_points: int = 0
 var accuracy_bonus_points: int = 0
 var streak_bonus_points: int = 0
 var discovery_points: int = 0
+var seal_bonus_points: int = 0
 var plague_efficiency_points: int = 0
 var penalty_points: int = 0
 
@@ -30,6 +32,7 @@ func reset_stage_score(stage_number: int) -> void:
 	accuracy_bonus_points = 0
 	streak_bonus_points = 0
 	discovery_points = 0
+	seal_bonus_points = 0
 	plague_efficiency_points = 0
 	penalty_points = 0
 	current_streak = 0
@@ -61,6 +64,13 @@ func record_new_herb_discovery(herb_id: String) -> int:
 	var herb_name: String = AlchemyDatabase.get_herb_name(herb_id)
 	EventBus.score_updated.emit(total_score, FIRST_DISCOVERY_BONUS, current_streak, "Penemuan herbal: %s (+%d)" % [herb_name, FIRST_DISCOVERY_BONUS])
 	return FIRST_DISCOVERY_BONUS
+
+
+func record_seal_deactivated(seal_name: String) -> int:
+	seal_bonus_points += SEAL_DEACTIVATE_BONUS
+	total_score += SEAL_DEACTIVATE_BONUS
+	EventBus.score_updated.emit(total_score, SEAL_DEACTIVATE_BONUS, current_streak, "%s dinonaktifkan (+%d)" % [seal_name, SEAL_DEACTIVATE_BONUS])
+	return SEAL_DEACTIVATE_BONUS
 
 
 func record_brew_failure(is_toxic: bool) -> int:
@@ -97,6 +107,7 @@ func get_current_breakdown(final_plague_percent: float) -> Dictionary:
 		"accuracy_bonus_points": accuracy_bonus_points,
 		"streak_bonus_points": streak_bonus_points,
 		"discovery_points": discovery_points,
+		"seal_bonus_points": seal_bonus_points,
 		"plague_efficiency_points": plague_efficiency_points,
 		"penalty_points": penalty_points,
 		"wrong_brew_count": wrong_brew_count,

@@ -35,5 +35,11 @@ signal bahula_retreat_cooldown_updated(remaining: float)
 signal enemy_defeated(enemy_name: String)
 signal interaction_prompt_changed(prompt_text: String)
 
+signal seal_state_changed(seal_id: int, is_active: bool, deactivated_count: int, total_count: int)
+signal all_seals_deactivated()
+signal seal_panel_requested()
+signal inventory_panel_requested()
+signal ratna_dialog_requested()
+
 signal stage_won(summary: Dictionary)
 signal stage_lost(summary: Dictionary)

@@ -135,6 +135,8 @@ func _input(event: InputEvent) -> void:
 			lontar_ui.close_lontar()
 		elif alchemy_ui.visible:
 			alchemy_ui.close_alchemy()
+		elif game_hud.is_submodal_open():
+			game_hud.close_active_submodal()
 		else:
 			_toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -162,6 +164,7 @@ func _on_cauldron_requested() -> void:
 		return
 	if lontar_ui.visible:
 		lontar_ui.close_lontar()
+	game_hud.close_active_submodal()
 	alchemy_ui.open_alchemy()
 
 
@@ -184,6 +187,7 @@ func _on_stage_ended(_summary: Dictionary) -> void:
 		lontar_ui.close_lontar()
 	if alchemy_ui.visible:
 		alchemy_ui.close_alchemy()
+	game_hud.close_active_submodal()
 	game_hud.set_pause_overlay_visible(false)
 
 

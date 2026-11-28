@@ -1,0 +1,744 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/stages/Stage03_PedepokanGirah.gd" id="1_stage3"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerBahula.tscn" id="3_bahula"]
+[ext_resource type="PackedScene" path="res://scenes/entities/VillagerPatient.tscn" id="4_villager"]
+[ext_resource type="PackedScene" path="res://scenes/entities/HerbNode.tscn" id="5_herb"]
+[ext_resource type="PackedScene" path="res://scenes/entities/EnemyMuridTeluh.tscn" id="6_murid"]
+[ext_resource type="PackedScene" path="res://scenes/entities/EnemyRohLipyakara.tscn" id="7_roh"]
+[ext_resource type="PackedScene" path="res://scenes/components/BatuSegel.tscn" id="8_segel"]
+[ext_resource type="PackedScene" path="res://scenes/entities/RatnaManggali.tscn" id="9_ratna"]
+[ext_resource type="PackedScene" path="res://scenes/components/NorthGate.tscn" id="10_gate"]
+[ext_resource type="PackedScene" path="res://scenes/components/WoodenSignpost.tscn" id="11_sign"]
+[ext_resource type="PackedScene" path="res://scenes/components/QuestPointer.tscn" id="12_ptr"]
+[ext_resource type="PackedScene" path="res://scenes/components/ProxyCamera2D.tscn" id="13_cam"]
+[ext_resource type="PackedScene" path="res://scenes/components/AlchemyStation.tscn" id="14_station"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="15_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/AlchemyTableUI.tscn" id="16_alchemy_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LontarUsadaUI.tscn" id="17_lontar_ui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
+size = Vector2(3280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bottom"]
+size = Vector2(3280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]
+size = Vector2(40, 2280)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
+size = Vector2(40, 2280)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog"]
+size = Vector2(3200, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog_warn"]
+size = Vector2(3200, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_220"]
+size = Vector2(220, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(72, 72)
+
+[node name="Stage03_PedepokanGirah" type="Node2D"]
+script = ExtResource("1_stage3")
+
+[node name="MapVisuals" type="Node2D" parent="."]
+z_index = -10
+
+[node name="DangerCourtyardBg" type="ColorRect" parent="MapVisuals"]
+offset_right = 3200.0
+offset_bottom = 696.0
+color = Color(0.105882, 0.0862745, 0.168627, 1)
+
+[node name="CourtyardPlatform" type="ColorRect" parent="MapVisuals"]
+offset_left = 140.0
+offset_top = 80.0
+offset_right = 3060.0
+offset_bottom = 665.0
+color = Color(0.15, 0.12, 0.23, 0.94)
+
+[node name="CourtyardMistWest" type="Polygon2D" parent="MapVisuals"]
+color = Color(0.42, 0.17, 0.56, 0.34)
+polygon = PackedVector2Array(180, 130, 1020, 120, 1080, 560, 200, 580)
+
+[node name="CourtyardMistCenter" type="Polygon2D" parent="MapVisuals"]
+color = Color(0.32, 0.18, 0.52, 0.38)
+polygon = PackedVector2Array(1180, 120, 2020, 120, 2060, 560, 1140, 560)
+
+[node name="CourtyardMistEast" type="Polygon2D" parent="MapVisuals"]
+color = Color(0.45, 0.16, 0.58, 0.36)
+polygon = PackedVector2Array(2180, 120, 3020, 130, 3000, 580, 2140, 560)
+
+[node name="NorthStoneWalkway" type="ColorRect" parent="MapVisuals"]
+offset_left = 1540.0
+offset_top = 130.0
+offset_right = 1660.0
+offset_bottom = 696.0
+color = Color(0.32, 0.27, 0.38, 0.9)
+
+[node name="ShrinePillarNW" type="ColorRect" parent="MapVisuals"]
+offset_left = 1094.0
+offset_top = 144.0
+offset_right = 1166.0
+offset_bottom = 216.0
+color = Color(0.29, 0.23, 0.34, 1)
+
+[node name="ShrinePillarNE" type="ColorRect" parent="MapVisuals"]
+offset_left = 2034.0
+offset_top = 144.0
+offset_right = 2106.0
+offset_bottom = 216.0
+color = Color(0.29, 0.23, 0.34, 1)
+
+[node name="DangerHeader" type="Label" parent="MapVisuals"]
+offset_left = 300.0
+offset_top = 24.0
+offset_right = 2900.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.95, 0.8, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.06, 0.02, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "PELATARAN PEDEPOKAN GIRAH — NONAKTIFKAN 3 BATU SEGEL LIPYAKARA  |  WASPADA MURID TELUH & ROH LIPYAKARA"
+horizontal_alignment = 1
+
+[node name="SafeMiddleLaneBg" type="ColorRect" parent="MapVisuals"]
+offset_top = 725.0
+offset_right = 3200.0
+offset_bottom = 1710.0
+color = Color(0.258824, 0.380392, 0.309804, 1)
+
+[node name="SafeSouthPoskoBg" type="ColorRect" parent="MapVisuals"]
+offset_top = 1710.0
+offset_right = 3200.0
+offset_bottom = 2200.0
+color = Color(0.309804, 0.431373, 0.305882, 1)
+
+[node name="StonePathNS" type="ColorRect" parent="MapVisuals"]
+offset_left = 1540.0
+offset_top = 725.0
+offset_right = 1660.0
+offset_bottom = 2040.0
+color = Color(0.66, 0.6, 0.48, 0.92)
+
+[node name="StonePathUpperEW" type="ColorRect" parent="MapVisuals"]
+offset_left = 360.0
+offset_top = 900.0
+offset_right = 2840.0
+offset_bottom = 980.0
+color = Color(0.66, 0.6, 0.48, 0.92)
+
+[node name="StonePathLowerEW" type="ColorRect" parent="MapVisuals"]
+offset_left = 360.0
+offset_top = 1410.0
+offset_right = 2840.0
+offset_bottom = 1490.0
+color = Color(0.66, 0.6, 0.48, 0.92)
+
+[node name="WestAlleyPath" type="ColorRect" parent="MapVisuals"]
+offset_left = 580.0
+offset_top = 980.0
+offset_right = 660.0
+offset_bottom = 1410.0
+color = Color(0.66, 0.6, 0.48, 0.88)
+
+[node name="EastAlleyPath" type="ColorRect" parent="MapVisuals"]
+offset_left = 2540.0
+offset_top = 980.0
+offset_right = 2620.0
+offset_bottom = 1410.0
+color = Color(0.66, 0.6, 0.48, 0.88)
+
+[node name="RatnaSanctuaryFloor" type="ColorRect" parent="MapVisuals"]
+offset_left = 1430.0
+offset_top = 1005.0
+offset_right = 1770.0
+offset_bottom = 1175.0
+color = Color(0.24, 0.34, 0.36, 0.92)
+
+[node name="RatnaSanctuaryBorder" type="ColorRect" parent="MapVisuals/RatnaSanctuaryFloor"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 330.0
+offset_bottom = 160.0
+color = Color(0.32, 0.45, 0.46, 0.92)
+
+[node name="RatnaTitle" type="Label" parent="MapVisuals"]
+offset_left = 1280.0
+offset_top = 755.0
+offset_right = 1920.0
+offset_bottom = 795.0
+theme_override_colors/font_color = Color(0.96, 0.94, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.12, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "LORONG TERSEMBUNYI RATNA MANGGALI (ZONA AMAN)"
+horizontal_alignment = 1
+
+[node name="House01Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 440.0
+offset_top = 1020.0
+offset_right = 660.0
+offset_bottom = 1130.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House01Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House01Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Barat I
+(Nyi Ayu Sari)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="House02Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 1060.0
+offset_top = 1020.0
+offset_right = 1280.0
+offset_bottom = 1130.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House02Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House02Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Tengah I
+(Ki Warsa)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="House03Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 1920.0
+offset_top = 1020.0
+offset_right = 2140.0
+offset_bottom = 1130.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House03Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House03Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Tengah II
+(Mbok Laras)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="House04Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 2500.0
+offset_top = 1020.0
+offset_right = 2720.0
+offset_bottom = 1130.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House04Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House04Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Timur I
+(Kang Rama)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="House05Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 640.0
+offset_top = 1510.0
+offset_right = 860.0
+offset_bottom = 1620.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House05Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House05Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Selatan Barat
+(Nyi Ratih)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="House06Visual" type="ColorRect" parent="MapVisuals"]
+offset_left = 2300.0
+offset_top = 1510.0
+offset_right = 2520.0
+offset_bottom = 1620.0
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="Roof" type="ColorRect" parent="MapVisuals/House06Visual"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 100.0
+color = Color(0.64, 0.43, 0.25, 1)
+
+[node name="Label" type="Label" parent="MapVisuals/House06Visual"]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pondok Selatan Timur
+(Mbah Karsa)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PoskoGarisDepanFloor" type="ColorRect" parent="MapVisuals"]
+offset_left = 1160.0
+offset_top = 1735.0
+offset_right = 2040.0
+offset_bottom = 2125.0
+color = Color(0.48, 0.36, 0.22, 0.92)
+
+[node name="InnerMat" type="ColorRect" parent="MapVisuals/PoskoGarisDepanFloor"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 860.0
+offset_bottom = 370.0
+color = Color(0.39, 0.29, 0.17, 0.94)
+
+[node name="PoskoLabel" type="Label" parent="MapVisuals/PoskoGarisDepanFloor"]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 880.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.08, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "SELATAN — POSKO GARIS DEPAN, MEJA ALKIMIA & RAK HERBAL PENDUKUNG STAGE 1–2"
+horizontal_alignment = 1
+
+[node name="WorldBoundaries" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="TopWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1600, -20)
+shape = SubResource("RectangleShape2D_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1600, 2220)
+shape = SubResource("RectangleShape2D_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(-20, 1100)
+shape = SubResource("RectangleShape2D_left")
+
+[node name="RightWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(3220, 1100)
+shape = SubResource("RectangleShape2D_right")
+
+[node name="EnvironmentCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ShrineNWCol" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(1130, 180)
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="ShrineNECol" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(2070, 180)
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="House01Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(550, 1075)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="House02Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(1170, 1075)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="House03Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(2030, 1075)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="House04Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(2610, 1075)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="House05Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(750, 1565)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="House06Col" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(2410, 1565)
+shape = SubResource("RectangleShape2D_house_220")
+
+[node name="FogBarrier" type="StaticBody2D" parent="."]
+position = Vector2(1600, 710)
+collision_layer = 2
+collision_mask = 0
+
+[node name="FogStripOuter" type="ColorRect" parent="FogBarrier"]
+offset_left = -1600.0
+offset_top = -22.0
+offset_right = 1600.0
+offset_bottom = 22.0
+color = Color(0.427451, 0.168627, 0.545098, 0.86)
+
+[node name="FogStripCore" type="ColorRect" parent="FogBarrier"]
+offset_left = -1600.0
+offset_top = -6.0
+offset_right = 1600.0
+offset_bottom = 6.0
+color = Color(0.690196, 0.34902, 0.831373, 0.92)
+
+[node name="FogLabel" type="Label" parent="FogBarrier"]
+offset_left = -760.0
+offset_top = -14.0
+offset_right = 760.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(1, 0.92, 1, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.25, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "~~~~~  GERBANG BATU BERKABUT PEKAT — Pelataran Pedepokan & 3 Segel Lipyakara (Tekan [Tab] Mpu Bahula)  ~~~~~"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier"]
+shape = SubResource("RectangleShape2D_fog")
+
+[node name="FogWarningZone" type="Area2D" parent="FogBarrier"]
+position = Vector2(0, 28)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
+shape = SubResource("RectangleShape2D_fog_warn")
+
+[node name="NorthGate" parent="." instance=ExtResource("10_gate")]
+position = Vector2(1600, 120)
+target_stage_label = "STAGE 4"
+target_stage_name = "Altar Kuil Durga"
+current_region_name = "Sekitar Pedepokan Girah"
+
+[node name="AlchemyStation" parent="." instance=ExtResource("14_station")]
+position = Vector2(1600, 1825)
+
+[node name="RatnaManggali" parent="." instance=ExtResource("9_ratna")]
+position = Vector2(1600, 1080)
+
+[node name="Seals" type="Node2D" parent="."]
+
+[node name="Segel01_Barat" parent="Seals" instance=ExtResource("8_segel")]
+position = Vector2(540, 290)
+seal_id = 1
+seal_name = "Segel 1 — Pelataran Barat"
+
+[node name="Segel02_Tengah" parent="Seals" instance=ExtResource("8_segel")]
+position = Vector2(1600, 320)
+seal_id = 2
+seal_name = "Segel 2 — Gerbang Lipyakara"
+
+[node name="Segel03_Timur" parent="Seals" instance=ExtResource("8_segel")]
+position = Vector2(2680, 290)
+seal_id = 3
+seal_name = "Segel 3 — Pelataran Timur"
+
+[node name="Signposts" type="Node2D" parent="."]
+
+[node name="Sign01_Posko" parent="Signposts" instance=ExtResource("11_sign")]
+position = Vector2(1470, 1785)
+sign_title = "Papan Posko Garis Depan Stage 3"
+short_label = "↑ Lorong Ratna & 6 Warga
+←→ Rak Herbal Stage 1–2"
+detail_text = "Stage 3: Sekitar Pedepokan Girah (Wabah awal 25%). Sembuhkan 6 warga bergejala 2–3 tag (termasuk Kutukan Kabut) dan nonaktifkan 3 Batu Segel Lipyakara di pelataran utara untuk memperlambat Wabah Meter!"
+
+[node name="Sign02_LorongRatna" parent="Signposts" instance=ExtResource("11_sign")]
+position = Vector2(1490, 990)
+sign_title = "Petunjuk Lorong Tersembunyi"
+short_label = "Ratna Manggali [E]
+↑ Gerbang Batu Berkabut"
+detail_text = "Bicara dengan Ratna Manggali [E] untuk mendengar petunjuk Batu Segel Lipyakara dan racikan herbal sakral [suci_teluh] + [detoks] bagi warga yang terkena Belenggu Kabut Teluh."
+
+[node name="Sign03_GerbangPelataran" parent="Signposts" instance=ExtResource("11_sign")]
+position = Vector2(1720, 775)
+sign_title = "Peringatan Pelataran Pedepokan"
+short_label = "↑ Segel 1–3 & Herbal Sakral
+⚠ Roh Lipyakara & Kecubung"
+detail_text = "Di utara berjaga Murid Teluh Girah (HP 55, proyektil kabut kembar) dan Roh Penjaga Lipyakara (HP 85, cahaya kuning sebelum charge lurus). Tekan [Tab] untuk mengirim Mpu Bahula dan panen Daun Bidara, Kayu Cendana, Bunga Kenanga, Temu Putih, Pasak Bumi, Kulit Pule — waspadai Kecubung [! TOKSIK]!"
+
+[node name="Patients" type="Node2D" parent="."]
+
+[node name="Patient01_AyuSari" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(620, 1215)
+patient_id = "patient_s3_1"
+patient_name = "Nyi Ayu Sari"
+initial_symptoms = PackedStringArray("kutukan_kabut", "luka_ruam")
+
+[node name="Patient02_KiWarsa" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(1180, 1215)
+patient_id = "patient_s3_2"
+patient_name = "Ki Warsa"
+initial_symptoms = PackedStringArray("kutukan_kabut", "demam_panas", "nyeri_kepala")
+
+[node name="Patient03_MbokLaras" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2040, 1215)
+patient_id = "patient_s3_3"
+patient_name = "Mbok Laras"
+initial_symptoms = PackedStringArray("kutukan_kabut", "igau_resah", "menggigil_beku")
+
+[node name="Patient04_KangRama" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2580, 1215)
+patient_id = "patient_s3_4"
+patient_name = "Kang Rama"
+initial_symptoms = PackedStringArray("demam_panas", "lemah_lesu", "menggigil_beku")
+
+[node name="Patient05_NyiRatih" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(800, 1690)
+patient_id = "patient_s3_5"
+patient_name = "Nyi Ratih"
+initial_symptoms = PackedStringArray("kutukan_kabut", "bengkak_sendi", "lemah_lesu")
+
+[node name="Patient06_MbahKarsa" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2380, 1690)
+patient_id = "patient_s3_6"
+patient_name = "Mbah Karsa"
+initial_symptoms = PackedStringArray("racun_darah", "nyeri_kepala", "igau_resah")
+
+[node name="Herbs" type="Node2D" parent="."]
+
+[node name="Herb01_DaunBidara" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(330, 225)
+herb_id = "daun_bidara"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb02_TemuPutih" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(880, 225)
+herb_id = "temu_putih"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb03_KayuCendana" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1280, 250)
+herb_id = "kayu_cendana"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb04_KulitPule" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1920, 250)
+herb_id = "kulit_pule"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb05_BungaKenanga" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2430, 210)
+herb_id = "bunga_kenanga"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb06_PasakBumi" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2880, 405)
+herb_id = "pasak_bumi"
+harvest_amount = 3
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb07_Kecubung" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2940, 195)
+herb_id = "biji_kecubung"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb08_Sambiloto" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1240, 1810)
+herb_id = "sambiloto"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb09_Pegagan" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1240, 1940)
+herb_id = "pegagan"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb10_BungaMelati" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1240, 2060)
+herb_id = "bunga_melati"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb11_Brotowali" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1960, 1810)
+herb_id = "brotowali"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb12_Cengkeh" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1960, 1940)
+herb_id = "cengkeh"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb13_KayuSecang" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1960, 2060)
+herb_id = "kayu_secang"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb14_TemuIreng" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1420, 2070)
+herb_id = "temu_ireng"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb15_Lempuyang" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1780, 2070)
+herb_id = "lempuyang"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb16_Temulawak" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(980, 1215)
+herb_id = "temulawak"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb17_Kunyit" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2240, 1215)
+herb_id = "kunyit"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb18_JaheMerah" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(980, 1580)
+herb_id = "jahe_merah"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb19_AkarAlang" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2160, 1580)
+herb_id = "akar_alang_alang"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Herb20_DaunSirih" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1600, 1230)
+herb_id = "daun_sirih"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = false
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Enemy01_MuridTeluhBarat" parent="Enemies" instance=ExtResource("6_murid")]
+position = Vector2(690, 440)
+enemy_name = "Murid Teluh Girah Barat"
+max_hp = 55
+move_speed = 88.0
+projectile_damage = 13
+projectile_speed = 225.0
+twin_projectiles = true
+danger_zone_max_y = 690.0
+
+[node name="Enemy02_RohLipyakara" parent="Enemies" instance=ExtResource("7_roh")]
+position = Vector2(1600, 470)
+enemy_name = "Roh Penjaga Lipyakara"
+max_hp = 85
+move_speed = 88.0
+charge_damage = 18
+charge_speed = 470.0
+danger_zone_max_y = 695.0
+
+[node name="Enemy03_MuridTeluhTimur" parent="Enemies" instance=ExtResource("6_murid")]
+position = Vector2(2520, 440)
+enemy_name = "Murid Teluh Girah Timur"
+max_hp = 55
+move_speed = 90.0
+projectile_damage = 13
+projectile_speed = 225.0
+twin_projectiles = true
+danger_zone_max_y = 690.0
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
+position = Vector2(1600, 1935)
+
+[node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
+position = Vector2(1526, 1945)
+
+[node name="QuestPointer" parent="." instance=ExtResource("12_ptr")]
+
+[node name="ProxyCamera2D" parent="." instance=ExtResource("13_cam")]
+position = Vector2(1600, 1935)
+
+[node name="GameHUD" parent="." instance=ExtResource("15_hud")]
+
+[node name="AlchemyTableUI" parent="." instance=ExtResource("16_alchemy_ui")]
+
+[node name="LontarUsadaUI" parent="." instance=ExtResource("17_lontar_ui")]

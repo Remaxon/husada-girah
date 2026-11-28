@@ -10,7 +10,13 @@ enum ActiveCharacter {
 const PERMANENT_LONTAR_ID: String = "buku_lontar_usada"
 const MAX_READY_POTIONS: int = 3
 
-## Batas Zona Aman Stage 1: Desa Pinggiran (y >= 2700) + Koridor Jalan Setapak Utama (x = 1516..1684)
+const STAGE_SCENES: Dictionary = {
+	1: "res://scenes/stages/Stage01_DesaGirah.tscn",
+	2: "res://scenes/stages/Stage02_HutanSendang.tscn",
+	3: "res://scenes/stages/Stage03_PedepokanGirah.tscn",
+}
+
+## Batas Zona Aman default (Stage 1): Desa Pinggiran (y >= 2700) + Koridor Jalan Setapak Utama (x = 1516..1684)
 const SAFE_VILLAGE_MIN_Y: float = 2700.0
 const SAFE_CORRIDOR_MIN_X: float = 1516.0
 const SAFE_CORRIDOR_MAX_X: float = 1684.0
@@ -27,6 +33,10 @@ var active_character: int = ActiveCharacter.TABIB
 var is_switching_camera: bool = false
 var tabib_node: Node2D = null
 var bahula_node: Node2D = null
+var safe_village_min_y: float = SAFE_VILLAGE_MIN_Y
+var safe_corridor_min_x: float = SAFE_CORRIDOR_MIN_X
+var safe_corridor_max_x: float = SAFE_CORRIDOR_MAX_X
+var use_safe_corridor: bool = true
 
 ## Item permanen, Inventori Tabib (Kuali), & Kantong Ekspedisi Mpu Bahula
 var has_lontar_usada: bool = true
@@ -42,13 +52,17 @@ var _next_potion_uid: int = 1
 var plague_meter: float = 10.0
 var plague_rate_per_sec: float = 0.1625
 var plague_rate_multiplier: float = 1.0
+var seal_plague_factor: float = 1.0
 var plague_pause_sources: Array[String] = []
 var plague_slow_sources: Dictionary = {}
 var modal_sources: Array[String] = []
 
-## Progres Pasien Stage & Gerbang Utara
+## Progres Pasien Stage, Batu Segel Lipyakara & Gerbang Utara
 var total_patients: int = 0
 var cured_patients: int = 0
+var total_seals: int = 0
+var deactivated_seals: int = 0
+var seal_states: Dictionary = {}
 var north_gate_unlocked: bool = false
 var diagnosed_patients: Dictionary = {}
 var last_diagnosed_patient_id: String = ""
@@ -79,9 +93,10 @@ func _process(delta: float) -> void:
 		bahula_retreat_cooldown = maxf(0.0, bahula_retreat_cooldown - delta)
 		EventBus.bahula_retreat_cooldown_updated.emit(bahula_retreat_cooldown)
 
-	# Laju Wabah Meter berhenti total saat dijeda (mis. saat membuka Buku Lontar Usada / Pause / Tutorial Alkimia)
-	if not is_plague_paused() and total_patients > 0 and cured_patients < total_patients:
-		plague_meter = clampf(plague_meter + plague_rate_per_sec * plague_rate_multiplier * delta, 0.0, 100.0)
+	# Laju Wabah Meter berhenti total saat dijeda (mis. saat membuka Buku Lontar Usada / Pause / Dialog)
+	var remaining_objective: bool = (total_patients > 0 and cured_patients < total_patients) or (total_seals > 0 and deactivated_seals < total_seals)
+	if not is_plague_paused() and remaining_objective:
+		plague_meter = clampf(plague_meter + plague_rate_per_sec * seal_plague_factor * plague_rate_multiplier * delta, 0.0, 100.0)
 		_plague_emit_accum += delta
 		if _plague_emit_accum >= 0.1 or plague_meter >= 100.0:
 			_plague_emit_accum = 0.0
@@ -90,21 +105,31 @@ func _process(delta: float) -> void:
 			_trigger_stage_lost()
 
 
-func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: float, patient_count: int) -> void:
+func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: float, patient_count: int, seal_count: int = 0) -> void:
 	current_stage = stage_number
 	active_character = ActiveCharacter.TABIB
 	is_switching_camera = false
 	stage_ended = false
+	safe_village_min_y = SAFE_VILLAGE_MIN_Y
+	safe_corridor_min_x = SAFE_CORRIDOR_MIN_X
+	safe_corridor_max_x = SAFE_CORRIDOR_MAX_X
+	use_safe_corridor = true
 
 	plague_meter = clampf(initial_plague, 0.0, 99.0)
 	plague_rate_per_sec = plague_rate
 	plague_rate_multiplier = 1.0
+	seal_plague_factor = 1.0
 	plague_pause_sources.clear()
 	plague_slow_sources.clear()
 	modal_sources.clear()
 
 	total_patients = patient_count
 	cured_patients = 0
+	total_seals = seal_count
+	deactivated_seals = 0
+	seal_states.clear()
+	for idx in range(1, seal_count + 1):
+		seal_states[idx] = true
 	north_gate_unlocked = false
 	diagnosed_patients.clear()
 	last_diagnosed_patient_id = ""
@@ -129,6 +154,7 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	EventBus.plague_meter_updated.emit(plague_meter, is_plague_paused())
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.patient_cured.emit("", cured_patients, total_patients)
+	EventBus.seal_state_changed.emit(0, true, deactivated_seals, total_seals)
 
 
 func register_players(tabib: Node2D, bahula: Node2D) -> void:
@@ -144,12 +170,19 @@ func get_active_player_position() -> Vector2:
 	return Vector2.ZERO
 
 
+func set_safe_zone_bounds(min_y: float, enable_corridor: bool = false, corr_min_x: float = 0.0, corr_max_x: float = 0.0) -> void:
+	safe_village_min_y = min_y
+	use_safe_corridor = enable_corridor
+	safe_corridor_min_x = corr_min_x
+	safe_corridor_max_x = corr_max_x
+
+
 func is_position_in_village(world_pos: Vector2) -> bool:
-	return world_pos.y >= SAFE_VILLAGE_MIN_Y
+	return world_pos.y >= safe_village_min_y
 
 
 func is_position_in_safe_corridor(world_pos: Vector2) -> bool:
-	return world_pos.x >= SAFE_CORRIDOR_MIN_X and world_pos.x <= SAFE_CORRIDOR_MAX_X
+	return use_safe_corridor and world_pos.x >= safe_corridor_min_x and world_pos.x <= safe_corridor_max_x
 
 
 func is_position_in_safe_zone(world_pos: Vector2) -> bool:
@@ -453,21 +486,103 @@ func record_patient_cured(patient_id: String, original_symptom_count: int, eval_
 
 	ScoreManager.record_patient_cured(original_symptom_count, eval_status == "PERFECT")
 	EventBus.patient_cured.emit(patient_id, cured_patients, total_patients)
+	_check_stage_unlock_conditions(true, false)
 
-	if cured_patients >= total_patients and total_patients > 0 and not north_gate_unlocked and not stage_ended:
+
+func is_seal_active(seal_id: int) -> bool:
+	return bool(seal_states.get(seal_id, false))
+
+
+func get_seal_plague_factor() -> float:
+	if total_seals <= 0:
+		return 1.0
+	match deactivated_seals:
+		0:
+			return 1.0
+		1:
+			return 0.75
+		2:
+			return 0.50
+		_:
+			return 0.30
+
+
+func deactivate_seal(seal_id: int, seal_label: String = "") -> bool:
+	if total_seals <= 0 or not is_seal_active(seal_id):
+		return false
+	seal_states[seal_id] = false
+	var count_off: int = 0
+	for k in seal_states.keys():
+		if not bool(seal_states[k]):
+			count_off += 1
+	deactivated_seals = count_off
+	seal_plague_factor = get_seal_plague_factor()
+
+	var clean_name: String = seal_label if not seal_label.is_empty() else "Batu Segel %d" % seal_id
+	ScoreManager.record_seal_deactivated(clean_name)
+	EventBus.seal_state_changed.emit(seal_id, false, deactivated_seals, total_seals)
+	EventBus.plague_meter_updated.emit(plague_meter, is_plague_paused())
+	if deactivated_seals >= total_seals:
+		EventBus.all_seals_deactivated.emit()
+
+	_check_stage_unlock_conditions(false, true)
+	return true
+
+
+func simulate_next_seal() -> int:
+	for idx in range(1, total_seals + 1):
+		if is_seal_active(idx):
+			deactivate_seal(idx, "Batu Segel %d" % idx)
+			return idx
+	return 0
+
+
+func _check_stage_unlock_conditions(from_patient: bool, from_seal: bool) -> void:
+	var patients_done: bool = (total_patients <= 0) or (cured_patients >= total_patients)
+	var seals_done: bool = (total_seals <= 0) or (deactivated_seals >= total_seals)
+
+	if patients_done and seals_done and not north_gate_unlocked and not stage_ended:
 		north_gate_unlocked = true
 		EventBus.plague_meter_updated.emit(plague_meter, true)
 		EventBus.all_patients_cured.emit()
-		EventBus.feedback_requested.emit(
-			"PERFECT",
-			"SEMUA WARGA DESA GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients],
-			"Gerbang Jalan Utara menuju Stage 2 (Hutan Bambu & Sendang Girah) kini TERBUKA bercahaya hijau! Susuri jalan setapak utama ke utara menuju Gerbang Stage 2."
-		)
+		var gate_title: String = "SEMUA WARGA DESA GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+		var gate_msg: String = "Gerbang Jalan Utara menuju Stage 2 (Hutan Bambu & Sendang Girah) kini TERBUKA bercahaya hijau! Susuri jalan setapak utama ke utara menuju Gerbang Stage 2."
+		if current_stage == 2:
+			gate_title = "SEMUA PENGUNGSI SENDANG GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+			gate_msg = "Kabut hutan mereda dan Gerbang Utara menuju Stage 3 (Pedepokan Girah) kini TERBUKA bercahaya hijau! Ikuti panah hijau menuju Gerbang Utara."
+		elif current_stage == 3:
+			gate_title = "WARGA PULIH & 3 BATU SEGEL LIPYAKARA RUNTUH!"
+			gate_msg = "Seluruh 6/6 warga sembuh & 3/3 Batu Segel Lipyakara dinonaktifkan! Gerbang Utara menuju Stage 4 (Altar Kuil Durga) kini TERBUKA hijau!"
+		EventBus.feedback_requested.emit("PERFECT", gate_title, gate_msg)
+	elif current_stage == 3:
+		if from_patient and patients_done and not seals_done:
+			EventBus.feedback_requested.emit(
+				"GOOD",
+				"6/6 WARGA SEMBUH! LANJUTKAN MISI SEGEL",
+				"Seluruh warga Pedepokan sudah sembuh! Tugaskan Mpu Bahula [Tab] untuk menonaktifkan %d Batu Segel Lipyakara tersisa agar Gerbang Utara terbuka." % (total_seals - deactivated_seals)
+			)
+		elif from_seal and seals_done and not patients_done:
+			EventBus.feedback_requested.emit(
+				"PERFECT",
+				"3/3 BATU SEGEL LIPYAKARA NONAKTIF!",
+				"Laju Wabah Meter melambat drastis hingga 30%%! Sekarang bantu Tabib Wira menyembuhkan sisa %d warga Pedepokan Girah." % (total_patients - cured_patients)
+			)
 
 
 func complete_stage_at_gate() -> void:
 	if north_gate_unlocked and not stage_ended:
 		_trigger_stage_won()
+
+
+func has_stage_scene(stage_number: int) -> bool:
+	return STAGE_SCENES.has(stage_number)
+
+
+func go_to_stage(stage_number: int) -> void:
+	if not STAGE_SCENES.has(stage_number):
+		return
+	var scene_path: String = String(STAGE_SCENES[stage_number])
+	get_tree().change_scene_to_file(scene_path)
 
 
 ## --- Manajemen Proxy Control & HP Mpu Bahula ---
@@ -541,14 +656,32 @@ func _trigger_bahula_retreat() -> void:
 	add_plague(12.0)
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.bahula_retreated.emit(bahula_retreat_cooldown)
+	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else "hewan buas")
 	EventBus.feedback_requested.emit(
 		"TOXIC",
 		"MUNDUR DARURAT (TACTICAL RETREAT)",
-		"HP Mpu Bahula habis akibat serangan hewan buas! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +12%%).%s" % lost_note
+		"HP Mpu Bahula habis akibat serangan %s! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +12%%).%s" % [enemy_source, lost_note]
 	)
 
 
 ## --- Menang / Kalah Stage ---
+
+func trigger_stage_clear_simulation() -> void:
+	if stage_ended:
+		return
+	if total_patients > 0:
+		cured_patients = total_patients
+	if total_seals > 0:
+		for k in seal_states.keys():
+			seal_states[k] = false
+		deactivated_seals = total_seals
+		seal_plague_factor = get_seal_plague_factor()
+		EventBus.seal_state_changed.emit(0, false, deactivated_seals, total_seals)
+	north_gate_unlocked = true
+	EventBus.patient_cured.emit("", cured_patients, total_patients)
+	EventBus.all_patients_cured.emit()
+	_trigger_stage_won()
+
 
 func _trigger_stage_won() -> void:
 	stage_ended = true
@@ -556,6 +689,8 @@ func _trigger_stage_won() -> void:
 	var summary: Dictionary = ScoreManager.finalize_stage(plague_meter, bahula_retreat_count)
 	summary["cured_patients"] = cured_patients
 	summary["total_patients"] = total_patients
+	summary["deactivated_seals"] = deactivated_seals
+	summary["total_seals"] = total_seals
 	summary["plague_meter"] = plague_meter
 	EventBus.stage_won.emit(summary)
 
@@ -568,5 +703,7 @@ func _trigger_stage_lost() -> void:
 	var summary: Dictionary = ScoreManager.get_current_breakdown(plague_meter)
 	summary["cured_patients"] = cured_patients
 	summary["total_patients"] = total_patients
+	summary["deactivated_seals"] = deactivated_seals
+	summary["total_seals"] = total_seals
 	summary["plague_meter"] = plague_meter
 	EventBus.stage_lost.emit(summary)

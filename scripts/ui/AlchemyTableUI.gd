@@ -308,22 +308,24 @@ func _refresh_pouch_list() -> void:
 		var hname: String = String(herb.get("name", hid))
 		var tags: Array = herb.get("effect_tags", [])
 		var is_toxic: bool = tags.has("toksik")
+		var is_sacred: bool = tags.has("suci_teluh")
 
 		var card_btn: Button = Button.new()
 		card_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		card_btn.focus_mode = Control.FOCUS_NONE
 		card_btn.disabled = (remaining <= 0 or _selected_slots.size() >= 3)
+		var tag_flag: String = "  [! TOKSIK]" if is_toxic else ("  [★ suci_teluh]" if is_sacred else "")
 		card_btn.text = "%s  (Sisa: %d)%s\n  Tag: %s" % [
 			hname,
 			remaining,
-			"  [! TOKSIK]" if is_toxic else "",
+			tag_flag,
 			AlchemyDatabase.format_tag_list(tags)
 		]
 		card_btn.add_theme_font_size_override("font_size", 12)
-		var bg: Color = Color(0.35, 0.13, 0.38) if is_toxic else Color(0.24, 0.16, 0.1)
-		var border: Color = Color(0.85, 0.35, 0.9) if is_toxic else Color(0.48, 0.34, 0.18)
+		var bg: Color = Color(0.35, 0.13, 0.38) if is_toxic else (Color(0.28, 0.21, 0.09) if is_sacred else Color(0.24, 0.16, 0.1))
+		var border: Color = Color(0.85, 0.35, 0.9) if is_toxic else (Color(0.95, 0.8, 0.24) if is_sacred else Color(0.48, 0.34, 0.18))
 		card_btn.add_theme_stylebox_override("normal", _make_box(bg, border, 1, 6))
-		card_btn.add_theme_color_override("font_color", Color(1.0, 0.85, 1.0) if is_toxic else Color(0.96, 0.92, 0.84))
+		card_btn.add_theme_color_override("font_color", Color(1.0, 0.85, 1.0) if is_toxic else (Color(1.0, 0.94, 0.62) if is_sacred else Color(0.96, 0.92, 0.84)))
 		card_btn.pressed.connect(func() -> void:
 			if _selected_slots.size() < 3 and (GameManager.get_herb_count(hid) - _get_used_in_slots(hid)) > 0:
 				_selected_slots.append(hid)
