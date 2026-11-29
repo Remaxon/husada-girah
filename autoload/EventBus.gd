@@ -41,5 +41,12 @@ signal seal_panel_requested()
 signal inventory_panel_requested()
 signal ratna_dialog_requested()
 
+signal boss_phase_changed(phase: int, max_phases: int, phase_name: String, symptoms: Array)
+signal boss_shield_state_changed(is_vulnerable: bool, vulnerable_remaining: float, pillars_alive: int, pillars_total: int)
+signal boss_pillar_updated(pillar_id: int, hp: int, max_hp: int)
+signal boss_phase_broken(broken_phase: int, remaining_phases: int)
+signal bharada_briefing_requested()
+signal epilog_requested()
+
 signal stage_won(summary: Dictionary)
 signal stage_lost(summary: Dictionary)

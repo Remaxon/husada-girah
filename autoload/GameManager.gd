@@ -14,6 +14,7 @@ const STAGE_SCENES: Dictionary = {
 	1: "res://scenes/stages/Stage01_DesaGirah.tscn",
 	2: "res://scenes/stages/Stage02_HutanSendang.tscn",
 	3: "res://scenes/stages/Stage03_PedepokanGirah.tscn",
+	4: "res://scenes/stages/Stage04_AltarDurga.tscn",
 }
 
 ## Batas Zona Aman default (Stage 1): Desa Pinggiran (y >= 2700) + Koridor Jalan Setapak Utama (x = 1516..1684)
@@ -68,6 +69,19 @@ var diagnosed_patients: Dictionary = {}
 var last_diagnosed_patient_id: String = ""
 var stage_ended: bool = false
 
+## Status Boss Fight Stage 4 (Calon Arang — 3 Fase Perisai Teluh)
+var is_boss_stage: bool = false
+var boss_phase: int = 0
+var boss_max_phases: int = 3
+var boss_phase_name: String = ""
+var boss_shields_remaining: int = 0
+var boss_is_vulnerable: bool = false
+var boss_vulnerable_timer: float = 0.0
+var boss_vulnerable_duration: float = 25.0
+var boss_active_symptoms: Array[String] = []
+var boss_pillars_alive: int = 0
+var boss_pillars_total: int = 0
+
 ## Status Lini Serang (Mpu Bahula)
 var bahula_hp: int = 100
 var bahula_max_hp: int = 100
@@ -94,7 +108,7 @@ func _process(delta: float) -> void:
 		EventBus.bahula_retreat_cooldown_updated.emit(bahula_retreat_cooldown)
 
 	# Laju Wabah Meter berhenti total saat dijeda (mis. saat membuka Buku Lontar Usada / Pause / Dialog)
-	var remaining_objective: bool = (total_patients > 0 and cured_patients < total_patients) or (total_seals > 0 and deactivated_seals < total_seals)
+	var remaining_objective: bool = (total_patients > 0 and cured_patients < total_patients) or (total_seals > 0 and deactivated_seals < total_seals) or (is_boss_stage and boss_shields_remaining > 0)
 	if not is_plague_paused() and remaining_objective:
 		plague_meter = clampf(plague_meter + plague_rate_per_sec * seal_plague_factor * plague_rate_multiplier * delta, 0.0, 100.0)
 		_plague_emit_accum += delta
@@ -133,6 +147,17 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	north_gate_unlocked = false
 	diagnosed_patients.clear()
 	last_diagnosed_patient_id = ""
+
+	is_boss_stage = (stage_number == 4)
+	boss_phase = 1 if is_boss_stage else 0
+	boss_max_phases = 3
+	boss_phase_name = "Kabut Amarah" if is_boss_stage else ""
+	boss_shields_remaining = 3 if is_boss_stage else 0
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_active_symptoms.clear()
+	boss_pillars_alive = 0
+	boss_pillars_total = 0
 
 	bahula_hp = bahula_max_hp
 	bahula_retreat_cooldown = 0.0
@@ -574,6 +599,46 @@ func complete_stage_at_gate() -> void:
 		_trigger_stage_won()
 
 
+func set_boss_phase_state(phase_num: int, phase_name: String, symptoms: Array, pillars_alive: int, pillars_total: int) -> void:
+	boss_phase = phase_num
+	boss_phase_name = phase_name
+	boss_shields_remaining = maxi(0, boss_max_phases - phase_num + 1)
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_pillars_alive = pillars_alive
+	boss_pillars_total = pillars_total
+	boss_active_symptoms.clear()
+	for s in symptoms:
+		boss_active_symptoms.append(String(s))
+	register_patient_diagnosed("boss_calon_arang", "Calon Arang — Fase %d (%s)" % [phase_num, phase_name], boss_active_symptoms)
+	EventBus.boss_phase_changed.emit(boss_phase, boss_max_phases, boss_phase_name, boss_active_symptoms)
+	EventBus.boss_shield_state_changed.emit(false, 0.0, boss_pillars_alive, boss_pillars_total)
+
+
+func set_boss_shield_vulnerable(vulnerable: bool, remaining_sec: float, pillars_alive: int, pillars_total: int) -> void:
+	boss_is_vulnerable = vulnerable
+	boss_vulnerable_timer = remaining_sec
+	boss_pillars_alive = pillars_alive
+	boss_pillars_total = pillars_total
+	EventBus.boss_shield_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer, boss_pillars_alive, boss_pillars_total)
+
+
+func record_boss_phase_broken(phase_num: int, symptom_count: int, eval_status: String) -> void:
+	if stage_ended or not is_boss_stage:
+		return
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_shields_remaining = maxi(0, boss_max_phases - phase_num)
+	update_patient_symptoms("boss_calon_arang", [], true)
+	add_plague(-12.0 if eval_status == "PERFECT" else -9.0)
+	ScoreManager.record_boss_phase_cleared(phase_num, symptom_count, eval_status == "PERFECT")
+	EventBus.boss_phase_broken.emit(phase_num, boss_shields_remaining)
+	if boss_shields_remaining <= 0:
+		north_gate_unlocked = true
+		EventBus.all_patients_cured.emit()
+		_trigger_stage_won()
+
+
 func has_stage_scene(stage_number: int) -> bool:
 	return STAGE_SCENES.has(stage_number)
 
@@ -656,7 +721,7 @@ func _trigger_bahula_retreat() -> void:
 	add_plague(12.0)
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.bahula_retreated.emit(bahula_retreat_cooldown)
-	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else "hewan buas")
+	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else ("Calon Arang & pengawal Altar Durga" if current_stage == 4 else "hewan buas"))
 	EventBus.feedback_requested.emit(
 		"TOXIC",
 		"MUNDUR DARURAT (TACTICAL RETREAT)",
@@ -677,6 +742,12 @@ func trigger_stage_clear_simulation() -> void:
 		deactivated_seals = total_seals
 		seal_plague_factor = get_seal_plague_factor()
 		EventBus.seal_state_changed.emit(0, false, deactivated_seals, total_seals)
+	if is_boss_stage:
+		boss_phase = boss_max_phases
+		boss_shields_remaining = 0
+		boss_is_vulnerable = false
+		boss_pillars_alive = 0
+		EventBus.boss_phase_broken.emit(boss_max_phases, 0)
 	north_gate_unlocked = true
 	EventBus.patient_cured.emit("", cured_patients, total_patients)
 	EventBus.all_patients_cured.emit()
@@ -691,6 +762,9 @@ func _trigger_stage_won() -> void:
 	summary["total_patients"] = total_patients
 	summary["deactivated_seals"] = deactivated_seals
 	summary["total_seals"] = total_seals
+	summary["boss_phase"] = boss_phase
+	summary["boss_max_phases"] = boss_max_phases
+	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
 	EventBus.stage_won.emit(summary)
 
@@ -705,5 +779,8 @@ func _trigger_stage_lost() -> void:
 	summary["total_patients"] = total_patients
 	summary["deactivated_seals"] = deactivated_seals
 	summary["total_seals"] = total_seals
+	summary["boss_phase"] = boss_phase
+	summary["boss_max_phases"] = boss_max_phases
+	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
 	EventBus.stage_lost.emit(summary)

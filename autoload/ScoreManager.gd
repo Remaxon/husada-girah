@@ -8,6 +8,8 @@ const STREAK_UNIT_BONUS: int = 50
 const STREAK_MAX_BONUS: int = 250
 const FIRST_DISCOVERY_BONUS: int = 100
 const SEAL_DEACTIVATE_BONUS: int = 150
+const BOSS_PHASE_BASE_BONUS: int = 800
+const BOSS_SYMPTOM_BONUS: int = 100
 const FAIL_PENALTY: int = 50
 
 var current_stage: int = 1
@@ -17,6 +19,7 @@ var accuracy_bonus_points: int = 0
 var streak_bonus_points: int = 0
 var discovery_points: int = 0
 var seal_bonus_points: int = 0
+var boss_bonus_points: int = 0
 var plague_efficiency_points: int = 0
 var penalty_points: int = 0
 
@@ -33,6 +36,7 @@ func reset_stage_score(stage_number: int) -> void:
 	streak_bonus_points = 0
 	discovery_points = 0
 	seal_bonus_points = 0
+	boss_bonus_points = 0
 	plague_efficiency_points = 0
 	penalty_points = 0
 	current_streak = 0
@@ -73,6 +77,22 @@ func record_seal_deactivated(seal_name: String) -> int:
 	return SEAL_DEACTIVATE_BONUS
 
 
+func record_boss_phase_cleared(phase_num: int, symptom_count: int, is_perfect: bool) -> int:
+	var base_pts: int = BOSS_PHASE_BASE_BONUS + BOSS_SYMPTOM_BONUS * maxi(1, symptom_count)
+	var acc_pts: int = PERFECT_ACCURACY_BONUS if is_perfect else 0
+	current_streak += 1
+	var str_pts: int = mini(STREAK_MAX_BONUS, current_streak * STREAK_UNIT_BONUS)
+
+	boss_bonus_points += base_pts
+	accuracy_bonus_points += acc_pts
+	streak_bonus_points += str_pts
+
+	var delta: int = base_pts + acc_pts + str_pts
+	total_score += delta
+	EventBus.score_updated.emit(total_score, delta, current_streak, "Perisai Fase %d Hancur! (+%d)" % [phase_num, delta])
+	return delta
+
+
 func record_brew_failure(is_toxic: bool) -> int:
 	wrong_brew_count += 1
 	if is_toxic:
@@ -108,6 +128,7 @@ func get_current_breakdown(final_plague_percent: float) -> Dictionary:
 		"streak_bonus_points": streak_bonus_points,
 		"discovery_points": discovery_points,
 		"seal_bonus_points": seal_bonus_points,
+		"boss_bonus_points": boss_bonus_points,
 		"plague_efficiency_points": plague_efficiency_points,
 		"penalty_points": penalty_points,
 		"wrong_brew_count": wrong_brew_count,

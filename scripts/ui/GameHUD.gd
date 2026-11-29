@@ -9,6 +9,8 @@ signal switch_button_pressed()
 signal pause_button_pressed()
 signal retry_stage_requested()
 signal simulate_patient_requested()
+signal boss_sim_pillars_requested()
+signal boss_sim_phase_requested()
 
 const MinimapControlScript = preload("res://scripts/ui/MinimapControl.gd")
 const PortraitControlScript = preload("res://scripts/ui/CharacterPortraitControl.gd")
@@ -37,6 +39,13 @@ var _seal_strip_labels: Array[Label] = []
 var _seal_rate_label: Label
 var _sim_bar: PanelContainer
 
+var _boss_strip: PanelContainer
+var _boss_phase_label: Label
+var _boss_shield_badge: PanelContainer
+var _boss_shield_label: Label
+var _boss_tags_label: Label
+var _boss_sim_bar: PanelContainer
+
 var _minimap_title_label: Label
 var _minimap_legend_label: Label
 var _minimap_control: Control
@@ -57,6 +66,27 @@ var _pause_retry_btn: Button
 var _pause_stage1_btn: Button
 var _pause_stage2_btn: Button
 var _pause_stage3_btn: Button
+var _pause_stage4_btn: Button
+var _bharada_dialog_overlay: Control
+var _bharada_dialog_label: Label
+var _bharada_page_label: Label
+var _bharada_next_btn: Button
+var _bharada_page_idx: int = 0
+const BHARADA_DIALOG_PAGES: Array[String] = [
+	"\"Tabib Wira, Mpu Bahula... di hadapan kita berdiri Calon Arang di Altar Kuil Dewi Durga. Kitab Lipyakara menyelimutinya dengan Perisai Teluh yang kebal terhadap segala senjata fisik biasa!\"",
+	"\"Tugaskan Mpu Bahula [Tab] untuk menebas dan meruntuhkan kedua Pilar Segel (Barat & Timur) di altar. Saat kedua pilar hancur, Perisai Teluh Calon Arang akan retak terbuka selama 25 detik — jangan lupa memanen Wijaya Kusuma & Kayu Cendana di altar bila stok kurang!\"",
+	"\"Sementara itu di Lingkaran Mantra Selatan, Tabib Wira harus meracik Penawar Suci [R] sesuai Gejala Kutukan Fase Boss yang tampil di HUD (wajib mengandung tag Penawar Suci / suci_teluh). Tekan [E] di Lingkaran Penyalur saat celah terbuka untuk menghancurkan 1/3 Perisai Calon Arang!\""
+]
+var _epilog_overlay: Control
+var _epilog_text_label: Label
+var _epilog_page_label: Label
+var _epilog_next_btn: Button
+var _epilog_page_idx: int = 0
+const EPILOG_PAGES: Array[String] = [
+	"Fajar keemasan menyingsing di langit Kerajaan Kahuripan. Perisai Teluh Kitab Lipyakara runtuh oleh perpaduan ketangguhan Mpu Bahula dan Penawar Suci racikan Tabib Wira. Kabut kelam berangsur sirna dari Altar Kuil Durga hingga seluruh penjuru Desa Girah.",
+	"Di balai desa yang kembali tenang, Prabu Airlangga, Mpu Bharada, dan Ratna Manggali menyambut kepulihan rakyat Girah. Ilmu pengobatan Usada Nusantara—dari jamu empon-empon, penawar racun detoks penetral Kecubung, hingga Wijaya Kusuma—terjaga sebagai warisan luhur penyelamat kehidupan.",
+	"TAMAT — HUSADA GIRAH (Kisah Calon Arang, Abad ke-11 • Gurah, Kediri).\n\nSelamat! Seluruh 4 Stage telah dituntaskan. Terus lestarikan pengetahuan tanaman obat Nusantara dan kearifan budaya Indonesia!"
+]
 var _seal_detail_overlay: Control
 var _seal_detail_cards_vbox: VBoxContainer
 var _seal_detail_rate_label: Label
@@ -119,6 +149,11 @@ func _connect_signals() -> void:
 	EventBus.seal_panel_requested.connect(open_seal_detail_modal)
 	EventBus.inventory_panel_requested.connect(open_inventory_modal)
 	EventBus.ratna_dialog_requested.connect(open_ratna_dialog)
+	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
+	EventBus.boss_shield_state_changed.connect(_on_boss_shield_state_changed)
+	EventBus.boss_phase_broken.connect(_on_boss_phase_broken)
+	EventBus.bharada_briefing_requested.connect(open_bharada_dialog)
+	EventBus.epilog_requested.connect(open_epilog_overlay)
 	EventBus.interaction_prompt_changed.connect(_on_prompt_changed)
 	EventBus.feedback_requested.connect(_on_feedback_requested)
 	EventBus.bahula_hp_changed.connect(_on_bahula_hp_changed)
@@ -144,6 +179,8 @@ func is_submodal_open() -> bool:
 		(_seal_detail_overlay != null and _seal_detail_overlay.visible)
 		or (_inventory_overlay != null and _inventory_overlay.visible)
 		or (_ratna_dialog_overlay != null and _ratna_dialog_overlay.visible)
+		or (_bharada_dialog_overlay != null and _bharada_dialog_overlay.visible)
+		or (_epilog_overlay != null and _epilog_overlay.visible)
 	)
 
 
@@ -151,6 +188,8 @@ func close_active_submodal() -> void:
 	close_seal_detail_modal()
 	close_inventory_modal()
 	close_ratna_dialog()
+	close_bharada_dialog()
+	close_epilog_overlay()
 
 
 func _refresh_all() -> void:
@@ -161,6 +200,7 @@ func _refresh_all() -> void:
 	_on_bahula_pouch_changed(GameManager.get_bahula_pouch_total(), GameManager.bahula_expedition_pouch)
 	_on_patient_cured("", GameManager.cured_patients, GameManager.total_patients)
 	_refresh_seal_hud()
+	_refresh_boss_hud()
 	_refresh_inventory()
 	_refresh_potions()
 	_refresh_diagnosis_panel()
@@ -571,9 +611,12 @@ func _build_hud() -> void:
 
 	# ===================== OVERLAY JEDA (PAUSE) & MENANG / KALAH =====================
 	_build_seal_mission_strip(root)
+	_build_boss_strip(root)
 	_build_seal_detail_overlay(root)
 	_build_inventory_overlay(root)
 	_build_ratna_dialog_overlay(root)
+	_build_bharada_dialog_overlay(root)
+	_build_epilog_overlay(root)
 	_build_pause_overlay(root)
 	_build_end_overlay(root)
 
@@ -813,7 +856,7 @@ func _build_inventory_overlay(parent: Control) -> void:
 	v.add_child(hdr)
 
 	var tlbl: Label = Label.new()
-	tlbl.text = "INVENTARIS HERBAL & TAG EFEK (STAGE 1–3)"
+	tlbl.text = "INVENTARIS HERBAL & TAG EFEK (STAGE 1–4)"
 	tlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tlbl.add_theme_font_size_override("font_size", 19)
 	tlbl.add_theme_color_override("font_color", Color(0.98, 0.88, 0.5))
@@ -1002,6 +1045,331 @@ func _build_ratna_dialog_overlay(parent: Control) -> void:
 	ctrl_row.add_child(_ratna_next_btn)
 
 
+func _build_boss_strip(parent: Control) -> void:
+	_boss_strip = PanelContainer.new()
+	_boss_strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_boss_strip.offset_left = 12.0
+	_boss_strip.offset_top = 106.0
+	_boss_strip.offset_right = -192.0
+	_boss_strip.offset_bottom = 142.0
+	_boss_strip.visible = false
+	_boss_strip.add_theme_stylebox_override("panel", _make_box(Color(0.22, 0.09, 0.24, 0.96), Color(0.94, 0.44, 0.72), 2, 7))
+	parent.add_child(_boss_strip)
+
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_boss_strip.add_child(row)
+
+	_boss_phase_label = Label.new()
+	_boss_phase_label.text = "BOSS: CALON ARANG — FASE 1/3: Kabut Amarah"
+	_boss_phase_label.add_theme_font_size_override("font_size", 11)
+	_boss_phase_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.95))
+	row.add_child(_boss_phase_label)
+
+	_boss_shield_badge = PanelContainer.new()
+	_boss_shield_badge.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.14, 0.48), Color(0.84, 0.45, 1.0), 2, 5))
+	row.add_child(_boss_shield_badge)
+	_boss_shield_label = Label.new()
+	_boss_shield_label.text = "Perisai KEBAL (Pilar: 2/2)"
+	_boss_shield_label.add_theme_font_size_override("font_size", 11)
+	_boss_shield_label.add_theme_color_override("font_color", Color(0.98, 0.86, 1.0))
+	_boss_shield_badge.add_child(_boss_shield_label)
+
+	_boss_tags_label = Label.new()
+	_boss_tags_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_boss_tags_label.clip_text = true
+	_boss_tags_label.text = "Butuh Tag: [Penenang Jiwa], [Penawar Suci]"
+	_boss_tags_label.add_theme_font_size_override("font_size", 11)
+	_boss_tags_label.add_theme_color_override("font_color", Color(0.98, 0.9, 0.62))
+	row.add_child(_boss_tags_label)
+
+	var bharada_btn: Button = Button.new()
+	bharada_btn.text = "Arahan Bharada"
+	bharada_btn.focus_mode = Control.FOCUS_NONE
+	bharada_btn.add_theme_font_size_override("font_size", 11)
+	bharada_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.36, 0.24), Color(0.75, 0.92, 0.65), 1, 5))
+	bharada_btn.pressed.connect(open_bharada_dialog)
+	row.add_child(bharada_btn)
+
+	var sim_btn: Button = Button.new()
+	sim_btn.text = "Simulasi ▾"
+	sim_btn.focus_mode = Control.FOCUS_NONE
+	sim_btn.add_theme_font_size_override("font_size", 11)
+	sim_btn.add_theme_stylebox_override("normal", _make_box(Color(0.38, 0.28, 0.12), Color(0.94, 0.76, 0.26), 1, 5))
+	sim_btn.pressed.connect(func() -> void:
+		if _boss_sim_bar != null:
+			_boss_sim_bar.visible = not _boss_sim_bar.visible
+	)
+	row.add_child(sim_btn)
+
+	_boss_sim_bar = PanelContainer.new()
+	_boss_sim_bar.anchor_left = 0.5
+	_boss_sim_bar.anchor_right = 0.5
+	_boss_sim_bar.offset_left = -310.0
+	_boss_sim_bar.offset_top = 146.0
+	_boss_sim_bar.offset_right = 310.0
+	_boss_sim_bar.offset_bottom = 182.0
+	_boss_sim_bar.visible = false
+	_boss_sim_bar.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.1, 0.14, 0.95), Color(0.94, 0.74, 0.24), 2, 7))
+	parent.add_child(_boss_sim_bar)
+
+	var bs_row: HBoxContainer = HBoxContainer.new()
+	bs_row.add_theme_constant_override("separation", 8)
+	_boss_sim_bar.add_child(bs_row)
+
+	var bs_lbl: Label = Label.new()
+	bs_lbl.text = "SIMULASI STAGE 4:"
+	bs_lbl.add_theme_font_size_override("font_size", 11)
+	bs_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+	bs_row.add_child(bs_lbl)
+
+	var b_pil_btn: Button = Button.new()
+	b_pil_btn.text = "Hancurkan 2 Pilar"
+	b_pil_btn.focus_mode = Control.FOCUS_NONE
+	b_pil_btn.add_theme_font_size_override("font_size", 11)
+	b_pil_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.18, 0.48), Color(0.88, 0.64, 1.0), 1, 5))
+	b_pil_btn.pressed.connect(func() -> void: boss_sim_pillars_requested.emit())
+	bs_row.add_child(b_pil_btn)
+
+	var b_ph_btn: Button = Button.new()
+	b_ph_btn.text = "+1 Fase Perisai Patah"
+	b_ph_btn.focus_mode = Control.FOCUS_NONE
+	b_ph_btn.add_theme_font_size_override("font_size", 11)
+	b_ph_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.46, 0.28), Color(0.55, 0.95, 0.65), 1, 5))
+	b_ph_btn.pressed.connect(func() -> void: boss_sim_phase_requested.emit())
+	bs_row.add_child(b_ph_btn)
+
+	var b_win_btn: Button = Button.new()
+	b_win_btn.text = "Buka Stage Clear"
+	b_win_btn.focus_mode = Control.FOCUS_NONE
+	b_win_btn.add_theme_font_size_override("font_size", 11)
+	b_win_btn.add_theme_stylebox_override("normal", _make_box(Color(0.45, 0.34, 0.1), Color(1.0, 0.86, 0.3), 1, 5))
+	b_win_btn.pressed.connect(func() -> void: GameManager.trigger_stage_clear_simulation())
+	bs_row.add_child(b_win_btn)
+
+
+func _build_bharada_dialog_overlay(parent: Control) -> void:
+	_bharada_dialog_overlay = ColorRect.new()
+	_bharada_dialog_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bharada_dialog_overlay.color = Color(0.05, 0.03, 0.09, 0.86)
+	_bharada_dialog_overlay.visible = false
+	parent.add_child(_bharada_dialog_overlay)
+
+	var night_sky: ColorRect = ColorRect.new()
+	night_sky.anchor_left = 0.5
+	night_sky.anchor_right = 0.5
+	night_sky.anchor_top = 0.5
+	night_sky.anchor_bottom = 0.5
+	night_sky.offset_left = -420.0
+	night_sky.offset_right = 420.0
+	night_sky.offset_top = -235.0
+	night_sky.offset_bottom = 225.0
+	night_sky.color = Color(0.09, 0.06, 0.16, 1.0)
+	_bharada_dialog_overlay.add_child(night_sky)
+
+	var moon_rect: ColorRect = ColorRect.new()
+	moon_rect.offset_left = 360.0
+	moon_rect.offset_top = 24.0
+	moon_rect.offset_right = 460.0
+	moon_rect.offset_bottom = 124.0
+	moon_rect.color = Color(0.98, 0.94, 0.78, 0.25)
+	night_sky.add_child(moon_rect)
+
+	var hdr_lbl: Label = Label.new()
+	hdr_lbl.offset_left = 20.0
+	hdr_lbl.offset_top = 18.0
+	hdr_lbl.offset_right = 820.0
+	hdr_lbl.offset_bottom = 50.0
+	hdr_lbl.text = "ALTAR KUIL DEWI DURGA — LINGKARAN MANTRA SUCI MPU BHARADA"
+	hdr_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr_lbl.add_theme_font_size_override("font_size", 15)
+	hdr_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
+	night_sky.add_child(hdr_lbl)
+
+	var dialog_panel: PanelContainer = PanelContainer.new()
+	dialog_panel.anchor_left = 0.5
+	dialog_panel.anchor_right = 0.5
+	dialog_panel.anchor_top = 0.5
+	dialog_panel.anchor_bottom = 0.5
+	dialog_panel.offset_left = -400.0
+	dialog_panel.offset_right = 400.0
+	dialog_panel.offset_top = -140.0
+	dialog_panel.offset_bottom = 205.0
+	dialog_panel.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.12, 0.14, 0.98), Color(0.94, 0.78, 0.26), 3, 12))
+	_bharada_dialog_overlay.add_child(dialog_panel)
+
+	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 16)
+	dialog_panel.add_child(hbox)
+
+	var portrait_col: VBoxContainer = VBoxContainer.new()
+	portrait_col.add_theme_constant_override("separation", 6)
+	hbox.add_child(portrait_col)
+
+	var p_bharada: Control = PortraitControlScript.new()
+	p_bharada.portrait_id = "bharada"
+	p_bharada.custom_minimum_size = Vector2(124, 124)
+	portrait_col.add_child(p_bharada)
+
+	var badge: PanelContainer = PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", _make_box(Color(0.24, 0.28, 0.16), Color(0.94, 0.8, 0.28), 1, 6))
+	portrait_col.add_child(badge)
+	var bname: Label = Label.new()
+	bname.text = "MPU\nBHARADA"
+	bname.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bname.add_theme_font_size_override("font_size", 12)
+	bname.add_theme_color_override("font_color", Color(1.0, 0.96, 0.76))
+	badge.add_child(bname)
+
+	var text_col: VBoxContainer = VBoxContainer.new()
+	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_theme_constant_override("separation", 10)
+	hbox.add_child(text_col)
+
+	var spk_hdr: Label = Label.new()
+	spk_hdr.text = "MPU BHARADA (Strategi Menghadapi Calon Arang)"
+	spk_hdr.add_theme_font_size_override("font_size", 16)
+	spk_hdr.add_theme_color_override("font_color", Color(0.98, 0.88, 0.48))
+	text_col.add_child(spk_hdr)
+
+	_bharada_dialog_label = Label.new()
+	_bharada_dialog_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_bharada_dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bharada_dialog_label.add_theme_font_size_override("font_size", 15)
+	_bharada_dialog_label.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
+	text_col.add_child(_bharada_dialog_label)
+
+	var ctrl_row: HBoxContainer = HBoxContainer.new()
+	ctrl_row.add_theme_constant_override("separation", 8)
+	text_col.add_child(ctrl_row)
+
+	_bharada_page_label = Label.new()
+	_bharada_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bharada_page_label.add_theme_font_size_override("font_size", 12)
+	_bharada_page_label.add_theme_color_override("font_color", Color(0.86, 0.82, 0.92))
+	ctrl_row.add_child(_bharada_page_label)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = "Tutup"
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.2, 0.22), Color(0.75, 0.56, 0.5), 1, 6))
+	close_btn.pressed.connect(close_bharada_dialog)
+	ctrl_row.add_child(close_btn)
+
+	_bharada_next_btn = Button.new()
+	_bharada_next_btn.text = "Lanjutkan →"
+	_bharada_next_btn.custom_minimum_size = Vector2(180, 40)
+	_bharada_next_btn.focus_mode = Control.FOCUS_NONE
+	_bharada_next_btn.add_theme_font_size_override("font_size", 14)
+	_bharada_next_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.5, 0.28), Color(0.95, 0.8, 0.24), 2, 6))
+	_bharada_next_btn.pressed.connect(_on_bharada_next_pressed)
+	ctrl_row.add_child(_bharada_next_btn)
+
+
+func _build_epilog_overlay(parent: Control) -> void:
+	_epilog_overlay = ColorRect.new()
+	_epilog_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_epilog_overlay.color = Color(0.08, 0.05, 0.03, 0.90)
+	_epilog_overlay.visible = false
+	parent.add_child(_epilog_overlay)
+
+	var sunrise_bg: PanelContainer = PanelContainer.new()
+	sunrise_bg.anchor_left = 0.5
+	sunrise_bg.anchor_right = 0.5
+	sunrise_bg.anchor_top = 0.5
+	sunrise_bg.anchor_bottom = 0.5
+	sunrise_bg.offset_left = -445.0
+	sunrise_bg.offset_right = 445.0
+	sunrise_bg.offset_top = -275.0
+	sunrise_bg.offset_bottom = 275.0
+	sunrise_bg.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.14, 0.08, 0.99), Color(0.98, 0.82, 0.24), 3, 14))
+	_epilog_overlay.add_child(sunrise_bg)
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	sunrise_bg.add_child(v)
+
+	var ep_title: Label = Label.new()
+	ep_title.text = "EPILOG — DESA GIRAH PULIH (FAJAR KERAJAAN KAHURIPAN)"
+	ep_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ep_title.add_theme_font_size_override("font_size", 20)
+	ep_title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
+	v.add_child(ep_title)
+
+	var dawn_banner: PanelContainer = PanelContainer.new()
+	dawn_banner.add_theme_stylebox_override("panel", _make_box(Color(0.32, 0.24, 0.12), Color(0.95, 0.78, 0.25), 2, 10))
+	v.add_child(dawn_banner)
+
+	var heroes_row: HBoxContainer = HBoxContainer.new()
+	heroes_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	heroes_row.add_theme_constant_override("separation", 18)
+	dawn_banner.add_child(heroes_row)
+
+	for spec in [
+		["tabib", "Tabib Wira"],
+		["bahula", "Mpu Bahula"],
+		["ratna", "Ratna Manggali"],
+		["bharada", "Mpu Bharada"],
+		["airlangga", "Prabu Airlangga"],
+	]:
+		var col: VBoxContainer = VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		heroes_row.add_child(col)
+		var p: Control = PortraitControlScript.new()
+		p.portrait_id = String(spec[0])
+		p.custom_minimum_size = Vector2(84, 84)
+		col.add_child(p)
+		var lbl: Label = Label.new()
+		lbl.text = String(spec[1])
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.78))
+		col.add_child(lbl)
+
+	_epilog_text_label = Label.new()
+	_epilog_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_epilog_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_epilog_text_label.add_theme_font_size_override("font_size", 15)
+	_epilog_text_label.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
+	v.add_child(_epilog_text_label)
+
+	var foot: HBoxContainer = HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	v.add_child(foot)
+
+	_epilog_page_label = Label.new()
+	_epilog_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_epilog_page_label.add_theme_font_size_override("font_size", 12)
+	_epilog_page_label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.6))
+	foot.add_child(_epilog_page_label)
+
+	var stage1_btn: Button = Button.new()
+	stage1_btn.text = "Main dari Stage 1"
+	stage1_btn.focus_mode = Control.FOCUS_NONE
+	stage1_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.34, 0.44), Color(0.65, 0.85, 0.95), 1, 6))
+	stage1_btn.pressed.connect(func() -> void: GameManager.go_to_stage(1))
+	foot.add_child(stage1_btn)
+
+	var replay4_btn: Button = Button.new()
+	replay4_btn.text = "Ulangi Stage 4"
+	replay4_btn.focus_mode = Control.FOCUS_NONE
+	replay4_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.22, 0.14), Color(0.85, 0.65, 0.3), 1, 6))
+	replay4_btn.pressed.connect(func() -> void:
+		close_epilog_overlay()
+		retry_stage_requested.emit()
+	)
+	foot.add_child(replay4_btn)
+
+	_epilog_next_btn = Button.new()
+	_epilog_next_btn.text = "Lanjutkan →"
+	_epilog_next_btn.custom_minimum_size = Vector2(180, 42)
+	_epilog_next_btn.focus_mode = Control.FOCUS_NONE
+	_epilog_next_btn.add_theme_font_size_override("font_size", 14)
+	_epilog_next_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.54, 0.28), Color(0.98, 0.84, 0.25), 2, 6))
+	_epilog_next_btn.pressed.connect(_on_epilog_next_pressed)
+	foot.add_child(_epilog_next_btn)
+
+
 func _build_pause_overlay(parent: Control) -> void:
 	_pause_overlay = ColorRect.new()
 	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1016,8 +1384,8 @@ func _build_pause_overlay(parent: Control) -> void:
 	box.anchor_bottom = 0.5
 	box.offset_left = -240.0
 	box.offset_right = 240.0
-	box.offset_top = -225.0
-	box.offset_bottom = 225.0
+	box.offset_top = -245.0
+	box.offset_bottom = 245.0
 	box.add_theme_stylebox_override("panel", _make_box(Color(0.2, 0.13, 0.08, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
 	_pause_overlay.add_child(box)
 
@@ -1094,6 +1462,14 @@ func _build_pause_overlay(parent: Control) -> void:
 	_pause_stage3_btn.pressed.connect(func() -> void: GameManager.go_to_stage(3))
 	v.add_child(_pause_stage3_btn)
 
+	_pause_stage4_btn = Button.new()
+	_pause_stage4_btn.text = "Stage 4: Altar Kuil Durga (Boss)"
+	_pause_stage4_btn.custom_minimum_size = Vector2(0, 35)
+	_pause_stage4_btn.focus_mode = Control.FOCUS_NONE
+	_pause_stage4_btn.add_theme_stylebox_override("normal", _make_box(Color(0.46, 0.14, 0.24), Color(0.98, 0.62, 0.72), 2, 6))
+	_pause_stage4_btn.pressed.connect(func() -> void: GameManager.go_to_stage(4))
+	v.add_child(_pause_stage4_btn)
+
 
 func _build_end_overlay(parent: Control) -> void:
 	_end_overlay = ColorRect.new()
@@ -1163,18 +1539,26 @@ func _on_character_changed(character_id: int) -> void:
 		if _char_portrait != null:
 			_char_portrait.portrait_id = "tabib"
 		_char_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.29, 0.17, 0.94), Color(0.42, 0.82, 0.48), 2, 8))
-		if GameManager.current_stage == 3:
+		if GameManager.current_stage == 4:
+			_char_name_label.text = "TABIB WIRA (Lingkaran Aman • Altar Durga)"
+			_char_controls_label.text = "WASD + Shift | R: Racik Penawar | E: Lontar Penawar | L: Lontar"
+		elif GameManager.current_stage == 3:
 			_char_name_label.text = "TABIB WIRA (Zona Aman • Pedepokan)"
+			_char_controls_label.text = "WASD + Shift(Sprint) | E: Diagnosa | R: Kuali | L: Lontar"
 		elif GameManager.current_stage == 2:
 			_char_name_label.text = "TABIB WIRA (Zona Aman • Sendang)"
+			_char_controls_label.text = "WASD + Shift(Sprint) | E: Diagnosa | R: Kuali | L: Lontar"
 		else:
 			_char_name_label.text = "TABIB WIRA (Zona Aman • Desa)"
-		_char_controls_label.text = "WASD + Shift(Sprint) | E: Diagnosa | R: Kuali | L: Lontar"
+			_char_controls_label.text = "WASD + Shift(Sprint) | E: Diagnosa | R: Kuali | L: Lontar"
 	else:
 		if _char_portrait != null:
 			_char_portrait.portrait_id = "bahula"
 		_char_panel.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.13, 0.11, 0.94), Color(0.92, 0.45, 0.28), 2, 8))
-		if GameManager.current_stage == 3:
+		if GameManager.current_stage == 4:
+			_char_name_label.text = "MPU BAHULA (Arena Altar Kuil Durga)"
+			_char_controls_label.text = "WASD + Shift | RMB: Dash | Spasi: Tebas Pilar | E: Panen"
+		elif GameManager.current_stage == 3:
 			_char_name_label.text = "MPU BAHULA (Pelataran Pedepokan)"
 			_char_controls_label.text = "WASD + Shift(Sprint) | RMB: Dash | Spasi: Tebas | E: Segel/Petik"
 		elif GameManager.current_stage == 2:
@@ -1258,7 +1642,11 @@ func _on_patient_diagnosed(_patient_data: Dictionary) -> void:
 
 func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) -> void:
 	if _patient_counter_label != null:
-		if GameManager.north_gate_unlocked:
+		if GameManager.is_boss_stage:
+			var broken: int = GameManager.boss_max_phases - GameManager.boss_shields_remaining
+			_patient_counter_label.text = "Fase Boss: %d/%d (%d Perisai Hancur)" % [GameManager.boss_phase, GameManager.boss_max_phases, broken]
+			_patient_counter_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42))
+		elif GameManager.north_gate_unlocked:
 			_patient_counter_label.text = "Warga: %d/%d ✓ → GERBANG UTARA!" % [cured_count, total_count]
 			_patient_counter_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
 		else:
@@ -1270,6 +1658,122 @@ func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) 
 func _on_all_patients_cured() -> void:
 	_on_patient_cured("", GameManager.cured_patients, GameManager.total_patients)
 	_refresh_seal_hud()
+	_refresh_boss_hud()
+
+
+func _on_boss_phase_changed(_phase: int, _max_phases: int, _phase_name: String, _symptoms: Array) -> void:
+	_on_patient_cured("", 0, 0)
+	_refresh_boss_hud()
+
+
+func _on_boss_shield_state_changed(_is_vuln: bool, _vuln_rem: float, _pil_alive: int, _pil_tot: int) -> void:
+	_refresh_boss_hud()
+
+
+func _on_boss_phase_broken(_broken: int, _remaining: int) -> void:
+	_on_patient_cured("", 0, 0)
+	_refresh_boss_hud()
+
+
+func _refresh_boss_hud() -> void:
+	if _boss_strip == null:
+		return
+	var active: bool = GameManager.is_boss_stage
+	_boss_strip.visible = active
+	if not active:
+		return
+	if _boss_phase_label != null:
+		_boss_phase_label.text = "BOSS: CALON ARANG — FASE %d/%d: %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_phase_name]
+	if _boss_shield_badge != null and _boss_shield_label != null:
+		if GameManager.boss_is_vulnerable:
+			_boss_shield_badge.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.44, 0.24), Color(0.96, 0.85, 0.24), 2, 5))
+			_boss_shield_label.text = "CELAH RETAK: %.1fs (Lontar Penawar!)" % GameManager.boss_vulnerable_timer
+			_boss_shield_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.56))
+		else:
+			_boss_shield_badge.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.14, 0.48), Color(0.84, 0.45, 1.0), 2, 5))
+			_boss_shield_label.text = "Perisai KEBAL • Pilar: %d/%d" % [GameManager.boss_pillars_alive, GameManager.boss_pillars_total]
+			_boss_shield_label.add_theme_color_override("font_color", Color(0.98, 0.86, 1.0))
+	if _boss_tags_label != null:
+		var req_tags: Array[String] = AlchemyDatabase.get_required_tags_for_symptoms(GameManager.boss_active_symptoms)
+		_boss_tags_label.text = "Butuh Tag: %s" % AlchemyDatabase.format_tag_list(req_tags)
+
+
+func open_bharada_dialog() -> void:
+	if _bharada_dialog_overlay == null or GameManager.stage_ended:
+		return
+	close_active_submodal()
+	_bharada_page_idx = 0
+	_bharada_dialog_overlay.visible = true
+	GameManager.set_plague_paused("bharada_dialog", true)
+	GameManager.set_modal_open("bharada_dialog", true)
+	_refresh_bharada_dialog()
+
+
+func close_bharada_dialog() -> void:
+	if _bharada_dialog_overlay == null or not _bharada_dialog_overlay.visible:
+		return
+	_bharada_dialog_overlay.visible = false
+	GameManager.set_plague_paused("bharada_dialog", false)
+	GameManager.set_modal_open("bharada_dialog", false)
+
+
+func _refresh_bharada_dialog() -> void:
+	if _bharada_dialog_label == null:
+		return
+	_bharada_page_idx = clampi(_bharada_page_idx, 0, BHARADA_DIALOG_PAGES.size() - 1)
+	_bharada_dialog_label.text = BHARADA_DIALOG_PAGES[_bharada_page_idx]
+	if _bharada_page_label != null:
+		_bharada_page_label.text = "Arahan %d / %d" % [_bharada_page_idx + 1, BHARADA_DIALOG_PAGES.size()]
+	if _bharada_next_btn != null:
+		_bharada_next_btn.text = "Mulai Pertarungan Boss ✓" if _bharada_page_idx >= BHARADA_DIALOG_PAGES.size() - 1 else "Lanjutkan →"
+
+
+func _on_bharada_next_pressed() -> void:
+	if _bharada_page_idx < BHARADA_DIALOG_PAGES.size() - 1:
+		_bharada_page_idx += 1
+		_refresh_bharada_dialog()
+	else:
+		close_bharada_dialog()
+
+
+func open_epilog_overlay() -> void:
+	if _epilog_overlay == null:
+		return
+	_epilog_page_idx = 0
+	_epilog_overlay.visible = true
+	GameManager.set_plague_paused("epilog", true)
+	GameManager.set_modal_open("epilog", true)
+	_refresh_epilog_overlay()
+
+
+func close_epilog_overlay() -> void:
+	if _epilog_overlay == null or not _epilog_overlay.visible:
+		return
+	_epilog_overlay.visible = false
+	GameManager.set_plague_paused("epilog", false)
+	GameManager.set_modal_open("epilog", false)
+
+
+func _refresh_epilog_overlay() -> void:
+	if _epilog_text_label == null:
+		return
+	_epilog_page_idx = clampi(_epilog_page_idx, 0, EPILOG_PAGES.size() - 1)
+	_epilog_text_label.text = EPILOG_PAGES[_epilog_page_idx]
+	if _epilog_page_label != null:
+		_epilog_page_label.text = "Epilog %d / %d" % [_epilog_page_idx + 1, EPILOG_PAGES.size()]
+	if _epilog_next_btn != null:
+		_epilog_next_btn.text = "Selesai & Tutup ✓" if _epilog_page_idx >= EPILOG_PAGES.size() - 1 else "Lanjutkan →"
+
+
+func _on_epilog_next_pressed() -> void:
+	if _epilog_page_idx < EPILOG_PAGES.size() - 1:
+		_epilog_page_idx += 1
+		_refresh_epilog_overlay()
+	else:
+		close_epilog_overlay()
+		if _end_overlay != null:
+			_end_overlay.visible = true
+	_refresh_boss_hud()
 
 
 func _on_seal_state_changed(_seal_id: int, _is_active: bool, _deact: int, _total: int) -> void:
@@ -1429,7 +1933,7 @@ func _refresh_inventory_modal() -> void:
 		ch.queue_free()
 
 	var priority_ids: Array[String] = [
-		"daun_bidara", "kayu_cendana", "bunga_kenanga", "temu_putih", "pasak_bumi", "kulit_pule", "biji_kecubung",
+		"bunga_wijayakusuma", "daun_bidara", "kayu_cendana", "bunga_kenanga", "temu_putih", "pasak_bumi", "kulit_pule", "biji_kecubung",
 		"sambiloto", "temulawak", "kunyit", "jahe_merah", "asam_jawa", "daun_sirih", "brotowali", "pegagan", "bunga_melati", "cengkeh", "kayu_secang"
 	]
 	var displayed: Dictionary = {}
@@ -1687,7 +2191,10 @@ func _refresh_diagnosis_panel() -> void:
 
 	if GameManager.diagnosed_patients.is_empty():
 		var hint: Label = Label.new()
-		hint.text = "Ikuti panah kuning & titik berkedip di Minimap untuk mendiagnosa warga sakit [E].\nTekan [R] kapan saja untuk meracik di Kuali Portabel!"
+		if GameManager.is_boss_stage:
+			hint.text = "Gejala kutukan Calon Arang otomatis tercatat pada Kuali [R] & Rujukan ini."
+		else:
+			hint.text = "Ikuti panah kuning & titik berkedip di Minimap untuk mendiagnosa warga sakit [E].\nTekan [R] kapan saja untuk meracik di Kuali Portabel!"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.add_theme_font_size_override("font_size", 11)
 		hint.add_theme_color_override("font_color", Color(0.84, 0.78, 0.68))
@@ -1754,7 +2261,7 @@ func _on_stage_won(summary: Dictionary) -> void:
 		_end_secondary_action = "retry"
 		_end_secondary_btn.text = "Ulangi Stage 2 (Hutan Bambu & Sendang)"
 		_end_secondary_btn.visible = true
-	else:
+	elif stage_num == 3:
 		_end_title_label.text = "STAGE 3 SELESAI"
 		intro_line = "%d/%d warga disembuhkan  •  %d/%d Batu Segel Lipyakara dinonaktifkan!" % [
 			int(summary.get("cured_patients", 0)),
@@ -1768,6 +2275,22 @@ func _on_stage_won(summary: Dictionary) -> void:
 		_end_primary_btn.text = "Lanjut ke Stage 4: Altar Kuil Durga →"
 		_end_secondary_action = "retry"
 		_end_secondary_btn.text = "Ulangi Stage 3 (Pedepokan Girah)"
+		_end_secondary_btn.visible = true
+	else:
+		_end_title_label.text = "STAGE 4 SELESAI — CALON ARANG TAKLUK!"
+		intro_line = "Seluruh %d/%d Fase Perisai Teluh Calon Arang berhasil dipatahkan!" % [
+			int(summary.get("boss_shields_broken", 3)),
+			int(summary.get("boss_max_phases", 3)),
+		]
+		seal_line = "• Bonus Boss Fight Calon Arang: +%d\n• Bonus Pilar Segel Kuil Durga : +%d\n" % [
+			int(summary.get("boss_bonus_points", 0)),
+			int(summary.get("seal_bonus_points", 0)),
+		]
+		lore_fact = "Fakta Sejarah & Usada: Dalam tradisi Serat Calon Arang (Kerajaan Kahuripan abad ke-11), kebijaksanaan Mpu Bharada, ketangguhan Mpu Bahula, dan khasiat Wijaya Kusuma memulihkan keharmonisan Desa Girah."
+		_end_primary_action = "open_epilog"
+		_end_primary_btn.text = "Saksikan Epilog: Desa Girah Pulih →"
+		_end_secondary_action = "retry"
+		_end_secondary_btn.text = "Ulangi Stage 4 (Altar Kuil Durga)"
 		_end_secondary_btn.visible = true
 
 	_end_body_label.text = (
@@ -1803,12 +2326,24 @@ func _on_stage_lost(summary: Dictionary) -> void:
 	_end_overlay.visible = true
 	var stage_num: int = int(summary.get("stage", GameManager.current_stage))
 	_end_title_label.text = "KABUT TELUH MELUAS (WABAH 100%)"
-	if stage_num == 3:
+	if stage_num == 4:
+		_end_stars_label.text = "Altar Kuil Durga Dikuasai Kutukan Lipyakara"
+	elif stage_num == 3:
 		_end_stars_label.text = "Pelataran Pedepokan Girah Diselimuti Kutukan"
 	elif stage_num == 2:
 		_end_stars_label.text = "Hutan Bambu & Sendang Terpaksa Ditinggalkan"
 	else:
 		_end_stars_label.text = "Desa Girah Terpaksa Ditinggalkan Sementara"
+
+	var progress_line: String = "Pasien yang berhasil disembuhkan: %d / %d\n" % [
+		int(summary.get("cured_patients", 0)),
+		int(summary.get("total_patients", 0)),
+	]
+	if stage_num == 4:
+		progress_line = "Perisai Calon Arang yang berhasil dihancurkan: %d / %d Fase\n" % [
+			int(summary.get("boss_shields_broken", 0)),
+			int(summary.get("boss_max_phases", 3)),
+		]
 	var seal_lost_line: String = ""
 	if int(summary.get("total_seals", 0)) > 0:
 		seal_lost_line = "Batu Segel Lipyakara nonaktif: %d / %d\n" % [
@@ -1816,16 +2351,15 @@ func _on_stage_lost(summary: Dictionary) -> void:
 			int(summary.get("total_seals", 0)),
 		]
 	_end_body_label.text = (
-		"Pasien yang berhasil disembuhkan: %d / %d\n"
+		"%s"
 		+ "%s"
 		+ "Skor sementara: %d poin (Gagal racik: %d kali, Gagal toksik: %d kali)\n\n"
 		+ "Tips Usada:\n"
 		+ "• Tekan [L] membuka Buku Lontar Usada (Wabah Meter DIJEDA!) untuk melihat 40 herbal & resep valid tiap gejala.\n"
-		+ "• Nonaktifkan Batu Segel Lipyakara lebih awal agar laju Wabah Meter melambat!\n"
-		+ "• Selalu netralkan Kecubung Gunung dengan herbal [Penawar Racun / detoks] seperti Temu Putih, Kulit Pule, atau Sambiloto!"
+		+ "• Di Stage 4, hancurkan 2 Pilar Segel terlebih dahulu lalu lontarkan Penawar Suci dari Lingkaran Posko [E].\n"
+		+ "• Selalu netralkan Kecubung Gunung dengan herbal [Penawar Racun / detoks]!"
 	) % [
-		int(summary.get("cured_patients", 0)),
-		int(summary.get("total_patients", 0)),
+		progress_line,
 		seal_lost_line,
 		int(summary.get("total_score", 0)),
 		int(summary.get("wrong_brew_count", 0)),
@@ -1834,8 +2368,8 @@ func _on_stage_lost(summary: Dictionary) -> void:
 	_end_primary_action = "retry"
 	_end_primary_btn.text = "Coba Lagi Stage %d" % stage_num
 	if stage_num >= 2:
-		_end_secondary_action = "goto_stage_2" if stage_num == 3 else "goto_stage_1"
-		_end_secondary_btn.text = "Kembali ke Stage 2 (Hutan Sendang)" if stage_num == 3 else "Kembali ke Stage 1 (Desa Girah)"
+		_end_secondary_action = "goto_stage_%d" % (stage_num - 1)
+		_end_secondary_btn.text = "Kembali ke Stage 3 (Pedepokan Girah)" if stage_num == 4 else ("Kembali ke Stage 2 (Hutan Sendang)" if stage_num == 3 else "Kembali ke Stage 1 (Desa Girah)")
 		_end_secondary_btn.visible = true
 	else:
 		_end_secondary_btn.visible = false
@@ -1853,6 +2387,9 @@ func _refresh_pause_buttons() -> void:
 	if _pause_stage3_btn != null:
 		_pause_stage3_btn.disabled = (GameManager.current_stage == 3)
 		_pause_stage3_btn.text = "Stage 3: Sekitar Pedepokan Girah" + (" (Aktif)" if GameManager.current_stage == 3 else "")
+	if _pause_stage4_btn != null:
+		_pause_stage4_btn.disabled = (GameManager.current_stage == 4)
+		_pause_stage4_btn.text = "Stage 4: Altar Kuil Durga (Boss)" + (" (Aktif)" if GameManager.current_stage == 4 else "")
 
 
 func _on_end_primary_pressed() -> void:
@@ -1872,11 +2409,11 @@ func _run_end_action(action_name: String) -> void:
 		"goto_stage_3":
 			GameManager.go_to_stage(3)
 		"goto_stage_4":
-			EventBus.feedback_requested.emit(
-				"INFO",
-				"STAGE 4: ALTAR KUIL DURGA (TAHAP BERIKUTNYA)",
-				"Stage 3 selesai! Pertarungan Boss Fight melawan Calon Arang akan hadir di Stage 4 (Altar Kuil Durga)."
-			)
+			GameManager.go_to_stage(4)
+		"open_epilog":
+			if _end_overlay != null:
+				_end_overlay.visible = false
+			open_epilog_overlay()
 		_:
 			retry_stage_requested.emit()
 

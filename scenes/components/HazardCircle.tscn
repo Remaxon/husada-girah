@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/HazardCircle.gd" id="1_hazard"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hazard"]
+radius = 84.0
+
+[node name="HazardCircle" type="Area2D"]
+z_index = 2
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("1_hazard")
+
+[node name="OuterRing" type="Polygon2D" parent="."]
+color = Color(0.95, 0.42, 0.95, 0.85)
+polygon = PackedVector2Array(0, -84, 42, -73, 73, -42, 84, 0, 73, 42, 42, 73, 0, 84, -42, 73, -73, 42, -84, 0, -73, -42, -42, -73)
+
+[node name="FillTelegraph" type="Polygon2D" parent="."]
+scale = Vector2(0.2, 0.2)
+color = Color(0.68, 0.16, 0.82, 0.45)
+polygon = PackedVector2Array(0, -80, 40, -69, 69, -40, 80, 0, 69, 40, 40, 69, 0, 80, -40, 69, -69, 40, -80, 0, -69, -40, -40, -69)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_hazard")
+
+[node name="WarningLabel" type="Label" parent="."]
+offset_left = -84.0
+offset_top = -14.0
+offset_right = 84.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(1, 0.92, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.02, 0.22, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "⚠ AWAS KABUT! 1.5s"
+horizontal_alignment = 1
+vertical_alignment = 1

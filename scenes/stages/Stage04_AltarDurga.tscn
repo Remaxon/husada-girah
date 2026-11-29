@@ -1,0 +1,374 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/stages/Stage04_AltarDurga.gd" id="1_stage4"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlayerBahula.tscn" id="3_bahula"]
+[ext_resource type="PackedScene" path="res://scenes/entities/CalonArangBoss.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/components/PilarSegel.tscn" id="5_pilar"]
+[ext_resource type="PackedScene" path="res://scenes/components/SacredSanctuary.tscn" id="6_sacred"]
+[ext_resource type="PackedScene" path="res://scenes/entities/MpuBharada.tscn" id="7_bharada"]
+[ext_resource type="PackedScene" path="res://scenes/entities/HerbNode.tscn" id="8_herb"]
+[ext_resource type="PackedScene" path="res://scenes/components/AlchemyStation.tscn" id="9_station"]
+[ext_resource type="PackedScene" path="res://scenes/components/QuestPointer.tscn" id="10_ptr"]
+[ext_resource type="PackedScene" path="res://scenes/components/ProxyCamera2D.tscn" id="11_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="12_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/AlchemyTableUI.tscn" id="13_alc_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LontarUsadaUI.tscn" id="14_lontar_ui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
+size = Vector2(2280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bottom"]
+size = Vector2(2280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]
+size = Vector2(40, 1730)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
+size = Vector2(40, 1730)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog"]
+size = Vector2(2200, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog_warn"]
+size = Vector2(2200, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shrine"]
+size = Vector2(84, 84)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pedestal"]
+size = Vector2(180, 80)
+
+[node name="Stage04_AltarDurga" type="Node2D"]
+script = ExtResource("1_stage4")
+
+[node name="MapVisuals" type="Node2D" parent="."]
+z_index = -10
+
+[node name="MoonSkyBg" type="ColorRect" parent="MapVisuals"]
+offset_right = 2200.0
+offset_bottom = 1120.0
+color = Color(0.0862745, 0.0588235, 0.14902, 1)
+
+[node name="FullMoonHalo" type="Polygon2D" parent="MapVisuals"]
+position = Vector2(1100, 108)
+color = Color(0.95, 0.9, 0.65, 0.16)
+polygon = PackedVector2Array(0, -110, 78, -78, 110, 0, 78, 78, 0, 110, -78, 78, -110, 0, -78, -78)
+
+[node name="FullMoonDisc" type="Polygon2D" parent="MapVisuals"]
+position = Vector2(1100, 108)
+color = Color(0.98, 0.95, 0.82, 0.9)
+polygon = PackedVector2Array(0, -56, 40, -40, 56, 0, 40, 40, 0, 56, -40, 40, -56, 0, -40, -40)
+
+[node name="CourtyardStoneBase" type="ColorRect" parent="MapVisuals"]
+offset_left = 140.0
+offset_top = 120.0
+offset_right = 2060.0
+offset_bottom = 1070.0
+color = Color(0.145098, 0.105882, 0.215686, 0.96)
+
+[node name="AltarOuterPlatform" type="ColorRect" parent="MapVisuals"]
+offset_left = 860.0
+offset_top = 280.0
+offset_right = 1340.0
+offset_bottom = 580.0
+color = Color(0.24, 0.14, 0.32, 0.95)
+
+[node name="AltarInnerPlatform" type="ColorRect" parent="MapVisuals"]
+offset_left = 940.0
+offset_top = 330.0
+offset_right = 1260.0
+offset_bottom = 530.0
+color = Color(0.32, 0.16, 0.36, 0.95)
+
+[node name="AltarWalkway" type="ColorRect" parent="MapVisuals"]
+offset_left = 1040.0
+offset_top = 180.0
+offset_right = 1160.0
+offset_bottom = 1120.0
+color = Color(0.29, 0.23, 0.34, 0.9)
+
+[node name="ShrineWestVisual" type="ColorRect" parent="MapVisuals"]
+offset_left = 378.0
+offset_top = 368.0
+offset_right = 462.0
+offset_bottom = 452.0
+color = Color(0.26, 0.19, 0.32, 1)
+
+[node name="ShrineEastVisual" type="ColorRect" parent="MapVisuals"]
+offset_left = 1738.0
+offset_top = 368.0
+offset_right = 1822.0
+offset_bottom = 452.0
+color = Color(0.26, 0.19, 0.32, 1)
+
+[node name="ArenaHeader" type="Label" parent="MapVisuals"]
+offset_left = 200.0
+offset_top = 22.0
+offset_right = 2000.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(1, 0.88, 0.96, 0.96)
+theme_override_colors/font_outline_color = Color(0.08, 0.02, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "ALTAR KUIL DEWI DURGA — MALAM PURNAMA  |  HANCURKAN 2 PILAR SEGEL -> LONTARKAN PENAWAR SUCI!"
+horizontal_alignment = 1
+
+[node name="PoskoSafeBg" type="ColorRect" parent="MapVisuals"]
+offset_top = 1120.0
+offset_right = 2200.0
+offset_bottom = 1650.0
+color = Color(0.22, 0.34, 0.24, 1)
+
+[node name="SanctuaryMat" type="ColorRect" parent="MapVisuals"]
+offset_left = 580.0
+offset_top = 1145.0
+offset_right = 1620.0
+offset_bottom = 1585.0
+color = Color(0.32, 0.38, 0.26, 0.94)
+
+[node name="SanctuaryBorder" type="ColorRect" parent="MapVisuals/SanctuaryMat"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 1026.0
+offset_bottom = 426.0
+color = Color(0.26, 0.32, 0.22, 0.96)
+
+[node name="PoskoLabel" type="Label" parent="MapVisuals/SanctuaryMat"]
+layout_mode = 0
+offset_top = 18.0
+offset_right = 1040.0
+offset_bottom = 46.0
+theme_override_colors/font_color = Color(1, 0.95, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "LINGKARAN MANTRA SUCI MPU BHARADA — ZONA AMAN TABIB WIRA & RAK PENAWAR"
+horizontal_alignment = 1
+
+[node name="WorldBoundaries" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="TopWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1100, -20)
+shape = SubResource("RectangleShape2D_top")
+
+[node name="BottomWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1100, 1670)
+shape = SubResource("RectangleShape2D_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(-20, 825)
+shape = SubResource("RectangleShape2D_left")
+
+[node name="RightWall" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(2220, 825)
+shape = SubResource("RectangleShape2D_right")
+
+[node name="EnvironmentCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ShrineWestCol" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(420, 410)
+shape = SubResource("RectangleShape2D_shrine")
+
+[node name="ShrineEastCol" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(1780, 410)
+shape = SubResource("RectangleShape2D_shrine")
+
+[node name="AltarBackWall" type="CollisionShape2D" parent="EnvironmentCollision"]
+position = Vector2(1100, 290)
+shape = SubResource("RectangleShape2D_pedestal")
+
+[node name="FogBarrier" type="StaticBody2D" parent="."]
+position = Vector2(1100, 1120)
+collision_layer = 2
+collision_mask = 0
+
+[node name="FogStripOuter" type="ColorRect" parent="FogBarrier"]
+offset_left = -1100.0
+offset_top = -18.0
+offset_right = 1100.0
+offset_bottom = 18.0
+color = Color(0.56, 0.24, 0.72, 0.85)
+
+[node name="FogStripCore" type="ColorRect" parent="FogBarrier"]
+offset_left = -1100.0
+offset_top = -5.0
+offset_right = 1100.0
+offset_bottom = 5.0
+color = Color(0.95, 0.82, 0.34, 0.92)
+
+[node name="FogLabel" type="Label" parent="FogBarrier"]
+offset_left = -740.0
+offset_top = -14.0
+offset_right = 740.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.24, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "~~~~~  BATAS LINGKARAN MANTRA MPU BHARADA — Tekan [Tab] Mpu Bahula Menerjang Altar  ~~~~~"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier"]
+shape = SubResource("RectangleShape2D_fog")
+
+[node name="FogWarningZone" type="Area2D" parent="FogBarrier"]
+position = Vector2(0, 28)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
+shape = SubResource("RectangleShape2D_fog_warn")
+
+[node name="CalonArangBoss" parent="." instance=ExtResource("4_boss")]
+position = Vector2(1100, 430)
+
+[node name="Pillars" type="Node2D" parent="."]
+
+[node name="PilarBarat" parent="Pillars" instance=ExtResource("5_pilar")]
+position = Vector2(700, 560)
+pillar_id = 1
+pillar_name = "Pilar Segel Barat"
+max_hp = 40
+
+[node name="PilarTimur" parent="Pillars" instance=ExtResource("5_pilar")]
+position = Vector2(1500, 560)
+pillar_id = 2
+pillar_name = "Pilar Segel Timur"
+max_hp = 40
+
+[node name="SacredSanctuary" parent="." instance=ExtResource("6_sacred")]
+position = Vector2(1100, 1215)
+
+[node name="AlchemyStation" parent="." instance=ExtResource("9_station")]
+position = Vector2(1100, 1345)
+
+[node name="MpuBharada" parent="." instance=ExtResource("7_bharada")]
+position = Vector2(885, 1280)
+
+[node name="Herbs" type="Node2D" parent="."]
+
+[node name="Herb01_WijayaKusumaBarat" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(420, 680)
+herb_id = "bunga_wijayakusuma"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = true
+
+[node name="Herb02_WijayaKusumaTimur" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1780, 680)
+herb_id = "bunga_wijayakusuma"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = true
+
+[node name="Herb03_KayuCendana" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(470, 290)
+herb_id = "kayu_cendana"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = true
+
+[node name="Herb04_DaunBidara" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1730, 290)
+herb_id = "daun_bidara"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = true
+
+[node name="Herb05_BungaKenanga" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1100, 210)
+herb_id = "bunga_kenanga"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = true
+
+[node name="Herb06_KecubungAltar" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(780, 290)
+herb_id = "biji_kecubung"
+harvest_amount = 2
+respawn_time = 20.0
+is_danger_zone = true
+
+[node name="Herb07_JaheMerah" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(690, 1230)
+herb_id = "jahe_merah"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb08_Kencur" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(690, 1365)
+herb_id = "kencur"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb09_BungaMelati" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(690, 1495)
+herb_id = "bunga_melati"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb10_Brotowali" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1510, 1230)
+herb_id = "brotowali"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb11_Sambiloto" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1510, 1365)
+herb_id = "sambiloto"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb12_Cengkeh" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1510, 1495)
+herb_id = "cengkeh"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb13_TemuPutih" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(1310, 1500)
+herb_id = "temu_putih"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Herb14_Temulawak" parent="Herbs" instance=ExtResource("8_herb")]
+position = Vector2(890, 1500)
+herb_id = "temulawak"
+harvest_amount = 2
+respawn_time = 16.0
+is_danger_zone = false
+
+[node name="Minions" type="Node2D" parent="."]
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
+position = Vector2(1100, 1445)
+
+[node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
+position = Vector2(1026, 1455)
+
+[node name="QuestPointer" parent="." instance=ExtResource("10_ptr")]
+
+[node name="ProxyCamera2D" parent="." instance=ExtResource("11_cam")]
+position = Vector2(1100, 1445)
+
+[node name="GameHUD" parent="." instance=ExtResource("12_hud")]
+
+[node name="AlchemyTableUI" parent="." instance=ExtResource("13_alc_ui")]
+
+[node name="LontarUsadaUI" parent="." instance=ExtResource("14_lontar_ui")]

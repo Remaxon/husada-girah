@@ -19,6 +19,8 @@ var tabib_node: Node2D = null
 var bahula_node: Node2D = null
 var patients_container: Node2D = null
 var seals_container: Node2D = null
+var boss_node: Node2D = null
+var sanctuary_node: Node2D = null
 var herbs_container: Node2D = null
 var enemies_container: Node2D = null
 var north_gate_node: Node2D = null
@@ -60,6 +62,8 @@ func setup_minimap(config: Dictionary) -> void:
 	bahula_node = config.get("bahula", null)
 	patients_container = config.get("patients", null)
 	seals_container = config.get("seals", null)
+	boss_node = config.get("boss", null)
+	sanctuary_node = config.get("sanctuary", null)
 	herbs_container = config.get("herbs", null)
 	enemies_container = config.get("enemies", null)
 	north_gate_node = config.get("north_gate", null)
@@ -201,20 +205,30 @@ func _draw() -> void:
 				draw_circle(ppos, 4.6, Color(1.0, 0.88, 0.16, blink_alpha * 0.5))
 				draw_circle(ppos, 3.0, Color(1.0, 0.92, 0.2, blink_alpha))
 
-	# 12b. Titik Batu Segel Lipyakara (Ungu = Aktif, Emas/Hijau = Nonaktif)
+	# 12b. Titik Batu Segel / Pilar Segel (Ungu = Aktif, Emas/Hijau = Nonaktif/Hancur)
 	if seals_container != null:
 		var seal_pulse: float = 0.65 + 0.35 * sin(_blink_time * 5.2)
 		for child in seals_container.get_children():
 			if not (child is Node2D):
 				continue
 			var spos: Vector2 = _to_mini(child.global_position)
-			var active_seal: bool = ("is_active" in child and bool(child.is_active))
+			var active_seal: bool = (not bool(child.is_destroyed)) if ("is_destroyed" in child) else ("is_active" in child and bool(child.is_active))
 			if active_seal:
 				draw_circle(spos, 5.2, Color(0.76, 0.32, 0.98, seal_pulse * 0.55))
 				draw_circle(spos, 3.4, Color(0.84, 0.44, 1.0, 0.96))
 			else:
 				draw_circle(spos, 4.0, Color(0.95, 0.82, 0.24, 0.95))
 				draw_circle(spos, 2.2, Color(0.32, 0.92, 0.48, 1.0))
+
+	# 12c. Lingkaran Mantra Posko & Boss Calon Arang (Stage 4)
+	if sanctuary_node != null and is_instance_valid(sanctuary_node):
+		var scpos: Vector2 = _to_mini(sanctuary_node.global_position)
+		draw_circle(scpos, 4.2, Color(1.0, 0.92, 0.34, 0.92))
+	if boss_node != null and is_instance_valid(boss_node):
+		var b_pos: Vector2 = _to_mini(boss_node.global_position)
+		var b_col: Color = Color(1.0, 0.84, 0.25, 1.0) if GameManager.boss_is_vulnerable else Color(0.9, 0.2, 0.72, 1.0)
+		draw_circle(b_pos, 6.2, Color(b_col.r, b_col.g, b_col.b, 0.35))
+		draw_circle(b_pos, 4.0, b_col)
 
 	# 13. Penanda Mpu Bahula (Kotak Oranye-Merah Berbingkai Putih)
 	if bahula_node != null and is_instance_valid(bahula_node):
