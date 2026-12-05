@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76" stroke-linejoin="round" stroke-linecap="round">
+<g id="tapak"><ellipse cx="38" cy="65" rx="26" ry="6.5" fill="#504837" stroke="#393a30" stroke-width="1.35"/><path d="M15 63q9 -3 14 0m15 4 13 -3" fill="none" stroke="#958365" stroke-width="1.2"/></g>
+<g id="tanaman"><path d="M38 60 V28 M38 48 L24 38 M38 44 L52 35" fill="none" stroke="#5e4633" stroke-width="2.8"/><circle cx="24" cy="35" r="10" fill="#4f7c4f" stroke="#3e382e" stroke-width="1.7"/><circle cx="38" cy="24" r="12" fill="#739c62" stroke="#3e382e" stroke-width="1.7"/><circle cx="52" cy="34" r="10" fill="#4f7c4f" stroke="#3e382e" stroke-width="1.7"/><circle cx="34" cy="37" r="9" fill="#739c62" stroke="#3e382e" stroke-width="1.5"/></g>
+<g id="bagian-panen"><circle cx="50" cy="53" r="9.5" fill="#d9a64c" stroke="#4a341e" stroke-width="1.7"/><ellipse cx="50" cy="54" rx="5.5" ry="6.5" fill="#7d3b22" stroke="#361c14" stroke-width="1.4"/><path d="M46 50 Q50 56 54 50" fill="none" stroke="#d44234" stroke-width="2"/></g>
+</svg>

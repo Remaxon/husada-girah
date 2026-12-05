@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="254" height="224" viewBox="0 0 254 224" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="127" cy="198" rx="108" ry="22" fill="#21342c" opacity="0.34"/>
+  <!-- Carved mossy river-stone foundation platform -->
+  <path d="M28 176 L46 154 H208 L226 176 L214 198 H40 Z" fill="#7c8071" stroke="#36352f" stroke-width="2.2"/>
+  <path d="M36 176 H218 L210 186 H44 Z" fill="#9da18f" stroke="#4a4a40" stroke-width="1.5"/>
+  <!-- Open timber pillars (soko guru) -->
+  <g stroke="#352a22" stroke-width="2">
+    <rect x="52" y="114" width="12" height="66" fill="#855e3d"/>
+    <rect x="190" y="114" width="12" height="66" fill="#6b4b31"/>
+    <rect x="92" y="122" width="10" height="54" fill="#745235"/>
+    <rect x="152" y="122" width="10" height="54" fill="#62442c"/>
+  </g>
+  <!-- Wooden railing & sitting bench -->
+  <path d="M64 156 H190 V165 H64 Z" fill="#9c734c" stroke="#352a22" stroke-width="1.7"/>
+  <!-- Lower skirt roof (limasan pendapa) -->
+  <path d="M12 128 L46 68 H208 L242 128 Q127 138 12 128 Z" fill="#916843" stroke="#352a22" stroke-width="2.4"/>
+  <path d="M158 68 H208 L242 128 Q198 134 156 133 Z" fill="#6f4d32" opacity="0.52"/>
+  <!-- Upper crown roof (joglo peak) -->
+  <path d="M52 72 L94 20 H160 L202 72 Q127 79 52 72 Z" fill="#ab7e51" stroke="#352a22" stroke-width="2.3"/>
+  <path d="M92 20 H162 L168 28 H86 Z" fill="#d4ab73" stroke="#4a3829" stroke-width="1.8"/>
+  <!-- Thatch rib lines -->
+  <g fill="none" stroke="#62432c" stroke-width="1.3" opacity="0.72">
+    <path d="M74 74 L42 127 M100 76 L82 130 M127 77 L127 132 M154 76 L172 130 M180 74 L212 127"/>
+    <path d="M104 28 L76 72 M127 28 L127 74 M150 28 L178 72"/>
+  </g>
+  <!-- Center bronze roof finial -->
+  <path d="M122 20 L127 8 L132 20 Z" fill="#cfa355" stroke="#453324" stroke-width="1.6"/>
+  <!-- Lantern glow on front left pillar -->
+  <circle cx="58" cy="136" r="15" fill="#f5c96e" opacity="0.30"/>
+  <rect x="53" y="130" width="10" height="12" rx="3" fill="#f7d37a" stroke="#473422" stroke-width="1.5"/>
+</svg>

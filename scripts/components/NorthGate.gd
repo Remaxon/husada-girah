@@ -58,6 +58,7 @@ func get_interaction_prompt(_actor: Node) -> String:
 
 func interact(_actor: Node) -> void:
 	if not is_unlocked:
+		EventBus.audio_cue_requested.emit(&"gerbang_terkunci")
 		var msg: String = "Jalan menuju %s (%s) masih tertutup kabut tebal. Sembuhkan seluruh %d pasien di %s terlebih dahulu (%d/%d sembuh)." % [
 			target_stage_label.capitalize(),
 			target_stage_name,

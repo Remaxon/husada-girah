@@ -1,15 +1,18 @@
 extends Node2D
-## Stage02_HutanSendang — Stage 2: Hutan Bambu & Sendang Girah (3200x2200).
-## Selaras dengan GDD & arsitektur terbaru main (Kantong Ekspedisi Bahula, Sprint Shift, Dash RMB):
-## - Wabah awal 20%, laju +0.50%/detik (Kuali melambatkan wabah jadi 25%).
-## - 5 Warga/Pengungsi sakit (masing-masing 2 gejala termasuk racun_darah, nyeri_kepala, igau_resah).
-## - 10 Herbal baru Zona Aman + stok dasar posko, serta Brotowali, Bangle, Biji Pala, dan Kecubung [! TOKSIK] di Utara.
-## - Zona Berbahaya Barat Laut (2x Penjaga Rimbun) & Timur Laut (1x Murid Teluh Awal).
-## - Posko Alkimia Selatan (Meja Alkimia) + Gerbang Patroli Timur + Gerbang Utara menuju Stage 3.
+## Stage02_HutanSendang — Stage 2: Hutan Bambu & Sendang Hulu (3200x4220, peta organik terhubung).
+## Kontinuitas langsung dari Gerbang Utara Stage 1 (Dukuh Wates):
+## - Gerbang Selatan (x=1600) -> Posko Pengungsi Girah berpagar bambu + Kolam Sendang Hulu (sumber sungai Stage 1).
+## - Gerbang Posko Bambu (1600, 2480) -> Labirin Hutan Bambu Pekat (2x Penjaga Rimbun) & Sendang Berkabut (2x Murid Teluh).
+## - 5 Pengungsi Girah, 22 Herbal Nusantara (termasuk 20 herbal baru + Kecubung), Meja Alkimia Posko (jeda wabah 0%).
 
 const MAP_WIDTH: int = 3200
-const MAP_HEIGHT: int = 2200
-const FOG_BARRIER_Y: float = 682.0
+const MAP_HEIGHT: int = 4220
+const POSKO_BARRIER_Y: float = 2480.0
+const POSKO_GATE_POS: Vector2 = Vector2(1600.0, 2480.0)
+const STAGE2_PLAGUE_RATE: float = 0.42
+const ENTITY_ART = preload("res://scripts/stages/Stage02_EntitasVisual.gd")
+
+@export var use_environment_art: bool = true
 
 @onready var player_tabib: CharacterBody2D = $Entities/PlayerTabib
 @onready var player_bahula: CharacterBody2D = $Entities/PlayerBahula
@@ -22,9 +25,6 @@ const FOG_BARRIER_Y: float = 682.0
 @onready var alchemy_station: Area2D = $AlchemyStation
 
 @onready var fog_barrier: StaticBody2D = $FogBarrier
-@onready var fog_strip_outer: ColorRect = $FogBarrier/FogStripOuter
-@onready var fog_strip_core: ColorRect = $FogBarrier/FogStripCore
-@onready var fog_label: Label = $FogBarrier/FogLabel
 @onready var fog_warning_zone: Area2D = $FogBarrier/FogWarningZone
 
 @onready var game_hud: CanvasLayer = $GameHUD
@@ -33,20 +33,38 @@ const FOG_BARRIER_Y: float = 682.0
 
 var _fog_warn_cooldown: float = 0.0
 var _fog_cleared: bool = false
+var _environment: Node = null
+
+
+func _enter_tree() -> void:
+	if use_environment_art:
+		$Entities/PlayerTabib/Shadow.position.y = 0
+		$Entities/PlayerBahula/Shadow.position.y = 0
+		for actor in [$Entities/PlayerTabib, $Entities/PlayerBahula]:
+			var sprite: AnimatedSprite2D = actor.get_node("CharacterSprite")
+			sprite.scale = Vector2.ONE * 0.76
+			sprite.position.y = (64.0 - 94.0) * sprite.scale.y
+		$ProxyCamera2D.zoom = Vector2.ONE * 1.15
+		$ProxyCamera2D.sprint_lead = 76.0
 
 
 func _ready() -> void:
 	var patient_count: int = patients_container.get_child_count()
-	# Stage 2 (GDD Bagian 4.5): Wabah awal 20%, laju +0.50%/detik
-	GameManager.reset_for_stage(2, 20.0, 0.50, patient_count)
-	GameManager.set_safe_zone_bounds(700.0, false)
+	GameManager.reset_for_stage(2, 20.0, STAGE2_PLAGUE_RATE, patient_count)
 	GameManager.register_players(player_tabib, player_bahula)
+
+	_environment = $Entities/LingkunganSendang
+	var posko_poly: PackedVector2Array = _environment.posko_safe_polygon()
+	GameManager.set_safe_zone_bounds(POSKO_BARRIER_Y, false, 0.0, 0.0, posko_poly)
 
 	proxy_camera.set_map_limits(MAP_WIDTH, MAP_HEIGHT)
 	proxy_camera.setup_targets(player_tabib, player_bahula)
 
 	if player_bahula.has_method("setup_companion"):
-		player_bahula.setup_companion(player_tabib, FOG_BARRIER_Y, false)
+		player_bahula.setup_companion(player_tabib, POSKO_BARRIER_Y, false, POSKO_GATE_POS)
+
+	if player_tabib.has_method("setup_companion"):
+		player_tabib.setup_companion(player_bahula, false, POSKO_GATE_POS)
 
 	if quest_pointer.has_method("setup"):
 		quest_pointer.setup(player_tabib, player_bahula, patients_container, north_gate)
@@ -56,43 +74,52 @@ func _ready() -> void:
 			enemy.set_target_bahula(player_bahula)
 
 	var house_rects: Array = [
-		Rect2(430, 1070, 180, 110),
-		Rect2(1140, 1060, 180, 110),
-		Rect2(1860, 1070, 180, 110),
-		Rect2(430, 1710, 180, 110),
-		Rect2(2040, 1340, 190, 110),
-		Rect2(1420, 1740, 360, 140),
+		Rect2(670, 2885, 180, 110),
+		Rect2(1150, 2725, 180, 110),
+		Rect2(1890, 3565, 180, 110),
+		Rect2(670, 3545, 180, 110),
+		Rect2(1945, 2960, 190, 120),
 	]
-	var water_rects: Array = [
-		Rect2(2440, 170, 300, 190),
-		Rect2(2460, 1020, 360, 360),
+	var landmark_rects: Array = [
+		{"rect": Rect2(240, 440, 1140, 1820), "color": Color(0.16, 0.34, 0.24, 0.72)},
+		{"rect": Rect2(1840, 460, 1080, 1780), "color": Color(0.26, 0.18, 0.38, 0.68)},
 	]
-	var road_rects: Array = [
-		Rect2(1540, 135, 120, 1885),
-		Rect2(420, 920, 1960, 80),
-		Rect2(420, 1580, 2440, 80),
-		Rect2(640, 1000, 80, 580),
-		Rect2(2260, 1000, 80, 580),
-	]
-	var bamboo_rects: Array = [
-		Rect2(80, 90, 240, 110),
-		Rect2(80, 390, 160, 220),
-		Rect2(680, 90, 200, 110),
-		Rect2(80, 740, 180, 260),
-		Rect2(80, 1380, 180, 250),
-	]
+
+	var road_polygons: Array[PackedVector2Array] = []
+	var river_polyline: PackedVector2Array = PackedVector2Array()
+	var water_polygons: Array[PackedVector2Array] = []
+	var fence_polylines: Array = []
+
+	_environment.visible = use_environment_art
+	if use_environment_art:
+		$Entities.y_sort_enabled = true
+		_environment.install(self)
+		var entity_art := ENTITY_ART.new()
+		entity_art.name = "EntitasVisual"
+		add_child(entity_art)
+		entity_art.install(self)
+		road_polygons = _environment.minimap_roads()
+		river_polyline = _environment.minimap_river_polyline()
+		water_polygons = _environment.minimap_water_polygons()
+		fence_polylines = _environment.minimap_fence_polylines()
+
 	game_hud.setup_minimap({
-		"minimap_title": "PETA SENDANG GIRAH (U↑)",
-		"minimap_legend": "Hijau:Herbal Merah:Musuh Kuning:Pasien",
+		"minimap_title": "SENDANG HULU (U↑)",
+		"minimap_legend": "◆ Warga • Herbal ▲ Musuh",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
-		"fog_barrier_y": FOG_BARRIER_Y,
-		"safe_bg_color": Color(0.32, 0.56, 0.34, 0.96),
-		"danger_bg_color": Color(0.22, 0.14, 0.34, 0.96),
-		"house_rects": house_rects,
-		"water_rects": water_rects,
+		"fog_barrier_y": POSKO_BARRIER_Y,
+		"safe_bg_color": Color("#6e7e56"),
+		"danger_bg_color": Color("#2d443c"),
+		"village_polygon": posko_poly,
+		"river_polyline": river_polyline,
+		"water_polygons": water_polygons,
+		"fence_polylines": fence_polylines,
+		"village_gate_pos": POSKO_GATE_POS,
 		"bridge_rects": [],
-		"road_rects": road_rects,
-		"bamboo_rects": bamboo_rects,
+		"road_rects": [],
+		"road_polygons": road_polygons,
+		"house_rects": house_rects,
+		"landmark_rects": landmark_rects,
 		"tabib": player_tabib,
 		"bahula": player_bahula,
 		"patients": patients_container,
@@ -116,10 +143,15 @@ func _ready() -> void:
 	game_hud.pause_button_pressed.connect(_toggle_pause)
 	game_hud.retry_stage_requested.connect(_on_retry_stage)
 
+	var carry_note: String = (
+		" Bekal ekspedisi dari Dukuh Wates terbawa utuh (%d herbal)!" % GameManager.get_total_herb_stock()
+		if GameManager.last_load_was_carry_over
+		else ""
+	)
 	EventBus.feedback_requested.emit(
 		"INFO",
-		"STAGE 2: HUTAN BAMBU & SENDANG GIRAH (WABAH 20%)",
-		"5 Pengungsi menderita gejala baru (Racun Darah, Nyeri Kepala, Igau Resah)! Racik di Meja Alkimia [E] / Kuali [R] (Wabah melambat 25%). Tekan [Tab] tugaskan Mpu Bahula ke utara (Shift: Sprint, Klik Kanan: Dash), lalu bawa pulang Kantong Bahula untuk setor!"
+		"STAGE 2: HUTAN BAMBU & SENDANG HULU (WABAH 20%)",
+		"5 Pengungsi dari Desa Girah berlindung di Posko Sendang Hulu.%s Gunakan Meja Alkimia Posko [E] (Wabah Dijeda 0%%) atau Kuali [R] (25%%). Tekan [Tab] mengutus Mpu Bahula ke Hutan Bambu & Sendang Berkabut!" % carry_note
 	)
 
 
@@ -168,6 +200,7 @@ func _on_cauldron_requested() -> void:
 		alchemy_ui.close_alchemy()
 		return
 	if GameManager.active_character != GameManager.ActiveCharacter.TABIB:
+		GameManager.alchemy_from_station = false
 		EventBus.feedback_requested.emit(
 			"INFO",
 			"MEJA ALKIMIA & KUALI TABIB",
@@ -193,17 +226,17 @@ func _toggle_pause() -> void:
 func _on_all_patients_cured() -> void:
 	_fog_cleared = true
 	if fog_barrier != null:
-		fog_barrier.set_deferred("collision_layer", 0)
-	if fog_strip_outer != null:
-		fog_strip_outer.color = Color(0.24, 0.62, 0.36, 0.32)
-	if fog_strip_core != null:
-		fog_strip_core.color = Color(0.45, 0.94, 0.58, 0.48)
-	if fog_label != null:
-		fog_label.text = "~~~~~  KABUT HUTAN MEREDA — JALAN MENUJU GERBANG UTARA (STAGE 3) TERBUKA!  ~~~~~"
-		fog_label.modulate = Color(0.82, 1.0, 0.85)
+		for child in fog_barrier.get_children():
+			if child is CollisionShape2D:
+				child.set_deferred("disabled", true)
+	if fog_warning_zone != null:
+		fog_warning_zone.set_deferred("monitoring", false)
+	if _environment != null and _environment.has_method("clear_posko_gate_mist"):
+		_environment.clear_posko_gate_mist()
 
 
 func _on_retry_stage() -> void:
+	GameManager.prepare_retry_stage()
 	get_tree().reload_current_scene()
 
 
@@ -223,6 +256,6 @@ func _on_fog_warning_entered(body: Node2D) -> void:
 		_fog_warn_cooldown = 3.5
 		EventBus.feedback_requested.emit(
 			"FAIL",
-			"BATAS KABUT TELUH!",
-			"Rumpun bambu barat laut dan tepi sendang berkabut terlalu berbahaya bagi Tabib Wira! Tekan [Tab] untuk menugaskan Mpu Bahula."
+			"GERBANG POSKO HUTAN BAMBU!",
+			"Hutan Bambu Pekat & Sendang Berkabut di utara dijaga Penjaga Rimbun & Murid Teluh! Tekan [Tab] untuk mengutus Mpu Bahula."
 		)

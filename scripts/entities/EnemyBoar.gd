@@ -40,6 +40,8 @@ var _attack_cd: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _bahula_ref: Node2D = null
 var _base_color: Color = Color(0.36, 0.21, 0.12)
+var _dispersing: bool = false
+var _disperse_dir: Vector2 = Vector2.LEFT
 
 
 func _ready() -> void:
@@ -51,7 +53,25 @@ func _ready() -> void:
 		_base_color = body_visual.color
 	if charge_alert != null:
 		charge_alert.visible = false
+	EventBus.all_patients_cured.connect(_on_all_patients_cured)
 	_update_hp_bar()
+
+
+func _on_all_patients_cured() -> void:
+	if _dispersing:
+		return
+	_dispersing = true
+	_cancel_charge_to_patrol()
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
+	if hitbox_area != null:
+		hitbox_area.set_deferred("monitoring", false)
+		hitbox_area.set_deferred("monitorable", false)
+	_disperse_dir = Vector2(-1.0 if global_position.x < 1600.0 else 1.0, -0.35).normalized()
+	_spawn_floating_text("Menjauh...", Color(0.76, 0.96, 0.78))
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.85)
+	tw.tween_callback(queue_free)
 
 
 func set_target_bahula(bahula_node: Node2D) -> void:
@@ -61,6 +81,13 @@ func set_target_bahula(bahula_node: Node2D) -> void:
 func _physics_process(delta: float) -> void:
 	if GameManager.is_gameplay_blocked():
 		velocity = Vector2.ZERO
+		return
+
+	if _dispersing:
+		velocity = _disperse_dir * (patrol_speed * 1.55)
+		if visual_root != null:
+			visual_root.scale.x = 1.0 if velocity.x >= 0.0 else -1.0
+		global_position += velocity * delta
 		return
 
 	if _attack_cd > 0.0:
@@ -183,6 +210,8 @@ func _cancel_charge_to_patrol() -> void:
 
 
 func take_damage(amount: int, knockback_dir: Vector2) -> void:
+	if _dispersing:
+		return
 	current_hp = maxi(0, current_hp - amount)
 	_knockback_vel = knockback_dir * 250.0
 	_update_hp_bar()

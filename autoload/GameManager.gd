@@ -17,16 +17,30 @@ const STAGE_SCENES: Dictionary = {
 	4: "res://scenes/stages/Stage04_AltarDurga.tscn",
 }
 
-## Batas Zona Aman default (Stage 1): Desa Pinggiran (y >= 2700) + Koridor Jalan Setapak Utama (x = 1516..1684)
+const STAGE_NAMES: Dictionary = {
+	1: "Dukuh Wates (Perbatasan Girah)",
+	2: "Hutan Bambu & Sendang Hulu",
+	3: "Inti Desa Girah & Pedepokan",
+	4: "Setra Gandamayu & Altar Kuil Durga",
+}
+
+## Batas Zona Aman default (Stage 1): Dukuh Wates (poligon pagar kayu)
 const SAFE_VILLAGE_MIN_Y: float = 2700.0
 const SAFE_CORRIDOR_MIN_X: float = 1516.0
 const SAFE_CORRIDOR_MAX_X: float = 1684.0
 
-## Starter Pack Stage 1: tepat 2 dosis ramuan Kunir Asem (Kunyit + Asam Jawa) untuk menyembuhkan
-## Pasien #1 Pak Kartono (Demam Membara + Mual & Mulas) + 1 dosis cadangan bila gagal meracik.
+## Starter Pack per Stage (dipakai saat mulai baru / Pilih Stage langsung;
+## saat lanjut normal antar-stage, stok herbal & penemuan dibawa lanjut via Carry-Over).
 const STARTER_HERBS: Dictionary = {
 	"kunyit": 2,
 	"asam_jawa": 2,
+}
+
+const STAGE_STARTER_HERBS: Dictionary = {
+	1: {"kunyit": 2, "asam_jawa": 2},
+	2: {"kunyit": 2, "asam_jawa": 2, "jahe_merah": 2, "temulawak": 2, "daun_sirih": 2},
+	3: {"kunyit": 2, "jahe_merah": 2, "temulawak": 2, "sambiloto": 2, "bunga_melati": 2, "brotowali": 2},
+	4: {"jahe_merah": 2, "kencur": 2, "bunga_melati": 2, "brotowali": 2, "sambiloto": 2, "cengkeh": 2},
 }
 
 var current_stage: int = 1
@@ -38,6 +52,7 @@ var safe_village_min_y: float = SAFE_VILLAGE_MIN_Y
 var safe_corridor_min_x: float = SAFE_CORRIDOR_MIN_X
 var safe_corridor_max_x: float = SAFE_CORRIDOR_MAX_X
 var use_safe_corridor: bool = true
+var safe_village_polygon: PackedVector2Array = PackedVector2Array()
 
 ## Item permanen, Inventori Tabib (Kuali), & Kantong Ekspedisi Mpu Bahula
 var has_lontar_usada: bool = true
@@ -48,6 +63,17 @@ var discovered_herbs: Dictionary = {}
 var ready_potions: Array = []
 var selected_potion_index: int = 0
 var _next_potion_uid: int = 1
+var alchemy_from_station: bool = false
+
+## Status Carry-Over & Checkpoint masuk stage (agar Retry mengembalikan stok masuk stage dengan adil)
+var _next_load_mode: String = "fresh" # "fresh" | "carry_over" | "retry"
+var _stage_entry_inventory: Dictionary = {}
+var _stage_entry_discovered: Dictionary = {}
+var _stage_entry_potions: Array = []
+var _carry_inventory: Dictionary = {}
+var _carry_discovered: Dictionary = {}
+var _carry_potions: Array = []
+var last_load_was_carry_over: bool = false
 
 ## Wabah Meter & jeda waktu (Stage 1 diperlambat 35%: 0.25 * 0.65 = 0.1625%/detik)
 var plague_meter: float = 10.0
@@ -128,6 +154,7 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	safe_corridor_min_x = SAFE_CORRIDOR_MIN_X
 	safe_corridor_max_x = SAFE_CORRIDOR_MAX_X
 	use_safe_corridor = true
+	safe_village_polygon = PackedVector2Array()
 
 	plague_meter = clampf(initial_plague, 0.0, 99.0)
 	plague_rate_per_sec = plague_rate
@@ -164,12 +191,38 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	bahula_retreat_count = 0
 	unbanked_danger_herbs.clear()
 	bahula_expedition_pouch.clear()
+	alchemy_from_station = false
 
-	ready_potions.clear()
-	selected_potion_index = 0
-	_next_potion_uid = 1
+	var load_mode: String = _next_load_mode
+	_next_load_mode = "fresh"
+	last_load_was_carry_over = false
 
-	_init_starter_inventory()
+	if load_mode == "carry_over" and stage_number > 1 and not _carry_inventory.is_empty():
+		last_load_was_carry_over = true
+		herbal_inventory = _carry_inventory.duplicate(true)
+		discovered_herbs = _carry_discovered.duplicate(true)
+		ready_potions = _carry_potions.duplicate(true)
+		selected_potion_index = 0
+		_sync_next_potion_uid()
+		# Jaring pengaman: bila stok terbawa terlalu tipis (< 2 bahan), lengkapi Starter Pack minimum stage
+		if get_total_herb_stock() < 2:
+			_add_minimum_starter_herbs(stage_number)
+	elif load_mode == "retry" and not _stage_entry_inventory.is_empty():
+		herbal_inventory = _stage_entry_inventory.duplicate(true)
+		discovered_herbs = _stage_entry_discovered.duplicate(true)
+		ready_potions = _stage_entry_potions.duplicate(true)
+		selected_potion_index = 0
+		_sync_next_potion_uid()
+	else:
+		ready_potions.clear()
+		selected_potion_index = 0
+		_next_potion_uid = 1
+		_init_starter_inventory(stage_number)
+
+	_stage_entry_inventory = herbal_inventory.duplicate(true)
+	_stage_entry_discovered = discovered_herbs.duplicate(true)
+	_stage_entry_potions = ready_potions.duplicate(true)
+
 	ScoreManager.reset_stage_score(stage_number)
 
 	EventBus.active_character_changed.emit(active_character)
@@ -195,14 +248,17 @@ func get_active_player_position() -> Vector2:
 	return Vector2.ZERO
 
 
-func set_safe_zone_bounds(min_y: float, enable_corridor: bool = false, corr_min_x: float = 0.0, corr_max_x: float = 0.0) -> void:
+func set_safe_zone_bounds(min_y: float, enable_corridor: bool = false, corr_min_x: float = 0.0, corr_max_x: float = 0.0, village_poly: PackedVector2Array = PackedVector2Array()) -> void:
 	safe_village_min_y = min_y
 	use_safe_corridor = enable_corridor
 	safe_corridor_min_x = corr_min_x
 	safe_corridor_max_x = corr_max_x
+	safe_village_polygon = village_poly
 
 
 func is_position_in_village(world_pos: Vector2) -> bool:
+	if safe_village_polygon.size() >= 3:
+		return Geometry2D.is_point_in_polygon(world_pos, safe_village_polygon)
 	return world_pos.y >= safe_village_min_y
 
 
@@ -214,15 +270,59 @@ func is_position_in_safe_zone(world_pos: Vector2) -> bool:
 	return is_position_in_village(world_pos) or is_position_in_safe_corridor(world_pos)
 
 
-func _init_starter_inventory() -> void:
+func _init_starter_inventory(stage_number: int = 1) -> void:
 	has_lontar_usada = true
 	has_portable_cauldron = true
 	herbal_inventory.clear()
 	discovered_herbs.clear()
-	for herb_id in STARTER_HERBS.keys():
-		herbal_inventory[String(herb_id)] = int(STARTER_HERBS[herb_id])
+	var pack: Dictionary = STAGE_STARTER_HERBS.get(stage_number, STARTER_HERBS)
+	for herb_id in pack.keys():
+		herbal_inventory[String(herb_id)] = int(pack[herb_id])
 		# Starter herbs sudah dimiliki sejak awal, bukan penemuan panen peta baru
 		discovered_herbs[String(herb_id)] = true
+
+
+func _add_minimum_starter_herbs(stage_number: int) -> void:
+	var pack: Dictionary = STAGE_STARTER_HERBS.get(stage_number, STARTER_HERBS)
+	for herb_id in pack.keys():
+		var hid: String = String(herb_id)
+		var min_amt: int = int(pack[herb_id])
+		if int(herbal_inventory.get(hid, 0)) < min_amt:
+			herbal_inventory[hid] = min_amt
+		discovered_herbs[hid] = true
+
+
+func _sync_next_potion_uid() -> void:
+	var max_uid: int = 0
+	for p in ready_potions:
+		if typeof(p) == TYPE_DICTIONARY:
+			max_uid = maxi(max_uid, int(p.get("uid", 0)))
+	_next_potion_uid = max_uid + 1
+
+
+func get_total_herb_stock() -> int:
+	var total: int = 0
+	for hid in herbal_inventory.keys():
+		total += int(herbal_inventory[hid])
+	return total
+
+
+func get_stage_name(stage_number: int = -1) -> String:
+	var num: int = current_stage if stage_number < 0 else stage_number
+	return String(STAGE_NAMES.get(num, "Stage %d" % num))
+
+
+func bank_pouch_silently() -> void:
+	if bahula_expedition_pouch.is_empty():
+		return
+	for raw_id in bahula_expedition_pouch.keys():
+		var hid: String = String(raw_id)
+		var cnt: int = int(bahula_expedition_pouch[hid])
+		if cnt > 0:
+			herbal_inventory[hid] = int(herbal_inventory.get(hid, 0)) + cnt
+	bahula_expedition_pouch.clear()
+	EventBus.bahula_pouch_changed.emit(0, bahula_expedition_pouch)
+	EventBus.herb_inventory_changed.emit()
 
 
 ## --- Manajemen Modal & Jeda / Perlambatan Wabah ---
@@ -570,14 +670,14 @@ func _check_stage_unlock_conditions(from_patient: bool, from_seal: bool) -> void
 		north_gate_unlocked = true
 		EventBus.plague_meter_updated.emit(plague_meter, true)
 		EventBus.all_patients_cured.emit()
-		var gate_title: String = "SEMUA WARGA DESA GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
-		var gate_msg: String = "Gerbang Jalan Utara menuju Stage 2 (Hutan Bambu & Sendang Girah) kini TERBUKA bercahaya hijau! Susuri jalan setapak utama ke utara menuju Gerbang Stage 2."
+		var gate_title: String = "SEMUA WARGA DUKUH WATES TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+		var gate_msg: String = "Kabut di Gerbang Dukuh mereda, hewan buas hutan menjauh, dan Gerbang Utara menuju Stage 2 (Hutan Bambu & Sendang Hulu) kini TERBUKA bercahaya hijau! Wira maupun Bahula dapat menuju Gerbang Utara bersama."
 		if current_stage == 2:
-			gate_title = "SEMUA PENGUNGSI SENDANG GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
-			gate_msg = "Kabut hutan mereda dan Gerbang Utara menuju Stage 3 (Pedepokan Girah) kini TERBUKA bercahaya hijau! Ikuti panah hijau menuju Gerbang Utara."
+			gate_title = "SEMUA PENGUNGSI SENDANG HULU TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+			gate_msg = "Kabut hutan mereda dan Gerbang Utara menuju Stage 3 (Inti Desa Girah & Pedepokan) kini TERBUKA bercahaya hijau! Wira dan Bahula dapat melaju bersama menuju Desa Girah."
 		elif current_stage == 3:
-			gate_title = "WARGA PULIH & 3 BATU SEGEL LIPYAKARA RUNTUH!"
-			gate_msg = "Seluruh 6/6 warga sembuh & 3/3 Batu Segel Lipyakara dinonaktifkan! Gerbang Utara menuju Stage 4 (Altar Kuil Durga) kini TERBUKA hijau!"
+			gate_title = "WARGA GIRAH PULIH & 3 BATU SEGEL LIPYAKARA RUNTUH!"
+			gate_msg = "Seluruh 6/6 warga Desa Girah sembuh & 3/3 Batu Segel Lipyakara dinonaktifkan! Gerbang Belakang Pedepokan menuju Stage 4 (Setra Gandamayu & Altar Kuil Durga) kini TERBUKA hijau!"
 		EventBus.feedback_requested.emit("PERFECT", gate_title, gate_msg)
 	elif current_stage == 3:
 		if from_patient and patients_done and not seals_done:
@@ -643,11 +743,23 @@ func has_stage_scene(stage_number: int) -> bool:
 	return STAGE_SCENES.has(stage_number)
 
 
-func go_to_stage(stage_number: int) -> void:
+func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
 	if not STAGE_SCENES.has(stage_number):
 		return
+	if carry_over:
+		bank_pouch_silently()
+		_carry_inventory = herbal_inventory.duplicate(true)
+		_carry_discovered = discovered_herbs.duplicate(true)
+		_carry_potions = ready_potions.duplicate(true)
+		_next_load_mode = "carry_over"
+	else:
+		_next_load_mode = "fresh"
 	var scene_path: String = String(STAGE_SCENES[stage_number])
 	get_tree().change_scene_to_file(scene_path)
+
+
+func prepare_retry_stage() -> void:
+	_next_load_mode = "retry"
 
 
 ## --- Manajemen Proxy Control & HP Mpu Bahula ---
@@ -756,6 +868,7 @@ func trigger_stage_clear_simulation() -> void:
 
 func _trigger_stage_won() -> void:
 	stage_ended = true
+	bank_pouch_silently()
 	set_plague_paused("stage_end", true)
 	var summary: Dictionary = ScoreManager.finalize_stage(plague_meter, bahula_retreat_count)
 	summary["cured_patients"] = cured_patients
@@ -766,6 +879,9 @@ func _trigger_stage_won() -> void:
 	summary["boss_max_phases"] = boss_max_phases
 	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
+	summary["carry_herb_stock"] = get_total_herb_stock()
+	summary["carry_potion_count"] = ready_potions.size()
+	summary["discovered_count"] = discovered_herbs.size()
 	EventBus.stage_won.emit(summary)
 
 

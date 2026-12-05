@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="116" viewBox="0 0 156 116" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="78" cy="96" rx="68" ry="15" fill="#233228" opacity="0.34"/>
+  <!-- Table legs -->
+  <g stroke="#36281f" stroke-width="2">
+    <rect x="20" y="64" width="11" height="32" rx="2" fill="#6a4930"/>
+    <rect x="125" y="64" width="11" height="32" rx="2" fill="#583c27"/>
+    <rect x="24" y="78" width="108" height="7" fill="#5e402a"/>
+  </g>
+  <!-- Sturdy teak tabletop -->
+  <path d="M12 42 L22 30 H134 L144 42 V72 H12 Z" fill="#8f6642" stroke="#36281f" stroke-width="2.2"/>
+  <path d="M14 42 H142 L134 31 H22 Z" fill="#b38859" stroke="#36281f" stroke-width="1.8"/>
+  <path d="M16 54 H140 M16 64 H140" fill="none" stroke="#66472f" stroke-width="1.4" opacity="0.7"/>
+  <!-- Stone Mortar (Lumpang) & Golden Pestle (Alu) on left -->
+  <ellipse cx="48" cy="48" rx="18" ry="10" fill="#666a69" stroke="#2f3130" stroke-width="1.9"/>
+  <path d="M31 46 L36 62 Q48 68 60 62 L65 46 Z" fill="#585d5d" stroke="#2f3130" stroke-width="1.9"/>
+  <ellipse cx="48" cy="46" rx="13" ry="6" fill="#3c4242" stroke="#2f3130" stroke-width="1.4"/>
+  <path d="M46 47 L58 24 L65 28 L52 50 Z" fill="#d4a446" stroke="#473420" stroke-width="1.7"/>
+  <!-- Glowing herbal bowl in center -->
+  <path d="M72 48 Q84 62 96 48 Z" fill="#9a5c3d" stroke="#3c281e" stroke-width="1.7"/>
+  <ellipse cx="84" cy="47" rx="12" ry="5" fill="#4e8f55" stroke="#29482e" stroke-width="1.5"/>
+  <path d="M78 46 Q84 36 90 46" fill="#77b86f" stroke="#29482e" stroke-width="1.3"/>
+  <!-- Rolled Lontar Usada scroll & warm candle on right -->
+  <rect x="103" y="42" width="26" height="12" rx="3" fill="#e6d3a3" stroke="#4a3a26" stroke-width="1.6"/>
+  <path d="M108 45 H124 M108 49 H120" fill="none" stroke="#7c6343" stroke-width="1.2"/>
+  <circle cx="122" cy="30" r="14" fill="#f7cb6a" opacity="0.34"/>
+  <rect x="119" y="29" width="6" height="11" rx="1.5" fill="#f2e4c2" stroke="#4a3a26" stroke-width="1.3"/>
+  <path d="M122 21 Q126 26 122 29 Q118 26 122 21 Z" fill="#ffe17d" stroke="#c97b28" stroke-width="1"/>
+</svg>

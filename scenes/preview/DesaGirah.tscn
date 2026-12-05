@@ -1,0 +1,182 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/preview/girah/bentang_desa.svg" id="bentang_desa"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/petak_jalan.svg" id="petak_jalan"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/pelataran.svg" id="pelataran"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/kebun_obat.svg" id="kebun_obat"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/serat_kabut.svg" id="serat_kabut"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/rumah.svg" id="rumah"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/pelita.svg" id="pelita"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/batas_teluh.svg" id="batas_teluh"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/wira.svg" id="wira"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/bahula.svg" id="bahula"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/penanda_desa.svg" id="penanda_desa"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/kantong.svg" id="kantong"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/daun_sirih.svg" id="daun_sirih"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/kunyit.svg" id="kunyit"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/asam_jawa.svg" id="asam_jawa"]
+
+[sub_resource type="SystemFont" id="HurufJudul"]
+font_names = PackedStringArray("Georgia", "Liberation Serif", "serif")
+
+[node name="PratinjauDesaGirah" type="Node2D"]
+texture_filter = 2
+
+[node name="BentangDesa" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("bentang_desa")
+
+[node name="PetakJalan1" type="Sprite2D" parent="."]
+position = Vector2(232, 481)
+centered = false
+texture = ExtResource("petak_jalan")
+
+[node name="PetakJalan2" type="Sprite2D" parent="."]
+position = Vector2(410, 411)
+centered = false
+texture = ExtResource("petak_jalan")
+
+[node name="PetakJalan3" type="Sprite2D" parent="."]
+position = Vector2(566, 383)
+centered = false
+texture = ExtResource("petak_jalan")
+
+[node name="PetakJalan4" type="Sprite2D" parent="."]
+position = Vector2(751, 328)
+centered = false
+texture = ExtResource("petak_jalan")
+
+[node name="Pelataran" type="Sprite2D" parent="."]
+position = Vector2(284, 353)
+centered = false
+texture = ExtResource("pelataran")
+
+[node name="KebunObat" type="Sprite2D" parent="."]
+position = Vector2(345, 503)
+centered = false
+texture = ExtResource("kebun_obat")
+
+[node name="Rumah" type="Sprite2D" parent="."]
+position = Vector2(383, 355)
+centered = false
+offset = Vector2(-115, -182)
+texture = ExtResource("rumah")
+
+[node name="Pelita" type="Sprite2D" parent="."]
+position = Vector2(484, 366)
+centered = false
+offset = Vector2(-77, -120)
+texture = ExtResource("pelita")
+
+[node name="BatasTeluh" type="Sprite2D" parent="."]
+position = Vector2(710, 0)
+centered = false
+texture = ExtResource("batas_teluh")
+
+[node name="Wira" type="Sprite2D" parent="."]
+position = Vector2(574, 418)
+scale = Vector2(0.6, 0.6)
+centered = false
+offset = Vector2(-64, -92)
+texture = ExtResource("wira")
+
+[node name="Bahula" type="Sprite2D" parent="."]
+position = Vector2(840, 355)
+scale = Vector2(0.6, 0.6)
+centered = false
+offset = Vector2(-64, -92)
+texture = ExtResource("bahula")
+
+[node name="SeratKabut" type="Sprite2D" parent="."]
+position = Vector2(710, 0)
+centered = false
+texture = ExtResource("serat_kabut")
+
+[node name="Antarmuka" type="CanvasLayer" parent="."]
+
+
+[node name="PenandaDesa" type="Sprite2D" parent="Antarmuka"]
+position = Vector2(25, 23)
+centered = false
+texture = ExtResource("penanda_desa")
+
+[node name="Kantong" type="Sprite2D" parent="Antarmuka"]
+position = Vector2(25, 617)
+centered = false
+texture = ExtResource("kantong")
+
+[node name="NamaDesa" type="Label" parent="Antarmuka"]
+offset_left = 78.0
+offset_top = 23.0
+offset_right = 189.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.77, 1)
+theme_override_fonts/font = SubResource("HurufJudul")
+theme_override_font_sizes/font_size = 20
+text = "Desa Girah"
+vertical_alignment = 1
+
+[node name="JudulKantong" type="Label" parent="Antarmuka"]
+offset_left = 42.0
+offset_top = 621.0
+offset_right = 301.0
+offset_bottom = 649.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.89, 0.76, 1)
+theme_override_fonts/font = SubResource("HurufJudul")
+theme_override_font_sizes/font_size = 16
+text = "Kantong herbal"
+vertical_alignment = 1
+
+[node name="Ikondaun_sirih" type="Sprite2D" parent="Antarmuka"]
+position = Vector2(44, 660)
+scale = Vector2(0.5, 0.5)
+centered = false
+texture = ExtResource("daun_sirih")
+
+[node name="Namadaun_sirih" type="Label" parent="Antarmuka"]
+offset_left = 74.0
+offset_top = 656.0
+offset_right = 152.0
+offset_bottom = 686.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Sirih"
+vertical_alignment = 1
+
+[node name="Ikonkunyit" type="Sprite2D" parent="Antarmuka"]
+position = Vector2(155, 660)
+scale = Vector2(0.5, 0.5)
+centered = false
+texture = ExtResource("kunyit")
+
+[node name="Namakunyit" type="Label" parent="Antarmuka"]
+offset_left = 185.0
+offset_top = 656.0
+offset_right = 263.0
+offset_bottom = 686.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Kunyit"
+vertical_alignment = 1
+
+[node name="Ikonasam_jawa" type="Sprite2D" parent="Antarmuka"]
+position = Vector2(266, 660)
+scale = Vector2(0.5, 0.5)
+centered = false
+texture = ExtResource("asam_jawa")
+
+[node name="Namaasam_jawa" type="Label" parent="Antarmuka"]
+offset_left = 296.0
+offset_top = 656.0
+offset_right = 374.0
+offset_bottom = 686.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Asam jawa"
+vertical_alignment = 1

@@ -1,13 +1,17 @@
 extends Node2D
-## Stage01_DesaGirah — Peta Luas Stage 1 (3200x4220): Desa Pinggiran Girah (Zona Aman) + Hutan Girah 4x Luas.
-## 4 Landmark Hutan terhubung jalan setapak:
-##   (a) Tepi Sungai & Jembatan Kayu, (b) Rumpun Bambu Lebat, (c) Reruntuhan Batu Tua, (d) Sarang Babi Hutan.
-## Musuh Stage 1: Hewan buas (Babi Hutan Liar & Ular Berbisa). Wabah Meter diperlambat 35% (+0.1625%/dtk).
+## Stage01_DesaGirah — Peta Stage 1 Organik (3200x4220):
+## Desa Pinggiran Girah berpagar kayu (Zona Aman dengan jalur melingkar dari arah Jam 8 & Gerbang Desa berobor)
+## + Hutan Girah berjalur melingkar (Reruntuhan Batu, Rumpun Bambu, Sungai Berkelok & 2 Jembatan, Sarang Babi Hutan).
+## Selama wabah aktif, Tabib Wira tertahan di Gerbang Desa; setelah 4/4 pasien sembuh, Gerbang Desa & Gerbang Utara terbuka.
 
 const MAP_WIDTH: int = 3200
 const MAP_HEIGHT: int = 4220
-const FOREST_BARRIER_Y: float = 2700.0
-const STAGE1_PLAGUE_RATE: float = 0.1625 # 0.25 * 0.65 (diperlambat 35% untuk eksplorasi hutan 4x luas)
+const FOREST_BARRIER_Y: float = 2610.0
+const VILLAGE_GATE_POS: Vector2 = Vector2(1600.0, 2610.0)
+const STAGE1_PLAGUE_RATE: float = 0.1625
+const ENTITY_ART = preload("res://scripts/stages/Stage01_EntitasVisual.gd")
+
+@export var use_environment_art: bool = true
 
 @onready var player_tabib: CharacterBody2D = $Entities/PlayerTabib
 @onready var player_bahula: CharacterBody2D = $Entities/PlayerBahula
@@ -26,6 +30,19 @@ const STAGE1_PLAGUE_RATE: float = 0.1625 # 0.25 * 0.65 (diperlambat 35% untuk ek
 @onready var lontar_ui: CanvasLayer = $LontarUsadaUI
 
 var _barrier_warn_cooldown: float = 0.0
+var _environment: Node = null
+
+
+func _enter_tree() -> void:
+	if use_environment_art:
+		$Entities/PlayerTabib/Shadow.position.y = 0
+		$Entities/PlayerBahula/Shadow.position.y = 0
+		for actor in [$Entities/PlayerTabib, $Entities/PlayerBahula]:
+			var sprite: AnimatedSprite2D = actor.get_node("CharacterSprite")
+			sprite.scale = Vector2.ONE * 0.76
+			sprite.position.y = (64.0 - 94.0) * sprite.scale.y
+		$ProxyCamera2D.zoom = Vector2.ONE * 1.15
+		$ProxyCamera2D.sprint_lead = 76.0
 
 
 func _ready() -> void:
@@ -33,11 +50,18 @@ func _ready() -> void:
 	GameManager.reset_for_stage(1, 10.0, STAGE1_PLAGUE_RATE, patient_count)
 	GameManager.register_players(player_tabib, player_bahula)
 
+	_environment = $Entities/LingkunganGirah
+	var village_poly: PackedVector2Array = _environment.village_safe_polygon()
+	GameManager.set_safe_zone_bounds(FOREST_BARRIER_Y, false, 0.0, 0.0, village_poly)
+
 	proxy_camera.set_map_limits(MAP_WIDTH, MAP_HEIGHT)
 	proxy_camera.setup_targets(player_tabib, player_bahula)
 
 	if player_bahula.has_method("setup_companion"):
-		player_bahula.setup_companion(player_tabib, FOREST_BARRIER_Y)
+		player_bahula.setup_companion(player_tabib, FOREST_BARRIER_Y, true, VILLAGE_GATE_POS)
+
+	if player_tabib.has_method("setup_companion"):
+		player_tabib.setup_companion(player_bahula, true, VILLAGE_GATE_POS)
 
 	if quest_pointer.has_method("setup"):
 		quest_pointer.setup(player_tabib, player_bahula, patients_container, north_gate)
@@ -47,40 +71,51 @@ func _ready() -> void:
 			enemy.set_target_bahula(player_bahula)
 
 	var house_rects: Array = [
-		Rect2(440, 3150, 180, 110),
-		Rect2(1140, 3140, 180, 110),
-		Rect2(1860, 3150, 180, 110),
-		Rect2(440, 3780, 180, 110),
-		Rect2(1140, 3780, 210, 120),
-		Rect2(1860, 3780, 180, 110),
-	]
-	var road_rects: Array = [
-		Rect2(1524, 150, 152, 3910),
-		Rect2(360, 980, 2520, 80),
-		Rect2(360, 2050, 2520, 80),
-		Rect2(740, 1060, 76, 990),
-		Rect2(2710, 1060, 76, 990),
-		Rect2(2260, 1520, 520, 80),
-		Rect2(420, 3020, 2360, 80),
-		Rect2(420, 3640, 2360, 80),
-		Rect2(640, 3100, 76, 540),
+		Rect2(470, 3130, 180, 110),
+		Rect2(970, 2790, 180, 110),
+		Rect2(1880, 3110, 180, 110),
+		Rect2(530, 3530, 180, 110),
+		Rect2(1155, 3795, 210, 120),
+		Rect2(1880, 3530, 180, 110),
 	]
 	var bridge_rects: Array = [
-		Rect2(2385, 1505, 200, 110),
-		Rect2(2385, 2035, 200, 110),
+		Rect2(2365, 1525, 200, 110),
+		Rect2(2365, 2055, 200, 110),
 	]
 	var landmark_rects: Array = [
-		{"rect": Rect2(160, 240, 1120, 960), "color": Color(0.32, 0.36, 0.34, 0.9)},
-		{"rect": Rect2(1900, 240, 1140, 960), "color": Color(0.32, 0.22, 0.14, 0.9)},
-		{"rect": Rect2(160, 1420, 1120, 1120), "color": Color(0.2, 0.42, 0.2, 0.9)},
-		{"rect": Rect2(1900, 1280, 1180, 1380), "color": Color(0.18, 0.4, 0.32, 0.9)},
+		{"rect": Rect2(200, 280, 1080, 860), "color": Color(0.32, 0.36, 0.34, 0.72)},
+		{"rect": Rect2(1840, 300, 1080, 880), "color": Color(0.34, 0.24, 0.16, 0.72)},
+		{"rect": Rect2(220, 1340, 1120, 1060), "color": Color(0.20, 0.40, 0.22, 0.72)},
+		{"rect": Rect2(2020, 1320, 960, 1080), "color": Color(0.18, 0.38, 0.32, 0.72)},
 	]
+
+	var road_polygons: Array[PackedVector2Array] = []
+	var river_polyline: PackedVector2Array = PackedVector2Array()
+	var fence_polylines: Array = []
+
+	_environment.visible = use_environment_art
+	if use_environment_art:
+		$Entities.y_sort_enabled = true
+		_environment.install(self)
+		var entity_art := ENTITY_ART.new()
+		entity_art.name = "EntitasVisual"
+		add_child(entity_art)
+		entity_art.install(self)
+		road_polygons = _environment.minimap_roads()
+		river_polyline = _environment.minimap_river_polyline()
+		fence_polylines = _environment.minimap_fence_polylines()
+
 	game_hud.setup_minimap({
+		"minimap_title": "DUKUH WATES (U↑)",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
 		"fog_barrier_y": FOREST_BARRIER_Y,
-		"river_rect": Rect2(2420, 1280, 130, 1400),
+		"village_polygon": village_poly,
+		"river_polyline": river_polyline,
+		"fence_polylines": fence_polylines,
+		"village_gate_pos": VILLAGE_GATE_POS,
 		"bridge_rects": bridge_rects,
-		"road_rects": road_rects,
+		"road_rects": [],
+		"road_polygons": road_polygons,
 		"house_rects": house_rects,
 		"landmark_rects": landmark_rects,
 		"tabib": player_tabib,
@@ -93,6 +128,7 @@ func _ready() -> void:
 	})
 
 	fog_warning_zone.body_entered.connect(_on_forest_barrier_warning)
+	EventBus.all_patients_cured.connect(_on_all_patients_cured)
 	EventBus.alchemy_table_requested.connect(_on_cauldron_requested)
 	EventBus.stage_won.connect(_on_stage_ended)
 	EventBus.stage_lost.connect(_on_stage_ended)
@@ -106,8 +142,8 @@ func _ready() -> void:
 
 	EventBus.feedback_requested.emit(
 		"INFO",
-		"STAGE 1: DESA PINGGIRAN & HUTAN GIRAH (WABAH 10%)",
-		"Starter Pack (Kunyit x2, Asam Jawa x2) cukup untuk 2 dosis obat Pak Kartono! Untuk pasien lain, tekan [Tab] mengutus Mpu Bahula ke hutan 4x luas (tahan [Shift] Sprint, [E] petik ke Kantong Bahula, lalu pulang setor ke Desa/Tabib)!"
+		"Dukuh Wates dilanda rembesan wabah",
+		"Anda tiba di perbatasan luar wilayah Girah. Periksa Pak Kartono [E] di utara lingkaran dusun (bekal awal: kunyit & asam jawa untuk diracik [R]). Tekan [Tab] untuk mengutus Mpu Bahula menembus Gerbang Dukuh ke hutan."
 	)
 
 
@@ -149,6 +185,18 @@ func _input(event: InputEvent) -> void:
 		return
 
 
+func _on_all_patients_cured() -> void:
+	# Setelah seluruh 4/4 pasien sembuh, kabut Gerbang Desa mereda sehingga Wira pun bebas keluar menuju Gerbang Utara.
+	if fog_barrier != null:
+		for child in fog_barrier.get_children():
+			if child is CollisionShape2D:
+				child.set_deferred("disabled", true)
+	if fog_warning_zone != null:
+		fog_warning_zone.set_deferred("monitoring", false)
+	if _environment != null and _environment.has_method("clear_village_gate_mist"):
+		_environment.clear_village_gate_mist()
+
+
 func _on_cauldron_requested() -> void:
 	if GameManager.stage_ended or game_hud.is_pause_overlay_visible():
 		return
@@ -179,6 +227,7 @@ func _toggle_pause() -> void:
 
 
 func _on_retry_stage() -> void:
+	GameManager.prepare_retry_stage()
 	get_tree().reload_current_scene()
 
 
@@ -192,10 +241,10 @@ func _on_stage_ended(_summary: Dictionary) -> void:
 
 
 func _on_forest_barrier_warning(body: Node2D) -> void:
-	if body == player_tabib and _barrier_warn_cooldown <= 0.0:
+	if body == player_tabib and _barrier_warn_cooldown <= 0.0 and not GameManager.north_gate_unlocked:
 		_barrier_warn_cooldown = 3.0
 		EventBus.feedback_requested.emit(
 			"FAIL",
-			"TEPI KORIDOR AMAN!",
-			"Hutan liar di luar jalan setapak terlalu berbahaya! Tekan [Tab] untuk mengutus Mpu Bahula."
+			"GERBANG HUTAN LIAR!",
+			"Hutan di luar pagar desa terlalu berbahaya bagi Tabib Wira selama wabah aktif! Tekan [Tab] untuk mengutus Mpu Bahula."
 		)

@@ -1,6 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/entities/PlayerTabib.gd" id="1_tabib"]
+[ext_resource type="Script" path="res://scripts/components/DirectionalCharacterSprite.gd" id="2_dirsprite"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/wira/sheet.svg" id="3_wira_sheet"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 18.0
@@ -19,27 +21,41 @@ color = Color(0.831373, 0.627451, 0.0901961, 0.45)
 polygon = PackedVector2Array(0, -28, 19, -20, 28, 0, 19, 20, 0, 28, -19, 20, -28, 0, -19, -20)
 
 [node name="Shadow" type="Polygon2D" parent="."]
-position = Vector2(0, 14)
-color = Color(0, 0, 0, 0.28)
-polygon = PackedVector2Array(-18, 0, -12, 8, 12, 8, 18, 0, 12, -6, -12, -6)
+position = Vector2(0, 0)
+color = Color(0.16, 0.14, 0.11, 0.28)
+polygon = PackedVector2Array(-16, 0, -11, 6, 11, 6, 16, 0, 11, -5, -11, -5)
 
 [node name="BodyVisual" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.227451, 0.490196, 0.266667, 1)
 polygon = PackedVector2Array(-15, -14, 15, -14, 18, 16, -18, 16)
 
 [node name="SashVisual" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.831373, 0.627451, 0.0901961, 1)
 polygon = PackedVector2Array(-14, 2, 14, 2, 15, 7, -15, 7)
 
 [node name="HeadVisual" type="Polygon2D" parent="."]
+visible = false
 position = Vector2(0, -18)
 color = Color(0.94902, 0.858824, 0.72549, 1)
 polygon = PackedVector2Array(-10, -10, 10, -10, 12, 6, -12, 6)
 
 [node name="IketVisual" type="Polygon2D" parent="."]
+visible = false
 position = Vector2(0, -25)
 color = Color(0.290196, 0.180392, 0.105882, 1)
 polygon = PackedVector2Array(-12, -4, 12, -4, 13, 3, -13, 3)
+
+[node name="CharacterSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0, -22.8)
+scale = Vector2(0.76, 0.76)
+script = ExtResource("2_dirsprite")
+sprite_dir = "res://assets/stage01/girah/wira"
+prefix = "wira"
+sheet_texture = ExtResource("3_wira_sheet")
+has_action_poses = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_body")
@@ -53,9 +69,9 @@ shape = SubResource("CircleShape2D_interact")
 
 [node name="NameLabel" type="Label" parent="."]
 offset_left = -64.0
-offset_top = -54.0
+offset_top = -74.0
 offset_right = 64.0
-offset_bottom = -34.0
+offset_bottom = -54.0
 theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)
 theme_override_constants/outline_size = 4
@@ -65,9 +81,9 @@ horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="."]
 offset_left = -74.0
-offset_top = -72.0
+offset_top = -92.0
 offset_right = 74.0
-offset_bottom = -52.0
+offset_bottom = -72.0
 theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11

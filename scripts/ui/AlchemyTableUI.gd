@@ -1,4 +1,7 @@
 extends CanvasLayer
+
+@export var use_lontar_style := false
+const LONTAR_STYLE = preload("res://scripts/ui/LontarStyle.gd")
 ## AlchemyTableUI — Modal Meja Alkimia (Lumpang & Pipisan).
 ## Pemain memilih 2-3 herbal dari Kantong Bersama, melihat pratinjau Tag Efek & risiko toksik,
 ## serta mencocokkannya dengan catatan gejala pasien yang sudah didiagnosa.
@@ -16,6 +19,9 @@ var _toxic_banner_label: Label
 var _brew_btn: Button
 var _potion_count_label: Label
 var _status_note_label: Label
+var _status_icon: TextureRect
+var _status_card: PanelContainer
+var _toxic_icon: TextureRect
 var _plague_mode_label: Label
 var _patient_tabs_hbox: HBoxContainer
 var _patient_info_vbox: VBoxContainer
@@ -41,17 +47,25 @@ func open_alchemy() -> void:
 	visible = true
 	_selected_slots.clear()
 	_reference_patient_id = GameManager.last_diagnosed_patient_id
-	# Di Stage 1 pengenalan: Wabah Meter dijeda penuh; di Stage 2-4: melambat 25%
-	if GameManager.current_stage == 1:
+	var at_station: bool = GameManager.alchemy_from_station
+	GameManager.alchemy_from_station = false
+	# Di Stage 1 pengenalan atau saat meracik di Meja Alkimia Posko: Wabah Meter dijeda penuh (0%);
+	# di Kuali Portabel lapangan Stage 2-4: melambat 25%.
+	if GameManager.current_stage == 1 or at_station:
 		GameManager.set_plague_paused("cauldron", true)
 		if _plague_mode_label != null:
-			_plague_mode_label.text = "  WABAH DIJEDA (Stage 1)  "
+			_plague_mode_label.text = "  WABAH DIJEDA (Meja Alkimia Posko)  " if at_station else "  WABAH DIJEDA (Stage 1)  "
 	else:
 		GameManager.set_plague_slow("cauldron", 0.25)
 		if _plague_mode_label != null:
-			_plague_mode_label.text = "  WABAH MELAMBAT (25%)  "
+			_plague_mode_label.text = "  WABAH MELAMBAT (25% • Kuali Lapangan)  "
 	GameManager.set_modal_open("cauldron", true)
-	_status_note_label.text = "Kuali Portabel siap! Pilih 2 hingga 3 herbal di kiri untuk meracik ramuan di mana saja."
+	_set_result_style("kayu", "kuali")
+	_status_note_label.text = (
+		"Meja Alkimia Posko aktif (Wabah Dijeda)! Pilih 2 hingga 3 herbal di kiri untuk meracik ramuan dengan tenang."
+		if at_station
+		else "Kuali Portabel siap! Pilih 2 hingga 3 herbal di kiri untuk meracik ramuan di mana saja."
+	)
 	_status_note_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.78))
 	_refresh_all()
 	EventBus.cauldron_toggled.emit(true)
@@ -86,6 +100,8 @@ func _build_ui() -> void:
 	main_panel.offset_right = -54.0
 	main_panel.offset_bottom = -42.0
 	main_panel.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.11, 0.07, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
+	if use_lontar_style:
+		main_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 20, 14))
 	add_child(main_panel)
 
 	var root_vbox: VBoxContainer = VBoxContainer.new()
@@ -102,6 +118,9 @@ func _build_ui() -> void:
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.add_theme_font_size_override("font_size", 20)
 	title_lbl.add_theme_color_override("font_color", Color(0.98, 0.88, 0.52))
+	if use_lontar_style:
+		title_lbl.text = "Kuali Portabel"
+		LONTAR_STYLE.heading(title_lbl, 27)
 	header.add_child(title_lbl)
 
 	var mode_badge: PanelContainer = PanelContainer.new()
@@ -203,7 +222,15 @@ func _build_ui() -> void:
 	_toxic_banner_label = Label.new()
 	_toxic_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toxic_banner_label.add_theme_font_size_override("font_size", 12)
-	_toxic_banner_panel.add_child(_toxic_banner_label)
+	if use_lontar_style:
+		var warning_row := HBoxContainer.new()
+		_toxic_icon = LONTAR_STYLE.icon("toksik", 21)
+		_toxic_banner_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		warning_row.add_child(_toxic_icon)
+		warning_row.add_child(_toxic_banner_label)
+		_toxic_banner_panel.add_child(warning_row)
+	else:
+		_toxic_banner_panel.add_child(_toxic_banner_label)
 
 	var action_hbox: HBoxContainer = HBoxContainer.new()
 	action_hbox.add_theme_constant_override("separation", 8)
@@ -237,13 +264,25 @@ func _build_ui() -> void:
 	_status_note_label = Label.new()
 	_status_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_note_label.add_theme_font_size_override("font_size", 12)
-	col2_v.add_child(_status_note_label)
+	if use_lontar_style:
+		var status_row := HBoxContainer.new()
+		_status_card = PanelContainer.new()
+		_status_icon = LONTAR_STYLE.icon("kuali", 22)
+		_status_note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		status_row.add_child(_status_icon)
+		status_row.add_child(_status_note_label)
+		_status_card.add_child(status_row)
+		col2_v.add_child(_status_card)
+	else:
+		col2_v.add_child(_status_note_label)
 
 	# KOLOM 3: Rujukan Gejala Pasien Terdiagnosa
 	var col3_panel: PanelContainer = PanelContainer.new()
 	col3_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col3_panel.size_flags_stretch_ratio = 1.05
 	col3_panel.add_theme_stylebox_override("panel", _make_box(Color(0.94, 0.89, 0.77), Color(0.66, 0.46, 0.16), 2, 8))
+	if use_lontar_style:
+		col3_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("lontar", 13, 10))
 	cols.add_child(col3_panel)
 
 	var col3_v: VBoxContainer = VBoxContainer.new()
@@ -291,7 +330,7 @@ func _refresh_pouch_list() -> void:
 	var avail: Dictionary = GameManager.get_available_herbs()
 	if avail.is_empty():
 		var empty_lbl: Label = Label.new()
-		empty_lbl.text = "Kantong herbal kosong!\nPetik tanaman obat di Desa Girah atau Zona Kabut (tanaman tumbuh kembali setiap 20 dtk)."
+		empty_lbl.text = "Kantong herbal kosong!\nPetik tanaman obat di Desa Girah atau Zona Kabut (ikuti waktu tumbuh pada penanda tanaman)."
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.add_theme_color_override("font_color", Color(0.95, 0.78, 0.6))
 		_pouch_vbox.add_child(empty_lbl)
@@ -331,6 +370,13 @@ func _refresh_pouch_list() -> void:
 				_selected_slots.append(hid)
 				_refresh_all()
 		)
+		if use_lontar_style:
+			var icon_path := String(herb.get("icon_path", ""))
+			if ResourceLoader.exists(icon_path, "Texture2D"):
+				LONTAR_STYLE.button_icon(card_btn, load(icon_path), 20)
+			card_btn.tooltip_text = card_btn.text
+			card_btn.text = "%s  ×%d%s" % [hname, remaining, tag_flag]
+			card_btn.clip_text = true
 		_pouch_vbox.add_child(card_btn)
 
 
@@ -347,10 +393,15 @@ func _refresh_slots_and_preview() -> void:
 			var hid: String = _selected_slots[i]
 			var hname: String = AlchemyDatabase.get_herb_name(hid)
 			btn.text = "Slot %d:  %s   (Klik untuk lepas)" % [i + 1, hname]
+			if use_lontar_style:
+				var icon_path := String(AlchemyDatabase.get_herb(hid).get("icon_path", ""))
+				if ResourceLoader.exists(icon_path, "Texture2D"):
+					LONTAR_STYLE.button_icon(btn, load(icon_path), 22)
 			btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.44, 0.25), Color(0.85, 0.72, 0.22), 2, 6))
 			btn.add_theme_color_override("font_color", Color(0.98, 0.98, 0.9))
 		else:
 			btn.text = "Slot %d:  (Kosong — pilih herbal di kiri)" % (i + 1)
+			btn.icon = null
 			btn.add_theme_stylebox_override("normal", _make_box(Color(0.16, 0.11, 0.07), Color(0.42, 0.3, 0.18), 1, 6))
 			btn.add_theme_color_override("font_color", Color(0.7, 0.65, 0.56))
 
@@ -382,6 +433,8 @@ func _refresh_slots_and_preview() -> void:
 		_toxic_banner_label.text = "✓ Status Keamanan: Aman (Tidak mengandung zat toksik)"
 		_toxic_banner_label.add_theme_color_override("font_color", Color(0.84, 0.95, 0.85))
 
+	if use_lontar_style:
+		_toxic_icon.texture = LONTAR_STYLE.glyph("toksik" if bool(tox["is_dangerous"]) else "berhasil")
 	var can_brew: bool = _selected_slots.size() >= 2 and _selected_slots.size() <= 3
 	_brew_btn.disabled = not can_brew
 	if not can_brew:
@@ -469,7 +522,14 @@ func _refresh_patient_reference() -> void:
 		slbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		slbl.add_theme_font_size_override("font_size", 13)
 		slbl.add_theme_color_override("font_color", Color(0.55, 0.16, 0.14))
-		_patient_info_vbox.add_child(slbl)
+		if use_lontar_style:
+			var symptom_row := HBoxContainer.new()
+			symptom_row.add_child(LONTAR_STYLE.icon(sid, 22))
+			slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			symptom_row.add_child(slbl)
+			_patient_info_vbox.add_child(symptom_row)
+		else:
+			_patient_info_vbox.add_child(slbl)
 
 	var chk_hdr: Label = Label.new()
 	chk_hdr.text = "\nCHECKLIST TAG PENAWAR WAJIB:"
@@ -513,21 +573,39 @@ func _refresh_patient_reference() -> void:
 func _on_brew_pressed() -> void:
 	var result: Dictionary = GameManager.brew_potion_into_pouch(_selected_slots)
 	if bool(result.get("ok", false)):
+		EventBus.audio_cue_requested.emit(&"racik_berhasil")
+		_set_result_style("sirih", "berhasil")
 		_selected_slots.clear()
 		_status_note_label.text = "✓ Ramuan masuk ke Slot Ramuan! Tutup meja lalu dekati warga sakit dan tekan [E]."
+		if use_lontar_style:
+			_status_note_label.text = "Racikan berhasil. Ramuan siap dipakai. Dekati warga lalu tekan [E]."
 		_status_note_label.add_theme_color_override("font_color", Color(0.62, 1.0, 0.65))
 		_refresh_all()
 	elif bool(result.get("toxic_explosion", false)):
+		EventBus.audio_cue_requested.emit(&"racik_toksik")
+		_set_result_style("teluh", "toksik")
 		_selected_slots.clear()
 		_status_note_label.text = "⚠ GAGAL TOKSIK! Bahan terbuang, Wabah +5%, Skor -50. Tambahkan herbal [Penawar Racun / detoks] lain kali!"
+		if use_lontar_style:
+			_status_note_label.text = "GAGAL TOKSIK. Bahan terbuang, Wabah +5%, Skor −50."
 		_status_note_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.65))
 		_refresh_all()
 	else:
+		EventBus.audio_cue_requested.emit(&"racik_gagal")
+		_set_result_style("bara", "gagal")
 		_status_note_label.text = String(result.get("reason", "Gagal meracik."))
 		_status_note_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.45))
 
 
+func _set_result_style(material: String, glyph: String) -> void:
+	if _status_card != null:
+		_status_card.add_theme_stylebox_override("panel", LONTAR_STYLE.frame(material, 9, 7))
+		_status_icon.texture = LONTAR_STYLE.glyph(glyph)
+
+
 func _make_tag_badge(tag_id: String) -> PanelContainer:
+	if use_lontar_style:
+		return LONTAR_STYLE.tag_chip(tag_id)
 	var pc: PanelContainer = PanelContainer.new()
 	var col: Color = AlchemyDatabase.get_tag_color(tag_id)
 	pc.add_theme_stylebox_override("panel", _make_box(col, col.lightened(0.3), 1, 5))

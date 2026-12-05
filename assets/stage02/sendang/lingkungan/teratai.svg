@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="54" viewBox="0 0 76 54" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Lily pads -->
+  <path d="M26 32 m-18 0 a18 12 0 1 0 34 -4 l-16 4 Z" fill="#3c7a57" stroke="#224536" stroke-width="1.7"/>
+  <path d="M54 24 m-14 0 a14 9 0 1 0 26 3 l-12 -3 Z" fill="#4f8f62" stroke="#224536" stroke-width="1.6"/>
+  <path d="M16 32 L26 32 M22 25 L26 32 M54 24 L46 21" fill="none" stroke="#8ec28d" stroke-width="1.1"/>
+  <!-- Pale pink-cream lotus bloom -->
+  <g transform="translate(38 24)">
+    <path d="M0 4 Q-12 2 -11 -6 Q-5 -4 0 0 Q5 -4 11 -6 Q12 2 0 4 Z" fill="#e8c3c0" stroke="#5b3d42" stroke-width="1.4"/>
+    <path d="M0 3 Q-7 -2 -5 -11 Q0 -7 0 -13 Q0 -7 5 -11 Q7 -2 0 3 Z" fill="#f7e5dc" stroke="#5b3d42" stroke-width="1.4"/>
+    <circle cx="0" cy="-2" r="2.6" fill="#e8bd54"/>
+  </g>
+</svg>

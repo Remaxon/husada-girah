@@ -1,0 +1,95 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/stages/Stage01_DesaGirah.tscn" id="stage"]
+[ext_resource type="Script" path="res://scripts/stages/Stage01_PratinjauGerak.gd" id="skin"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/pekarangan_dan_jalan.svg" id="tanah"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/ambang_teluh.svg" id="kabut"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/rumah.svg" id="rumah"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/pelita.svg" id="pelita"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/pelataran.svg" id="teras"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/kebun_obat.svg" id="herbal"]
+[ext_resource type="Texture2D" path="res://assets/preview/girah/petak_jalan.svg" id="kerikil"]
+
+[node name="Stage01_PratinjauGerak" instance=ExtResource("stage")]
+script = ExtResource("skin")
+use_environment_art = false
+
+[node name="House02Visual" parent="MapVisuals"]
+visible = false
+
+[node name="VillageRoadMainNS" parent="MapVisuals"]
+visible = false
+
+[node name="VillageRoadNorthEW" parent="MapVisuals"]
+visible = false
+
+[node name="VillageRoadSouthEW" parent="MapVisuals"]
+visible = false
+
+[node name="VillageWestLane" parent="MapVisuals"]
+visible = false
+
+[node name="BorderLeftCore" parent="FogBarrier"]
+visible = false
+
+[node name="BorderLeftOuter" parent="FogBarrier"]
+visible = false
+
+[node name="BorderRightCore" parent="FogBarrier"]
+visible = false
+
+[node name="BorderRightOuter" parent="FogBarrier"]
+visible = false
+
+[node name="Entities" parent="."]
+y_sort_enabled = true
+
+[node name="Hamparan" type="Sprite2D" parent="MapVisuals/SafeVillageBg"]
+position = Vector2(0, 0)
+texture = ExtResource("tanah")
+centered = false
+
+
+[node name="Kerikil" type="Sprite2D" parent="MapVisuals"]
+position = Vector2(1280, 3237)
+texture = ExtResource("kerikil")
+centered = false
+
+
+[node name="Tampah" type="Sprite2D" parent="MapVisuals"]
+position = Vector2(1135, 3237)
+texture = ExtResource("teras")
+centered = false
+
+
+[node name="Bedeng" type="Sprite2D" parent="MapVisuals"]
+position = Vector2(913, 3172)
+texture = ExtResource("herbal")
+centered = false
+
+
+[node name="Rumah02" type="Sprite2D" parent="Entities"]
+position = Vector2(1230, 3250)
+texture = ExtResource("rumah")
+centered = false
+offset = Vector2(-115, -182)
+z_index = 5
+
+[node name="Pelita02" type="Sprite2D" parent="Entities"]
+position = Vector2(1352, 3259)
+texture = ExtResource("pelita")
+centered = false
+offset = Vector2(-77, -120)
+z_index = 5
+
+[node name="PatokBarat" type="Sprite2D" parent="FogBarrier"]
+position = Vector2(-1600, -225)
+texture = ExtResource("kabut")
+centered = false
+z_index = -1
+
+[node name="PatokTimur" type="Sprite2D" parent="FogBarrier"]
+position = Vector2(88, -225)
+texture = ExtResource("kabut")
+centered = false
+z_index = -1

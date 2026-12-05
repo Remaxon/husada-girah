@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+sesudah-desa-1280-1.00 save=0
+sesudah-desa-1280-1.15 save=0
+sesudah-desa-1280-1.22 save=0
+sesudah-hutan-1280-1.00 save=0
+sesudah-hutan-1280-1.15 save=0
+sesudah-hutan-1280-1.22 save=0
+sesudah-jembatan-1280-1.00 save=0
+sesudah-jembatan-1280-1.15 save=0
+sesudah-jembatan-1280-1.22 save=0
+CHECK tikungan 0,5 s zoom 1.00 true
+CHECK Boar03_SarangBarat isyarat dan tujuan dash 1.00 true
+CHECK dash mendarat 1.00 true
+CHECK Snake03_ReruntuhanUtara isyarat dan tujuan dash 1.00 true
+CHECK dash mendarat 1.00 true
+CHECK tikungan 0,5 s zoom 1.15 true
+Boar03_SarangBarat-1280 save=0
+CHECK Boar03_SarangBarat isyarat dan tujuan dash 1.15 true
+CHECK dash mendarat 1.15 true
+Snake03_ReruntuhanUtara-1280 save=0
+CHECK Snake03_ReruntuhanUtara isyarat dan tujuan dash 1.15 true
+CHECK dash mendarat 1.15 true
+CHECK tikungan 0,5 s zoom 1.22 true
+CHECK Boar03_SarangBarat isyarat dan tujuan dash 1.22 true
+CHECK dash mendarat 1.22 true
+CHECK Snake03_ReruntuhanUtara isyarat dan tujuan dash 1.22 true
+CHECK dash mendarat 1.22 true
+CHECK jembatan 1560 true
+CHECK jembatan 2090 true
+CHECK ikon jembatan true
+CHECK ikon jembatan true
+CHECK pemain dan kamera minimap true
+CHECK kantong berisi true
+CHECK setor true
+CHECK Tab jauh mendarat true
+CHECK batas Wira true
+CHECK koridor Wira true
+CHECK racik 0 true
+CHECK gerbang 1/4 true
+CHECK racik 1 true
+CHECK gerbang 2/4 true
+CHECK racik 2 true
+CHECK gerbang 3/4 true
+CHECK racik 3 true
+CHECK gerbang 4/4 true
+CHECK PlayerTabib 3278 pose jalan true
+CHECK pijak dan bayang true
+pijak-PlayerTabib-3278-1280 save=0
+CHECK PlayerTabib 3109 pose jalan true
+CHECK pijak dan bayang true
+pijak-PlayerTabib-3109-1280 save=0
+CHECK sprint_up_right true
+CHECK sprint_down_right true
+CHECK PlayerBahula 3278 pose jalan true
+CHECK pijak dan bayang true
+pijak-PlayerBahula-3278-1280 save=0
+CHECK PlayerBahula 3109 pose jalan true
+CHECK pijak dan bayang true
+pijak-PlayerBahula-3109-1280 save=0
+CHECK sprint_up_right true
+CHECK sprint_down_right true

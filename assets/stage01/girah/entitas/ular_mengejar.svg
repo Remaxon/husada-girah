@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" stroke-linejoin="round" stroke-linecap="round">
+<g id="liukan">
+<path d="M8 40Q23 47 22 35T31 28T48 38T55 24T67 22" fill="none" stroke="#32372e" stroke-width="12"/><path d="M8 40Q23 47 22 35T31 28T48 38T55 24T67 22" fill="none" stroke="#78894f" stroke-width="8.5"/><path d="M17 42l-2 -7m13 -4 4 -6m5 12 3 -7m13 0 5 3" fill="none" stroke="#dac28e" stroke-width="2.5"/>
+</g>
+<g transform="translate(0 0)"><g id="kepala">
+<path d="M62 15l10 -1 9 5 -1 6 -8 4 -10 -3 -5 -6Z" fill="#a2aa67" stroke="#33362c" stroke-width="2"/><path d="M64 17l6 0m7 6 3 0" fill="none" stroke="#d3bc82" stroke-width="1.3"/><ellipse cx="73" cy="19" rx="1.8" ry="1.6" fill="#e9c66a"/><ellipse cx="74" cy="19" rx="0.8" ry="1.5" fill="#302d28"/>
+</g></g>
+</svg>

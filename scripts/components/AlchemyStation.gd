@@ -10,7 +10,7 @@ func can_interact(_actor: Node) -> bool:
 func get_interaction_prompt(actor: Node) -> String:
 	if actor.name == "PlayerBahula":
 		return "[Tab] Beralih ke Tabib Wira untuk meracik di Meja Alkimia"
-	return "[E] Buka Meja Alkimia (Lumpang & Pipisan)"
+	return "[E] Buka Meja Alkimia Posko (Wabah Dijeda Penuh)"
 
 
 func interact(actor: Node) -> void:
@@ -21,4 +21,5 @@ func interact(actor: Node) -> void:
 			"Meja Alkimia digunakan oleh Tabib Wira untuk meracik obat. Tekan [Tab] untuk kembali ke Tabib."
 		)
 		return
+	GameManager.alchemy_from_station = true
 	EventBus.alchemy_table_requested.emit()

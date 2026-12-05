@@ -1,0 +1,107 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128" stroke-linejoin="round" stroke-linecap="round">
+  <g id="frame-1" transform="translate(0 0)">
+    <g id="f1-kaki-0">
+      <path d="M48 59 L48.0 78.0 L48.0 87 Q43.0 90 44.0 92 L56.0 92 Q58.0 89 56.0 87 L56.0 78.0 L57 59Z" fill="#c68c61" stroke="#312c28" stroke-width="1.8" />
+      <path d="M46 53L59 53L58.0 76.0 Q52.0 79.0 46.0 76.0Z" fill="#494145" stroke="#312c28" stroke-width="1.8" />
+    </g>
+    <g id="f1-kaki-1">
+      <path d="M72 59 L72.0 78.0 L72.0 87 Q71.0 90 72.0 92 L84.0 92 Q86.0 89 80.0 87 L80.0 78.0 L81 59Z" fill="#c68c61" stroke="#312c28" stroke-width="1.8" />
+      <path d="M70 53L83 53L82.0 76.0 Q76.0 79.0 70.0 76.0Z" fill="#494145" stroke="#312c28" stroke-width="1.8" />
+    </g>
+    <g id="f1-tubuh" transform="translate(0 15.0) scale(1 0.8)">
+      <g id="f1-rambut-belakang">
+        <path d="M48 12q3 -12 21 -10l7 12q0 10 12 19q-7 2 -12 -3l1 7 -23 -5 -15 2q8 -9 9 -22Z" fill="#322c30" stroke="#312c28" stroke-width="2" />
+      </g>
+      <g id="f1-badan">
+        <path d="M54 25l14 -1 5 4 11 2 5 11 -9 5 -3 -7 -3 13 -26 1 -2 -12 -7 4 -6 -8 9 -8 9 -1Z" fill="#c68c61" stroke="#312c28" stroke-width="2" />
+        <path d="M45 30l9 -1 -3 7 -9 2Z" fill="#e0aa79" stroke="none" stroke-width="1" />
+        <path d="M71 26l8 4 -23 23 -10 -1Z" fill="#984e3b" stroke="#312c28" stroke-width="1.8" />
+        <path d="M74 30l-23 20" fill="none" stroke="#cf8d5f" stroke-width="2" />
+        <path d="M45 48l32 -1 4 6 -37 4Z" fill="#554239" stroke="#312c28" stroke-width="2" />
+        <path d="M46 53l30 -3" fill="none" stroke="#bd9465" stroke-width="2" />
+        <path d="M57 54l12 -2 8 19 -7 4 -9 -14 -4 10 -6 -2Z" fill="#ab5e42" stroke="#312c28" stroke-width="1.8" />
+      </g>
+      <g id="f1-lengan">
+        <path d="M36 35l9 5 -8 10 -1 9 -7 2 -5 -6 4 -8Z" fill="#c68c61" stroke="#312c28" stroke-width="2" transform="rotate(0 42 37)" />
+        <path d="M78 33q8 -5 13 2l9 9 -4 6 -8 -6 -5 -3Z" fill="#e0aa79" stroke="#312c28" stroke-width="2" transform="rotate(0 82 37)" />
+        <path d="M96 42l7 -4 5 5 -4 7 -8 1 -3 -4Z" fill="#c68c61" stroke="#312c28" stroke-width="2" transform="rotate(0 82 37)" />
+        <path d="M28 47l9 3 -1 6 -11 -3Z" fill="#b5965d" stroke="#312c28" stroke-width="1.7" transform="rotate(0 42 37)" />
+        <path d="M91 43l6 -5 4 4 -6 7Z" fill="#c6a465" stroke="#312c28" stroke-width="1.7" transform="rotate(0 82 37)" />
+        <path d="M35 34l7 -5 4 3 -9 9Z" fill="#927547" stroke="#312c28" stroke-width="1.5" transform="rotate(0 42 37)" />
+      </g>
+      <g id="f1-sarung-keris">
+        <path d="M85 44l5 5 -25 25 -5 2 1 -6Z" fill="#825c40" stroke="#312c28" stroke-width="2" />
+        <path d="M64 70l20 -19" fill="none" stroke="#ddb479" stroke-width="1.6" />
+        <path d="M80 49q7 -5 7 -10q1 -5 6 -3l1 4 -4 5 2 2 -5 4Z" fill="#49372d" stroke="#312c28" stroke-width="1.7" />
+        <path d="M78 49l9 -5 5 1 -7 7Z" fill="#c19857" stroke="#312c28" stroke-width="1.4" />
+      </g>
+      <g id="f1-wajah">
+        <path d="M49 10q8 -10 23 -3l4 8 -1 6 4 2 -4 4q-5 8 -13 7l-9 -6 -3 -7q-6 -3 -1 -7Z" fill="#c68c61" stroke="#312c28" stroke-width="2" />
+        <path d="M52 22l6 4 5 3 6 -3 6 -2 -4 7 -8 3 -8 -5Z" fill="#5a4136" stroke="none" stroke-width="1" />
+        <path d="M60 17l7 2m4 -2 4 -1" fill="none" stroke="#392c29" stroke-width="2.5" />
+        <ellipse cx="65" cy="21" rx="1.2" ry="1.4" fill="#312c28" opacity="1" />
+        <ellipse cx="74" cy="20" rx="1" ry="1.2" fill="#312c28" opacity="1" />
+        <path d="M64 26q4 -2 7 0" fill="none" stroke="#51382f" stroke-width="1.4" />
+      </g>
+      <g id="f1-sanggul">
+        <path d="M47 14q-2 -12 8 -15q-1 -10 8 -10q11 0 10 10q7 4 4 13l-15 -2Z" fill="#322c30" stroke="#312c28" stroke-width="2" />
+        <path d="M58 -5q4 -4 9 -1" fill="none" stroke="#70605b" stroke-width="1.5" />
+        <path d="M47 8q12 -9 30 -4l1 6q-13 -4 -30 5Z" fill="#a35b41" stroke="#312c28" stroke-width="1.8" />
+        <path d="M51 9l18 -6" fill="none" stroke="#dda774" stroke-width="1.6" />
+      </g>
+    </g>
+  </g>
+  <g id="frame-2" transform="translate(128 0)">
+    <g id="f2-kaki-0">
+      <path d="M48 59 L48.0 78.0 L48.0 87 Q43.0 90 44.0 92 L56.0 92 Q58.0 89 56.0 87 L56.0 78.0 L57 59Z" fill="#c68c61" stroke="#312c28" stroke-width="1.8" />
+      <path d="M46 53L59 53L58.0 76.0 Q52.0 79.0 46.0 76.0Z" fill="#494145" stroke="#312c28" stroke-width="1.8" />
+    </g>
+    <g id="f2-kaki-1">
+      <path d="M72 59 L72.0 78.0 L72.0 87 Q71.0 90 72.0 92 L84.0 92 Q86.0 89 80.0 87 L80.0 78.0 L81 59Z" fill="#c68c61" stroke="#312c28" stroke-width="1.8" />
+      <path d="M70 53L83 53L82.0 76.0 Q76.0 79.0 70.0 76.0Z" fill="#494145" stroke="#312c28" stroke-width="1.8" />
+    </g>
+    <g id="f2-tubuh" transform="translate(0 16.6) scale(1 0.8)">
+      <g id="f2-rambut-belakang">
+        <path d="M48 12q3 -12 21 -10l7 12q0 10 12 19q-7 2 -12 -3l1 7 -23 -5 -15 2q8 -9 9 -22Z" fill="#322c30" stroke="#312c28" stroke-width="2" />
+      </g>
+      <g id="f2-badan">
+        <path d="M54 25l14 -1 5 4 11 2 5 11 -9 5 -3 -7 -3 13 -26 1 -2 -12 -7 4 -6 -8 9 -8 9 -1Z" fill="#c68c61" stroke="#312c28" stroke-width="2" />
+        <path d="M45 30l9 -1 -3 7 -9 2Z" fill="#e0aa79" stroke="none" stroke-width="1" />
+        <path d="M71 26l8 4 -23 23 -10 -1Z" fill="#984e3b" stroke="#312c28" stroke-width="1.8" />
+        <path d="M74 30l-23 20" fill="none" stroke="#cf8d5f" stroke-width="2" />
+        <path d="M45 48l32 -1 4 6 -37 4Z" fill="#554239" stroke="#312c28" stroke-width="2" />
+        <path d="M46 53l30 -3" fill="none" stroke="#bd9465" stroke-width="2" />
+        <path d="M57 54l12 -2 8 19 -7 4 -9 -14 -4 10 -6 -2Z" fill="#ab5e42" stroke="#312c28" stroke-width="1.8" />
+      </g>
+      <g id="f2-lengan">
+        <path d="M36 35l9 5 -8 10 -1 9 -7 2 -5 -6 4 -8Z" fill="#c68c61" stroke="#312c28" stroke-width="2" transform="rotate(0 42 37)" />
+        <path d="M78 33q8 -5 13 2l9 9 -4 6 -8 -6 -5 -3Z" fill="#e0aa79" stroke="#312c28" stroke-width="2" transform="rotate(0 82 37)" />
+        <path d="M96 42l7 -4 5 5 -4 7 -8 1 -3 -4Z" fill="#c68c61" stroke="#312c28" stroke-width="2" transform="rotate(0 82 37)" />
+        <path d="M28 47l9 3 -1 6 -11 -3Z" fill="#b5965d" stroke="#312c28" stroke-width="1.7" transform="rotate(0 42 37)" />
+        <path d="M91 43l6 -5 4 4 -6 7Z" fill="#c6a465" stroke="#312c28" stroke-width="1.7" transform="rotate(0 82 37)" />
+        <path d="M35 34l7 -5 4 3 -9 9Z" fill="#927547" stroke="#312c28" stroke-width="1.5" transform="rotate(0 42 37)" />
+      </g>
+      <g id="f2-sarung-keris">
+        <path d="M85 44l5 5 -25 25 -5 2 1 -6Z" fill="#825c40" stroke="#312c28" stroke-width="2" />
+        <path d="M64 70l20 -19" fill="none" stroke="#ddb479" stroke-width="1.6" />
+        <path d="M80 49q7 -5 7 -10q1 -5 6 -3l1 4 -4 5 2 2 -5 4Z" fill="#49372d" stroke="#312c28" stroke-width="1.7" />
+        <path d="M78 49l9 -5 5 1 -7 7Z" fill="#c19857" stroke="#312c28" stroke-width="1.4" />
+      </g>
+      <g id="f2-wajah">
+        <path d="M49 10q8 -10 23 -3l4 8 -1 6 4 2 -4 4q-5 8 -13 7l-9 -6 -3 -7q-6 -3 -1 -7Z" fill="#c68c61" stroke="#312c28" stroke-width="2" />
+        <path d="M52 22l6 4 5 3 6 -3 6 -2 -4 7 -8 3 -8 -5Z" fill="#5a4136" stroke="none" stroke-width="1" />
+        <path d="M60 17l7 2m4 -2 4 -1" fill="none" stroke="#392c29" stroke-width="2.5" />
+        <ellipse cx="65" cy="21" rx="1.2" ry="1.4" fill="#312c28" opacity="1" />
+        <ellipse cx="74" cy="20" rx="1" ry="1.2" fill="#312c28" opacity="1" />
+        <path d="M64 26q4 -2 7 0" fill="none" stroke="#51382f" stroke-width="1.4" />
+      </g>
+      <g id="f2-sanggul">
+        <path d="M47 14q-2 -12 8 -15q-1 -10 8 -10q11 0 10 10q7 4 4 13l-15 -2Z" fill="#322c30" stroke="#312c28" stroke-width="2" />
+        <path d="M58 -5q4 -4 9 -1" fill="none" stroke="#70605b" stroke-width="1.5" />
+        <path d="M47 8q12 -9 30 -4l1 6q-13 -4 -30 5Z" fill="#a35b41" stroke="#312c28" stroke-width="1.8" />
+        <path d="M51 9l18 -6" fill="none" stroke="#dda774" stroke-width="1.6" />
+      </g>
+    </g>
+  </g>
+</svg>

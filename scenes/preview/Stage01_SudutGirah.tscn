@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/stages/Stage01_DesaGirah.tscn" id="stage"]
+[ext_resource type="Script" path="res://scripts/preview/sudut_girah/Pratinjau.gd" id="preview"]
+
+[node name="Stage01_SudutGirah" instance=ExtResource("stage")]
+script = ExtResource("preview")

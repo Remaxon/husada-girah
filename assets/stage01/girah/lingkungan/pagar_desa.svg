@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="78" viewBox="0 0 132 78" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Soft contact shadow -->
+  <ellipse cx="66" cy="67" rx="63" ry="8.5" fill="#3a3829" opacity="0.28"/>
+  <!-- Lower crossbeam -->
+  <path d="M4 51 Q66 49 128 51 L128 58 Q66 56 4 58 Z" fill="#6f4f37" stroke="#453328" stroke-width="1.8"/>
+  <!-- Upper crossbeam -->
+  <path d="M4 29 Q66 27 128 29 L128 36 Q66 34 4 36 Z" fill="#8b6545" stroke="#453328" stroke-width="1.8"/>
+  <!-- Vertical pointed palisade stakes -->
+  <g stroke="#453328" stroke-width="1.8">
+    <path d="M8 66 V20 L15 11 L22 20 V66 Z" fill="#8d6746"/>
+    <path d="M24 67 V18 L31 9 L38 18 V67 Z" fill="#9e7650"/>
+    <path d="M40 66 V21 L47 12 L54 21 V66 Z" fill="#845f40"/>
+    <path d="M56 67 V17 L63 8 L70 17 V67 Z" fill="#a27a54"/>
+    <path d="M72 66 V20 L79 11 L86 20 V66 Z" fill="#8c6645"/>
+    <path d="M88 67 V18 L95 9 L102 18 V67 Z" fill="#9a724d"/>
+    <path d="M104 66 V21 L111 12 L118 21 V66 Z" fill="#825d3f"/>
+    <path d="M119 67 V19 L125 11 L130 19 V67 Z" fill="#956e4b"/>
+  </g>
+  <!-- Left-side warm highlights & wood grain -->
+  <g fill="none" stroke="#cda66f" stroke-width="1.5" opacity="0.72">
+    <path d="M11 22 V61 M27 20 V62 M43 23 V61 M59 19 V62 M75 22 V61 M91 20 V62 M107 23 V61 M122 21 V62"/>
+  </g>
+  <g fill="none" stroke="#5b3e2b" stroke-width="1.1" opacity="0.65">
+    <path d="M17 24 V63 M34 22 V64 M50 25 V63 M66 21 V64 M82 24 V63 M98 22 V64 M114 25 V63"/>
+  </g>
+  <!-- Front rattan cross-ties -->
+  <path d="M6 31 Q66 29 128 31 M6 53 Q66 51 128 53" fill="none" stroke="#b9925c" stroke-width="2.2" opacity="0.7"/>
+  <g fill="none" stroke="#3c2d23" stroke-width="1.6">
+    <path d="M11 28 L19 35 M19 28 L11 35 M43 28 L51 35 M51 28 L43 35 M75 28 L83 35 M83 28 L75 35 M107 28 L115 35 M115 28 L107 35"/>
+    <path d="M27 50 L35 57 M35 50 L27 57 M59 50 L67 57 M67 50 L59 57 M91 50 L99 57 M99 50 L91 57"/>
+  </g>
+  <!-- Small base grass tufts -->
+  <g fill="#5f7249" stroke="#3b4933" stroke-width="1.2">
+    <path d="M18 67 Q21 59 25 65 Q28 58 31 67 Z"/>
+    <path d="M64 68 Q68 60 72 66 Q76 59 79 68 Z"/>
+    <path d="M106 67 Q110 60 114 66 Q118 61 121 67 Z"/>
+  </g>
+</svg>

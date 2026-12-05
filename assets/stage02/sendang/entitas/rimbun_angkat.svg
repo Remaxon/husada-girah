@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="56" cy="98" rx="34" ry="10" fill="#1b2621" opacity="0.38"/>
+  <!-- Root legs -->
+  <g fill="#5b4331" stroke="#2f2620" stroke-width="2.2">
+    <path d="M36 80 L28 98 L44 98 L48 84 Z"/>
+    <path d="M76 80 L84 98 L68 98 L64 84 Z"/>
+  </g>
+  <!-- Branch arms -->
+  <g fill="#694d38" stroke="#2f2620" stroke-width="2.3">
+    <path d="M30 48 L8 22 L18 14 L38 38 Z"/>
+    <path d="M82 48 L104 22 L94 14 L74 38 Z"/>
+  </g>
+  <!-- Gnarled woody trunk torso -->
+  <path d="M34 38 Q56 18 78 38 L86 74 Q56 90 26 74 Z" fill="#594736" stroke="#2f2620" stroke-width="2.5"/>
+  <path d="M58 28 L78 38 L86 74 L60 84 Z" fill="#433529" opacity="0.65"/>
+  <!-- Mossy bamboo-leaf shoulder crown -->
+  <path d="M26 38 Q36 16 56 20 Q76 16 86 38 Q70 46 56 42 Q42 46 26 38 Z" fill="#466b46" stroke="#273a2a" stroke-width="2.1"/>
+  <path d="M34 30 Q46 22 58 26 Q50 35 34 34 Z" fill="#6b8f59"/>
+  <!-- Glowing Teluh curse vein core -->
+  <path d="M48 48 L56 42 L64 48 L60 72 L56 78 L52 72 Z" fill="#c94fe0" stroke="#3b1d4a" stroke-width="1.7"/>
+  <!-- Glowing eyes -->
+  <ellipse cx="47" cy="48" rx="4.2" ry="3.2" fill="#ff6242" stroke="#2f2620" stroke-width="1.3"/>
+  <ellipse cx="65" cy="48" rx="4.2" ry="3.2" fill="#ff6242" stroke="#2f2620" stroke-width="1.3"/>
+  <!-- Bark grain highlights -->
+  <path d="M38 56 V72 M72 56 V70 M44 64 L40 76" fill="none" stroke="#8a7055" stroke-width="1.5" opacity="0.72"/>
+</svg>

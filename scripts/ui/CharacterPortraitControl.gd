@@ -1,4 +1,8 @@
 extends Control
+const WIRA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_wira.svg")
+const BAHULA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_bahula.svg")
+
+var use_lontar_portrait := false
 ## CharacterPortraitControl — Menggambar potret bergaya 2D Pixel Art (Tabib Wira, Mpu Bahula, Ratna Manggali)
 ## menggunakan blok piksel diskrit pada canvas kontrol tanpa ketergantungan tekstur eksternal.
 
@@ -20,6 +24,11 @@ func _px(col: Color, gx: float, gy: float, gw: float, gh: float, grid: float = 1
 
 func _draw() -> void:
 	if size.x <= 4.0 or size.y <= 4.0:
+		return
+
+	if use_lontar_portrait and portrait_id in ["tabib", "bahula"]:
+		var art := WIRA_PORTRAIT if portrait_id == "tabib" else BAHULA_PORTRAIT
+		draw_texture_rect(art, Rect2(Vector2.ZERO, size), false)
 		return
 
 	var bg: Color = Color(0.11, 0.24, 0.14)

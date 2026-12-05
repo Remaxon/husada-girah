@@ -18,11 +18,12 @@ extends CharacterBody2D
 @export var catchup_speed: float = 460.0
 @export var fog_stop_y: float = 2746.0
 @export var use_river_bridges: bool = true
-@export var river_x_left: float = 2385.0
-@export var river_x_right: float = 2585.0
+@export var river_x_left: float = 2365.0
+@export var river_x_right: float = 2565.0
 @export var river_min_y: float = 1260.0
-@export var bridge_north_y: float = 1560.0
-@export var bridge_south_y: float = 2090.0
+@export var bridge_north_y: float = 1580.0
+@export var bridge_south_y: float = 2110.0
+@export var village_gate_waypoint: Vector2 = Vector2.ZERO
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var active_ring: Polygon2D = $ActiveRing
@@ -69,11 +70,12 @@ func _ready() -> void:
 	_refresh_visual_state()
 
 
-func setup_companion(tabib: Node2D, barrier_y: float, river_bridges_enabled: bool = true) -> void:
+func setup_companion(tabib: Node2D, barrier_y: float, river_bridges_enabled: bool = true, gate_pos: Vector2 = Vector2.ZERO) -> void:
 	tabib_ref = tabib
 	safe_zone_y_threshold = barrier_y + 28.0
 	fog_stop_y = barrier_y + 46.0
 	use_river_bridges = river_bridges_enabled
+	village_gate_waypoint = gate_pos
 
 
 func is_invulnerable() -> bool:
@@ -133,7 +135,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process_player_control(delta: float) -> void:
-	var input_vec: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_vec: Vector2 = preload("res://scripts/components/ArahGerak.gd").baca(self)
 	var moving: bool = input_vec.length_squared() > 0.01
 	if moving:
 		facing_dir = input_vec.normalized()
@@ -262,21 +264,43 @@ func _process_follow_companion(delta: float) -> void:
 
 
 func _resolve_bridge_waypoint(target_pos: Vector2) -> Vector2:
-	if not use_river_bridges:
-		return target_pos
-	# Bantu Mpu Bahula menyeberangi jembatan sungai hutan saat menyusul kembali ke desa
-	if global_position.y < river_min_y or global_position.y >= safe_zone_y_threshold:
-		return target_pos
+	var me_in_village: bool = GameManager.is_position_in_village(global_position)
+	var tgt_in_village: bool = GameManager.is_position_in_village(target_pos)
 
-	var my_east: bool = global_position.x > river_x_right
-	var tgt_west: bool = target_pos.x < river_x_left
-	if my_east and tgt_west:
-		var d_north: float = absf(global_position.y - bridge_north_y)
-		var d_south: float = absf(global_position.y - bridge_south_y)
-		var bridge_y: float = bridge_north_y if d_north < d_south else bridge_south_y
-		if absf(global_position.y - bridge_y) > 40.0:
-			return Vector2(river_x_right + 28.0, bridge_y)
-		return Vector2(river_x_left - 34.0, bridge_y)
+	if use_river_bridges and not me_in_village and global_position.y >= river_min_y:
+		var my_east: bool = global_position.x > river_x_right
+		var my_west: bool = global_position.x < river_x_left
+		var on_river_band: bool = not my_east and not my_west
+		var tgt_west: bool = target_pos.x < river_x_left or tgt_in_village
+		var tgt_east: bool = target_pos.x > river_x_right and not tgt_in_village
+		if (my_east or on_river_band) and tgt_west:
+			var d_north: float = absf(global_position.y - bridge_north_y)
+			var d_south: float = absf(global_position.y - bridge_south_y)
+			var bridge_y: float = bridge_north_y if d_north < d_south else bridge_south_y
+			if my_east and absf(global_position.y - bridge_y) > 36.0:
+				return Vector2(river_x_right + 36.0, bridge_y)
+			return Vector2(river_x_left - 42.0, bridge_y)
+		elif (my_west or on_river_band) and tgt_east and target_pos.y >= river_min_y and fog_cleared:
+			var d_north_e: float = absf(global_position.y - bridge_north_y)
+			var d_south_e: float = absf(global_position.y - bridge_south_y)
+			var bridge_y_e: float = bridge_north_y if d_north_e < d_south_e else bridge_south_y
+			if my_west and absf(global_position.y - bridge_y_e) > 36.0:
+				return Vector2(river_x_left - 36.0, bridge_y_e)
+			return Vector2(river_x_right + 42.0, bridge_y_e)
+
+	# Jika Bahula berada di hutan dan menyusul Tabib di dalam desa (terpagar), arahkan lewat Gerbang Desa
+	if village_gate_waypoint != Vector2.ZERO:
+		var near_gate_corridor: bool = absf(global_position.x - village_gate_waypoint.x) <= 85.0 and absf(global_position.y - village_gate_waypoint.y) <= 55.0
+		if (not me_in_village or near_gate_corridor) and tgt_in_village:
+			if absf(global_position.x - village_gate_waypoint.x) > 48.0 and global_position.y < village_gate_waypoint.y + 20.0:
+				return Vector2(village_gate_waypoint.x, village_gate_waypoint.y - 64.0)
+			if global_position.y < village_gate_waypoint.y + 52.0 and target_pos.y > village_gate_waypoint.y + 35.0:
+				return Vector2(village_gate_waypoint.x, village_gate_waypoint.y + 70.0)
+		elif (me_in_village or near_gate_corridor) and not tgt_in_village and fog_cleared:
+			if absf(global_position.x - village_gate_waypoint.x) > 48.0 and global_position.y > village_gate_waypoint.y - 10.0:
+				return Vector2(village_gate_waypoint.x, village_gate_waypoint.y + 72.0)
+			if global_position.y > village_gate_waypoint.y - 54.0 and target_pos.y < village_gate_waypoint.y - 35.0:
+				return Vector2(village_gate_waypoint.x, village_gate_waypoint.y - 68.0)
 
 	return target_pos
 
@@ -322,9 +346,10 @@ func _is_controlled() -> bool:
 func _perform_dash() -> void:
 	if _dash_cd_timer > 0.0 or _dash_timer > 0.0:
 		return
-	var input_vec: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_vec: Vector2 = preload("res://scripts/components/ArahGerak.gd").baca(self)
 	_dash_dir = input_vec.normalized() if input_vec.length_squared() > 0.01 else facing_dir
 	_dash_timer = dash_duration
+	EventBus.audio_cue_requested.emit(&"dash")
 	_dash_cd_timer = dash_cooldown
 	_invuln_timer = maxf(_invuln_timer, dash_duration + 0.08)
 	if body_visual != null:
@@ -336,9 +361,14 @@ func _perform_attack() -> void:
 	if _attack_cd_timer > 0.0:
 		return
 	_attack_cd_timer = attack_cooldown
+	EventBus.audio_cue_requested.emit(&"tebas")
 
 	if attack_pivot != null:
 		attack_pivot.rotation = facing_dir.angle()
+
+	var char_sprite := get_node_or_null("CharacterSprite")
+	if char_sprite != null and char_sprite.has_method("play_attack"):
+		char_sprite.play_attack(facing_dir)
 
 	if slash_visual != null:
 		slash_visual.visible = true
@@ -360,6 +390,7 @@ func _perform_attack() -> void:
 			hit_any = true
 
 	if hit_any:
+		EventBus.audio_cue_requested.emit(&"kena")
 		_spawn_floating_text("TEBAS!", Color(1.0, 0.88, 0.28))
 
 
@@ -370,6 +401,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 		return
 
 	_invuln_timer = 0.75
+	EventBus.audio_cue_requested.emit(&"kena")
 	var push: Vector2 = (global_position - from_pos).normalized()
 	_knockback_vel = push * 260.0
 	_spawn_floating_text("-%d HP" % amount, Color(1.0, 0.35, 0.35))

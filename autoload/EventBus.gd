@@ -2,6 +2,7 @@ extends Node
 ## EventBus — Penghubung sinyal global (Observer Pattern) untuk memisahkan logika gameplay dan UI.
 
 signal active_character_changed(character_id: int)
+signal audio_cue_requested(cue: StringName)
 signal camera_switch_started(target_character_id: int)
 signal camera_switch_finished(target_character_id: int)
 

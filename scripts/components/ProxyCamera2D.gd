@@ -11,6 +11,8 @@ var _is_tweening: bool = false
 var _switch_tween: Tween = null
 var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
+var sprint_lead := 0.0
+var _lead := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -35,7 +37,12 @@ func set_map_limits(map_width: int, map_height: int) -> void:
 
 func _process(delta: float) -> void:
 	if not _is_tweening and _active_target != null and is_instance_valid(_active_target):
-		global_position = global_position.lerp(_active_target.global_position, minf(1.0, delta * 10.0))
+		var desired_lead := Vector2.ZERO
+		if sprint_lead > 0.0 and _active_target is CharacterBody2D and _active_target.get("is_sprinting"):
+			var speed := (_active_target as CharacterBody2D).get_real_velocity()
+			desired_lead = speed.limit_length(400.0) * (sprint_lead / 400.0)
+		_lead = _lead.lerp(desired_lead, 1.0 - exp(-4.0 * delta))
+		global_position = global_position.lerp(_active_target.global_position + _lead, 1.0 - exp(-10.0 * delta))
 
 	if _shake_timer > 0.0:
 		_shake_timer = maxf(0.0, _shake_timer - delta)
@@ -59,6 +66,7 @@ func _on_camera_switch_started(target_character_id: int) -> void:
 		return
 
 	_is_tweening = true
+	_lead = Vector2.ZERO
 	if _switch_tween != null and _switch_tween.is_running():
 		_switch_tween.kill()
 
@@ -68,6 +76,7 @@ func _on_camera_switch_started(target_character_id: int) -> void:
 	_switch_tween.tween_property(self, "global_position", dest_node.global_position, SWITCH_DURATION)
 	_switch_tween.tween_callback(func() -> void:
 		_active_target = dest_node
+		global_position = dest_node.global_position
 		_is_tweening = false
 		GameManager.complete_switch_character(target_character_id)
 	)

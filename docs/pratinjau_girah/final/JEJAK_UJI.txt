@@ -1,0 +1,825 @@
+MENANG   1280 × 720
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+PASS main scene Stage 1
+PASS BGM main scene
+PASS resolusi awal
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS diagnosis awal Kartono
+PASS resolusi diagnosis
+PASS jalan PlayerTabib ke (340.0, 3430.0), sampai (348.6299, 3433.13)
+PASS jalan PlayerTabib ke (309.0, 3283.0), sampai (313.9817, 3288.231)
+PASS sasaran kunyit
+PASS panen kunyit
+PASS resolusi panen-01
+PASS jalan PlayerTabib ke (340.0, 3675.0), sampai (335.6368, 3671.262)
+PASS jalan PlayerTabib ke (1728.0, 3680.0), sampai (1724.218, 3675.593)
+PASS jalan PlayerTabib ke (1729.0, 3933.0), sampai (1724.218, 3926.718)
+PASS sasaran asam_jawa
+PASS panen asam_jawa
+PASS jalan PlayerTabib ke (1650.0, 3680.0), sampai (1654.921, 3685.921)
+PASS jalan PlayerTabib ke (1740.0, 3450.0), sampai (1737.211, 3456.631)
+PASS jalan PlayerTabib ke (1750.0, 3270.0), sampai (1745.873, 3276.469)
+PASS jalan PlayerTabib ke (1599.0, 2770.0), sampai (1602.948, 2778.294)
+PASS Tab dan kamera Bahula
+PASS jalan PlayerBahula ke (1000.0, 2600.0), sampai (1005.584, 2600.973)
+PASS jejak dash aktif
+PASS resolusi dash
+PASS resolusi tempur-1
+PASS musuh kalah lewat Spasi Babi Hutan Liar
+PASS jalan PlayerBahula ke (479.0, 2393.0), sampai (485.1744, 2395.439)
+PASS sasaran kencur
+PASS panen kencur
+PASS jalan PlayerBahula ke (349.0, 1673.0), sampai (353.9178, 1679.808)
+PASS sasaran jahe_merah
+PASS panen jahe_merah
+PASS resolusi panen-06
+PASS jalan PlayerBahula ke (909.0, 1703.0), sampai (902.7382, 1699.253)
+PASS sasaran daun_sirih
+PASS panen daun_sirih
+PASS jalan PlayerBahula ke (579.0, 873.0), sampai (581.8865, 876.5305)
+PASS sasaran bunga_melati
+PASS panen bunga_melati
+PASS resolusi tempur-2
+PASS musuh kalah lewat Spasi Ular Berbisa
+PASS jalan PlayerBahula ke (379.0, 443.0), sampai (383.8512, 451.6962)
+PASS sasaran akar_alang_alang
+PASS panen akar_alang_alang
+PASS resolusi panen-09
+PASS jalan PlayerBahula ke (789.0, 483.0), sampai (784.2694, 480.8643)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (1600.0, 230.0), sampai (1595.95, 232.935)
+PASS gerbang terkunci saat 0/4
+PASS resolusi gerbang-terkunci
+PASS jalan PlayerBahula ke (2419.0, 423.0), sampai (2411.167, 422.528)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (2809.0, 483.0), sampai (2799.503, 480.8643)
+PASS sasaran biji_kecubung
+PASS panen biji_kecubung
+PASS resolusi panen-13
+PASS jalan PlayerBahula ke (2149.0, 873.0), sampai (2156.222, 869.7753)
+PASS sasaran serai_wangi
+PASS panen serai_wangi
+PASS jalan PlayerBahula ke (2229.0, 1473.0), sampai (2224.28, 1467.21)
+PASS sasaran temulawak
+PASS panen temulawak
+PASS jalan PlayerBahula ke (2330.0, 1560.0), sampai (2323.521, 1559.575)
+PASS jalan PlayerBahula ke (2520.0, 1560.0), sampai (2516.021, 1559.575)
+PASS resolusi jembatan-utara
+PASS jalan PlayerBahula ke (2620.0, 1560.0), sampai (2612.271, 1559.575)
+PASS jalan PlayerBahula ke (2799.0, 1573.0), sampai (2793.868, 1569.298)
+PASS sasaran pegagan
+PASS panen pegagan
+PASS jalan PlayerBahula ke (2809.0, 2153.0), sampai (2808.452, 2147.632)
+PASS sasaran meniran
+PASS panen meniran
+PASS jalan PlayerBahula ke (2640.0, 2090.0), sampai (2644.978, 2094.157)
+PASS jalan PlayerBahula ke (2500.0, 2090.0), sampai (2507.478, 2094.157)
+PASS resolusi jembatan-selatan
+PASS jalan PlayerBahula ke (2310.0, 2090.0), sampai (2314.978, 2094.157)
+PASS 24 bahan dari 12 titik hutan
+PASS jalan PlayerBahula ke (1600.0, 2800.0), sampai (1603.21, 2799.05)
+PASS setor otomatis 24 bahan
+PASS resolusi setor
+PASS Buku Lontar
+PASS resolusi lontar
+PASS tombol Kantong
+PASS klik Kantong
+PASS resolusi kantong
+PASS menu jeda
+PASS resolusi jeda
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS sasaran Pak Kartono
+PASS diagnosis Pak Kartono
+PASS R membuka kuali
+PASS tombol Kunyit  ×4
+PASS pilih bahan kunyit
+PASS tombol Asam Jawa  ×4
+PASS pilih bahan asam_jawa
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 PERFECT
+PASS pulih Pak Kartono
+PASS partikel daun saat pengobatan
+PASS resolusi daun-sembuh
+PASS resolusi sembuh-1
+PASS jalan PlayerTabib ke (650.0, 3358.0), sampai (656.3937, 3362.091)
+PASS sasaran Mbok Sari
+PASS diagnosis Mbok Sari
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×2
+PASS pilih bahan jahe_merah
+PASS tombol Daun Sirih Hijau  ×2
+PASS pilih bahan daun_sirih
+PASS resolusi kuali-1
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_2 PERFECT
+PASS pulih Mbok Sari
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-2
+PASS jalan PlayerTabib ke (670.0, 3958.0), sampai (665.0558, 3952.628)
+PASS sasaran Nyi Warni
+PASS diagnosis Nyi Warni
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×1
+PASS pilih bahan jahe_merah
+PASS tombol Kencur  ×2
+PASS pilih bahan kencur
+PASS resolusi kuali-2
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_3 PERFECT
+PASS pulih Nyi Warni
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-3
+PASS jalan PlayerTabib ke (740.0, 3610.0), sampai (738.6837, 3615.625)
+PASS jalan PlayerTabib ke (2030.0, 3570.0), sampai (2025.369, 3572.314)
+PASS jalan PlayerTabib ke (2040.0, 3378.0), sampai (2038.362, 3387.821)
+PASS sasaran Kang Jaka
+PASS diagnosis Kang Jaka
+PASS R membuka kuali
+PASS tombol Akar Alang-Alang  ×2
+PASS pilih bahan akar_alang_alang
+PASS tombol Bunga Melati  ×2
+PASS pilih bahan bunga_melati
+PASS resolusi kuali-3
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_4 PERFECT
+PASS pulih Kang Jaka
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-4
+PASS gerbang terbuka setelah 4/4
+PASS jalan PlayerTabib ke (1755.0, 3350.0), sampai (1758.714, 3353.173)
+PASS jalan PlayerTabib ke (1740.0, 3230.0), sampai (1741.39, 3237.849)
+PASS jalan PlayerTabib ke (1600.0, 2770.0), sampai (1602.796, 2774.63)
+PASS jalan PlayerTabib ke (1600.0, 248.0), sampai (1602.796, 257.2549)
+PASS resolusi gerbang-terbuka
+PASS masuk gerbang memunculkan hasil menang
+PASS resolusi menang
+PASS tombol Lanjut ke Stage 2: Hutan Bambu & Sendang Girah →
+PASS Lanjut membuka Stage 2
+VIS res://assets/preview/girah/kebun_obat.svg
+VIS res://assets/preview/girah/pelataran.svg
+VIS res://assets/preview/girah/pelita.svg
+VIS res://assets/preview/girah/rumah.svg
+VIS res://assets/stage01/girah/ambang_teluh.svg
+VIS res://assets/stage01/girah/bahula/bahula_idle_down.png
+VIS res://assets/stage01/girah/bahula/bahula_idle_right.png
+VIS res://assets/stage01/girah/bahula/bahula_idle_up.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_down.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_right.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_up.png
+VIS res://assets/stage01/girah/entitas/awas.svg
+VIS res://assets/stage01/girah/entitas/babi_lari.svg
+VIS res://assets/stage01/girah/entitas/babi_patroli.svg
+VIS res://assets/stage01/girah/entitas/babi_pulih.svg
+VIS res://assets/stage01/girah/entitas/babi_seruduk.svg
+VIS res://assets/stage01/girah/entitas/babi_siaga.svg
+VIS res://assets/stage01/girah/entitas/interaksi.svg
+VIS res://assets/stage01/girah/entitas/jaka_pulih.svg
+VIS res://assets/stage01/girah/entitas/jaka_sakit.svg
+VIS res://assets/stage01/girah/entitas/kartono_pulih.svg
+VIS res://assets/stage01/girah/entitas/kartono_sakit.svg
+VIS res://assets/stage01/girah/entitas/kena.svg
+VIS res://assets/stage01/girah/entitas/pijak_aktif.svg
+VIS res://assets/stage01/girah/entitas/sari_pulih.svg
+VIS res://assets/stage01/girah/entitas/sari_sakit.svg
+VIS res://assets/stage01/girah/entitas/tebasan.svg
+VIS res://assets/stage01/girah/entitas/ular_menerjang.svg
+VIS res://assets/stage01/girah/entitas/ular_mengejar.svg
+VIS res://assets/stage01/girah/entitas/ular_patroli.svg
+VIS res://assets/stage01/girah/entitas/warni_pulih.svg
+VIS res://assets/stage01/girah/entitas/warni_sakit.svg
+VIS res://assets/stage01/girah/herbal/akar_alang_alang_dipanen.svg
+VIS res://assets/stage01/girah/herbal/akar_alang_alang_siap.svg
+VIS res://assets/stage01/girah/herbal/asam_jawa_dipanen.svg
+VIS res://assets/stage01/girah/herbal/asam_jawa_siap.svg
+VIS res://assets/stage01/girah/herbal/biji_kecubung_dipanen.svg
+VIS res://assets/stage01/girah/herbal/biji_kecubung_siap.svg
+VIS res://assets/stage01/girah/herbal/bunga_melati_dipanen.svg
+VIS res://assets/stage01/girah/herbal/bunga_melati_siap.svg
+VIS res://assets/stage01/girah/herbal/daun_sirih_dipanen.svg
+VIS res://assets/stage01/girah/herbal/daun_sirih_siap.svg
+VIS res://assets/stage01/girah/herbal/jahe_merah_dipanen.svg
+VIS res://assets/stage01/girah/herbal/jahe_merah_siap.svg
+VIS res://assets/stage01/girah/herbal/kencur_dipanen.svg
+VIS res://assets/stage01/girah/herbal/kencur_siap.svg
+VIS res://assets/stage01/girah/herbal/kunyit_dipanen.svg
+VIS res://assets/stage01/girah/herbal/kunyit_siap.svg
+VIS res://assets/stage01/girah/herbal/meniran_dipanen.svg
+VIS res://assets/stage01/girah/herbal/meniran_siap.svg
+VIS res://assets/stage01/girah/herbal/pegagan_dipanen.svg
+VIS res://assets/stage01/girah/herbal/pegagan_siap.svg
+VIS res://assets/stage01/girah/herbal/sambiloto_dipanen.svg
+VIS res://assets/stage01/girah/herbal/sambiloto_siap.svg
+VIS res://assets/stage01/girah/herbal/serai_wangi_dipanen.svg
+VIS res://assets/stage01/girah/herbal/serai_wangi_siap.svg
+VIS res://assets/stage01/girah/herbal/temulawak_dipanen.svg
+VIS res://assets/stage01/girah/herbal/temulawak_siap.svg
+VIS res://assets/stage01/girah/lingkungan/balai.svg
+VIS res://assets/stage01/girah/lingkungan/bambu.svg
+VIS res://assets/stage01/girah/lingkungan/cahaya.svg
+VIS res://assets/stage01/girah/lingkungan/gerbang.svg
+VIS res://assets/stage01/girah/lingkungan/jalan_desa.svg
+VIS res://assets/stage01/girah/lingkungan/jalan_hutan.svg
+VIS res://assets/stage01/girah/lingkungan/jembatan.svg
+VIS res://assets/stage01/girah/lingkungan/pagar_jembatan.svg
+VIS res://assets/stage01/girah/lingkungan/papan.svg
+VIS res://assets/stage01/girah/lingkungan/pisang.svg
+VIS res://assets/stage01/girah/lingkungan/pohon.svg
+VIS res://assets/stage01/girah/lingkungan/reruntuhan.svg
+VIS res://assets/stage01/girah/lingkungan/rumah_teduh.svg
+VIS res://assets/stage01/girah/lingkungan/sarang.svg
+VIS res://assets/stage01/girah/lingkungan/segel.svg
+VIS res://assets/stage01/girah/lingkungan/semak.svg
+VIS res://assets/stage01/girah/lingkungan/sungai.svg
+VIS res://assets/stage01/girah/lingkungan/tanah_desa.svg
+VIS res://assets/stage01/girah/lingkungan/tanah_hutan.svg
+VIS res://assets/stage01/girah/ui/penunjuk.svg
+VIS res://assets/stage01/girah/ui/toksik.svg
+VIS res://assets/stage01/girah/wira/wira_idle_down.png
+VIS res://assets/stage01/girah/wira/wira_idle_right.png
+VIS res://assets/stage01/girah/wira/wira_idle_up.png
+VIS res://assets/stage01/girah/wira/wira_walk_down.png
+VIS res://assets/stage01/girah/wira/wira_walk_right.png
+VIS res://assets/stage01/girah/wira/wira_walk_up.png
+AUDIO ["diagnosis.wav", "panen.wav", "alih_tokoh.wav", "dash.wav", "kena.wav", "tebas.wav", "hewan_kalah.wav", "panen_baru.wav", "gerbang_terkunci.wav", "lontar.wav", "klik.wav", "lumpang.wav", "racik_berhasil.wav", "sembuh.wav", "gerbang_terbuka.wav", "gerbang_lewat.wav"] JARAK 23719 MIX WASAPI -4.13711166381836
+
+MENANG   960 × 540
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+PASS main scene Stage 1
+PASS BGM main scene
+PASS resolusi awal
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS diagnosis awal Kartono
+PASS resolusi diagnosis
+PASS jalan PlayerTabib ke (340.0, 3430.0), sampai (348.6299, 3433.13)
+PASS jalan PlayerTabib ke (309.0, 3283.0), sampai (313.9817, 3288.231)
+PASS sasaran kunyit
+PASS panen kunyit
+PASS resolusi panen-01
+PASS jalan PlayerTabib ke (340.0, 3675.0), sampai (335.6368, 3671.262)
+PASS jalan PlayerTabib ke (1728.0, 3680.0), sampai (1724.218, 3675.593)
+PASS jalan PlayerTabib ke (1729.0, 3933.0), sampai (1724.218, 3926.718)
+PASS sasaran asam_jawa
+PASS panen asam_jawa
+PASS jalan PlayerTabib ke (1650.0, 3680.0), sampai (1654.921, 3685.921)
+PASS jalan PlayerTabib ke (1740.0, 3450.0), sampai (1737.211, 3456.631)
+PASS jalan PlayerTabib ke (1750.0, 3270.0), sampai (1745.873, 3276.469)
+PASS jalan PlayerTabib ke (1599.0, 2770.0), sampai (1602.948, 2778.294)
+PASS Tab dan kamera Bahula
+PASS jalan PlayerBahula ke (1000.0, 2600.0), sampai (1005.584, 2600.973)
+PASS jejak dash aktif
+PASS resolusi dash
+PASS resolusi tempur-1
+PASS musuh kalah lewat Spasi Babi Hutan Liar
+PASS jalan PlayerBahula ke (479.0, 2393.0), sampai (485.1744, 2395.439)
+PASS sasaran kencur
+PASS panen kencur
+PASS jalan PlayerBahula ke (349.0, 1673.0), sampai (353.9178, 1679.808)
+PASS sasaran jahe_merah
+PASS panen jahe_merah
+PASS resolusi panen-06
+PASS jalan PlayerBahula ke (909.0, 1703.0), sampai (902.7382, 1699.253)
+PASS sasaran daun_sirih
+PASS panen daun_sirih
+PASS jalan PlayerBahula ke (579.0, 873.0), sampai (581.8865, 876.5305)
+PASS sasaran bunga_melati
+PASS panen bunga_melati
+PASS resolusi tempur-2
+PASS musuh kalah lewat Spasi Ular Berbisa
+PASS jalan PlayerBahula ke (379.0, 443.0), sampai (383.9235, 446.9794)
+PASS sasaran akar_alang_alang
+PASS panen akar_alang_alang
+PASS resolusi panen-09
+PASS jalan PlayerBahula ke (789.0, 483.0), sampai (782.328, 481.0089)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (1600.0, 230.0), sampai (1594.009, 233.0796)
+PASS gerbang terkunci saat 0/4
+PASS resolusi gerbang-terkunci
+PASS jalan PlayerBahula ke (2419.0, 423.0), sampai (2409.226, 422.6726)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (2809.0, 483.0), sampai (2804.437, 481.0089)
+PASS sasaran biji_kecubung
+PASS panen biji_kecubung
+PASS resolusi panen-13
+PASS jalan PlayerBahula ke (2149.0, 873.0), sampai (2154.28, 869.9198)
+PASS sasaran serai_wangi
+PASS panen serai_wangi
+PASS jalan PlayerBahula ke (2229.0, 1473.0), sampai (2227.2, 1465.341)
+PASS sasaran temulawak
+PASS panen temulawak
+PASS jalan PlayerBahula ke (2330.0, 1560.0), sampai (2326.44, 1557.706)
+PASS jalan PlayerBahula ke (2520.0, 1560.0), sampai (2512.065, 1557.706)
+PASS resolusi jembatan-utara
+PASS jalan PlayerBahula ke (2620.0, 1560.0), sampai (2615.19, 1557.706)
+PASS jalan PlayerBahula ke (2799.0, 1573.0), sampai (2794.774, 1572.29)
+PASS sasaran pegagan
+PASS panen pegagan
+PASS jalan PlayerBahula ke (2809.0, 2153.0), sampai (2804.497, 2145.763)
+PASS sasaran meniran
+PASS panen meniran
+PASS jalan PlayerBahula ke (2640.0, 2090.0), sampai (2647.897, 2092.288)
+PASS jalan PlayerBahula ke (2500.0, 2090.0), sampai (2503.522, 2092.288)
+PASS resolusi jembatan-selatan
+PASS jalan PlayerBahula ke (2310.0, 2090.0), sampai (2317.897, 2092.288)
+PASS 24 bahan dari 12 titik hutan
+PASS jalan PlayerBahula ke (1600.0, 2800.0), sampai (1606.13, 2797.181)
+PASS setor otomatis 24 bahan
+PASS resolusi setor
+PASS Buku Lontar
+PASS resolusi lontar
+PASS tombol Kantong
+PASS klik Kantong
+PASS resolusi kantong
+PASS menu jeda
+PASS resolusi jeda
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS sasaran Pak Kartono
+PASS diagnosis Pak Kartono
+PASS R membuka kuali
+PASS tombol Kunyit  ×4
+PASS pilih bahan kunyit
+PASS tombol Asam Jawa  ×4
+PASS pilih bahan asam_jawa
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 PERFECT
+PASS pulih Pak Kartono
+PASS partikel daun saat pengobatan
+PASS resolusi daun-sembuh
+PASS resolusi sembuh-1
+PASS jalan PlayerTabib ke (650.0, 3358.0), sampai (656.3937, 3362.091)
+PASS sasaran Mbok Sari
+PASS diagnosis Mbok Sari
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×2
+PASS pilih bahan jahe_merah
+PASS tombol Daun Sirih Hijau  ×2
+PASS pilih bahan daun_sirih
+PASS resolusi kuali-1
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_2 PERFECT
+PASS pulih Mbok Sari
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-2
+PASS jalan PlayerTabib ke (670.0, 3958.0), sampai (665.0558, 3952.628)
+PASS sasaran Nyi Warni
+PASS diagnosis Nyi Warni
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×1
+PASS pilih bahan jahe_merah
+PASS tombol Kencur  ×2
+PASS pilih bahan kencur
+PASS resolusi kuali-2
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_3 PERFECT
+PASS pulih Nyi Warni
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-3
+PASS jalan PlayerTabib ke (740.0, 3610.0), sampai (738.6837, 3615.625)
+PASS jalan PlayerTabib ke (2030.0, 3570.0), sampai (2025.369, 3572.314)
+PASS jalan PlayerTabib ke (2040.0, 3378.0), sampai (2038.362, 3387.821)
+PASS sasaran Kang Jaka
+PASS diagnosis Kang Jaka
+PASS R membuka kuali
+PASS tombol Akar Alang-Alang  ×2
+PASS pilih bahan akar_alang_alang
+PASS tombol Bunga Melati  ×2
+PASS pilih bahan bunga_melati
+PASS resolusi kuali-3
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_4 PERFECT
+PASS pulih Kang Jaka
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-4
+PASS gerbang terbuka setelah 4/4
+PASS jalan PlayerTabib ke (1755.0, 3350.0), sampai (1758.714, 3353.173)
+PASS jalan PlayerTabib ke (1740.0, 3230.0), sampai (1741.39, 3237.849)
+PASS jalan PlayerTabib ke (1600.0, 2770.0), sampai (1602.796, 2774.63)
+PASS jalan PlayerTabib ke (1600.0, 248.0), sampai (1602.796, 257.2549)
+PASS resolusi gerbang-terbuka
+PASS masuk gerbang memunculkan hasil menang
+PASS resolusi menang
+PASS tombol Lanjut ke Stage 2: Hutan Bambu & Sendang Girah →
+PASS Lanjut membuka Stage 2
+VIS res://assets/preview/girah/kebun_obat.svg
+VIS res://assets/preview/girah/pelataran.svg
+VIS res://assets/preview/girah/pelita.svg
+VIS res://assets/preview/girah/rumah.svg
+VIS res://assets/stage01/girah/ambang_teluh.svg
+VIS res://assets/stage01/girah/bahula/bahula_idle_down.png
+VIS res://assets/stage01/girah/bahula/bahula_idle_right.png
+VIS res://assets/stage01/girah/bahula/bahula_idle_up.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_down.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_right.png
+VIS res://assets/stage01/girah/bahula/bahula_walk_up.png
+VIS res://assets/stage01/girah/entitas/awas.svg
+VIS res://assets/stage01/girah/entitas/babi_lari.svg
+VIS res://assets/stage01/girah/entitas/babi_patroli.svg
+VIS res://assets/stage01/girah/entitas/babi_pulih.svg
+VIS res://assets/stage01/girah/entitas/babi_seruduk.svg
+VIS res://assets/stage01/girah/entitas/babi_siaga.svg
+VIS res://assets/stage01/girah/entitas/interaksi.svg
+VIS res://assets/stage01/girah/entitas/jaka_pulih.svg
+VIS res://assets/stage01/girah/entitas/jaka_sakit.svg
+VIS res://assets/stage01/girah/entitas/kartono_pulih.svg
+VIS res://assets/stage01/girah/entitas/kartono_sakit.svg
+VIS res://assets/stage01/girah/entitas/kena.svg
+VIS res://assets/stage01/girah/entitas/pijak_aktif.svg
+VIS res://assets/stage01/girah/entitas/sari_pulih.svg
+VIS res://assets/stage01/girah/entitas/sari_sakit.svg
+VIS res://assets/stage01/girah/entitas/tebasan.svg
+VIS res://assets/stage01/girah/entitas/ular_menerjang.svg
+VIS res://assets/stage01/girah/entitas/ular_mengejar.svg
+VIS res://assets/stage01/girah/entitas/ular_patroli.svg
+VIS res://assets/stage01/girah/entitas/warni_pulih.svg
+VIS res://assets/stage01/girah/entitas/warni_sakit.svg
+VIS res://assets/stage01/girah/herbal/akar_alang_alang_dipanen.svg
+VIS res://assets/stage01/girah/herbal/akar_alang_alang_siap.svg
+VIS res://assets/stage01/girah/herbal/asam_jawa_dipanen.svg
+VIS res://assets/stage01/girah/herbal/asam_jawa_siap.svg
+VIS res://assets/stage01/girah/herbal/biji_kecubung_dipanen.svg
+VIS res://assets/stage01/girah/herbal/biji_kecubung_siap.svg
+VIS res://assets/stage01/girah/herbal/bunga_melati_dipanen.svg
+VIS res://assets/stage01/girah/herbal/bunga_melati_siap.svg
+VIS res://assets/stage01/girah/herbal/daun_sirih_dipanen.svg
+VIS res://assets/stage01/girah/herbal/daun_sirih_siap.svg
+VIS res://assets/stage01/girah/herbal/jahe_merah_dipanen.svg
+VIS res://assets/stage01/girah/herbal/jahe_merah_siap.svg
+VIS res://assets/stage01/girah/herbal/kencur_dipanen.svg
+VIS res://assets/stage01/girah/herbal/kencur_siap.svg
+VIS res://assets/stage01/girah/herbal/kunyit_dipanen.svg
+VIS res://assets/stage01/girah/herbal/kunyit_siap.svg
+VIS res://assets/stage01/girah/herbal/meniran_dipanen.svg
+VIS res://assets/stage01/girah/herbal/meniran_siap.svg
+VIS res://assets/stage01/girah/herbal/pegagan_dipanen.svg
+VIS res://assets/stage01/girah/herbal/pegagan_siap.svg
+VIS res://assets/stage01/girah/herbal/sambiloto_dipanen.svg
+VIS res://assets/stage01/girah/herbal/sambiloto_siap.svg
+VIS res://assets/stage01/girah/herbal/serai_wangi_dipanen.svg
+VIS res://assets/stage01/girah/herbal/serai_wangi_siap.svg
+VIS res://assets/stage01/girah/herbal/temulawak_dipanen.svg
+VIS res://assets/stage01/girah/herbal/temulawak_siap.svg
+VIS res://assets/stage01/girah/lingkungan/balai.svg
+VIS res://assets/stage01/girah/lingkungan/bambu.svg
+VIS res://assets/stage01/girah/lingkungan/cahaya.svg
+VIS res://assets/stage01/girah/lingkungan/gerbang.svg
+VIS res://assets/stage01/girah/lingkungan/jalan_desa.svg
+VIS res://assets/stage01/girah/lingkungan/jalan_hutan.svg
+VIS res://assets/stage01/girah/lingkungan/jembatan.svg
+VIS res://assets/stage01/girah/lingkungan/pagar_jembatan.svg
+VIS res://assets/stage01/girah/lingkungan/papan.svg
+VIS res://assets/stage01/girah/lingkungan/pisang.svg
+VIS res://assets/stage01/girah/lingkungan/pohon.svg
+VIS res://assets/stage01/girah/lingkungan/reruntuhan.svg
+VIS res://assets/stage01/girah/lingkungan/rumah_teduh.svg
+VIS res://assets/stage01/girah/lingkungan/sarang.svg
+VIS res://assets/stage01/girah/lingkungan/segel.svg
+VIS res://assets/stage01/girah/lingkungan/semak.svg
+VIS res://assets/stage01/girah/lingkungan/sungai.svg
+VIS res://assets/stage01/girah/lingkungan/tanah_desa.svg
+VIS res://assets/stage01/girah/lingkungan/tanah_hutan.svg
+VIS res://assets/stage01/girah/ui/penunjuk.svg
+VIS res://assets/stage01/girah/ui/toksik.svg
+VIS res://assets/stage01/girah/wira/wira_idle_down.png
+VIS res://assets/stage01/girah/wira/wira_idle_right.png
+VIS res://assets/stage01/girah/wira/wira_idle_up.png
+VIS res://assets/stage01/girah/wira/wira_walk_down.png
+VIS res://assets/stage01/girah/wira/wira_walk_right.png
+VIS res://assets/stage01/girah/wira/wira_walk_up.png
+AUDIO ["diagnosis.wav", "panen.wav", "alih_tokoh.wav", "dash.wav", "kena.wav", "tebas.wav", "hewan_kalah.wav", "panen_baru.wav", "gerbang_terkunci.wav", "lontar.wav", "klik.wav", "lumpang.wav", "racik_berhasil.wav", "sembuh.wav", "gerbang_terbuka.wav", "gerbang_lewat.wav"] JARAK 23695 MIX WASAPI -4.0189380645752
+
+KALAH   1280 × 720
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+PASS main scene Stage 1
+PASS BGM main scene
+PASS resolusi awal
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS diagnosis awal Kartono
+PASS resolusi diagnosis
+PASS jalan PlayerTabib ke (340.0, 3430.0), sampai (348.6299, 3433.13)
+PASS jalan PlayerTabib ke (309.0, 3283.0), sampai (313.9817, 3288.231)
+PASS sasaran kunyit
+PASS panen kunyit
+PASS resolusi panen-01
+PASS jalan PlayerTabib ke (340.0, 3675.0), sampai (335.6368, 3671.262)
+PASS jalan PlayerTabib ke (1728.0, 3680.0), sampai (1724.218, 3675.593)
+PASS jalan PlayerTabib ke (1729.0, 3933.0), sampai (1724.218, 3926.718)
+PASS sasaran asam_jawa
+PASS panen asam_jawa
+PASS jalan PlayerTabib ke (1650.0, 3680.0), sampai (1654.921, 3685.921)
+PASS jalan PlayerTabib ke (1740.0, 3450.0), sampai (1737.211, 3456.631)
+PASS jalan PlayerTabib ke (1750.0, 3270.0), sampai (1745.873, 3276.469)
+PASS jalan PlayerTabib ke (1599.0, 2770.0), sampai (1602.948, 2778.294)
+PASS Tab dan kamera Bahula
+PASS jalan PlayerBahula ke (1000.0, 2600.0), sampai (1005.584, 2600.973)
+PASS jejak dash aktif
+PASS resolusi dash
+PASS resolusi tempur-1
+PASS musuh kalah lewat Spasi Babi Hutan Liar
+PASS jalan PlayerBahula ke (479.0, 2393.0), sampai (485.1744, 2395.439)
+PASS sasaran kencur
+PASS panen kencur
+PASS jalan PlayerBahula ke (349.0, 1673.0), sampai (353.9178, 1679.808)
+PASS sasaran jahe_merah
+PASS panen jahe_merah
+PASS resolusi panen-06
+PASS jalan PlayerBahula ke (909.0, 1703.0), sampai (902.7382, 1699.253)
+PASS sasaran daun_sirih
+PASS panen daun_sirih
+PASS jalan PlayerBahula ke (579.0, 873.0), sampai (581.8865, 876.5305)
+PASS sasaran bunga_melati
+PASS panen bunga_melati
+PASS resolusi tempur-2
+PASS musuh kalah lewat Spasi Ular Berbisa
+PASS jalan PlayerBahula ke (379.0, 443.0), sampai (380.2801, 452.6492)
+PASS sasaran akar_alang_alang
+PASS panen akar_alang_alang
+PASS resolusi panen-09
+PASS jalan PlayerBahula ke (789.0, 483.0), sampai (780.6982, 481.8173)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (1600.0, 230.0), sampai (1592.379, 233.888)
+PASS gerbang terkunci saat 0/4
+PASS resolusi gerbang-terkunci
+PASS jalan PlayerBahula ke (2419.0, 423.0), sampai (2416.485, 418.6197)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (2809.0, 483.0), sampai (2802.807, 481.8173)
+PASS sasaran biji_kecubung
+PASS panen biji_kecubung
+PASS resolusi panen-13
+PASS jalan PlayerBahula ke (2149.0, 873.0), sampai (2152.651, 870.7283)
+PASS sasaran serai_wangi
+PASS panen serai_wangi
+PASS jalan PlayerBahula ke (2229.0, 1473.0), sampai (2225.571, 1466.149)
+PASS sasaran temulawak
+PASS panen temulawak
+PASS jalan PlayerBahula ke (2330.0, 1560.0), sampai (2324.811, 1558.514)
+PASS jalan PlayerBahula ke (2520.0, 1560.0), sampai (2510.436, 1558.514)
+PASS resolusi jembatan-utara
+PASS jalan PlayerBahula ke (2620.0, 1560.0), sampai (2613.561, 1558.514)
+PASS jalan PlayerBahula ke (2799.0, 1573.0), sampai (2795.158, 1568.237)
+PASS sasaran pegagan
+PASS panen pegagan
+PASS jalan PlayerBahula ke (2809.0, 2153.0), sampai (2810.028, 2145.267)
+PASS sasaran meniran
+PASS panen meniran
+PASS jalan PlayerBahula ke (2640.0, 2090.0), sampai (2646.553, 2091.793)
+PASS jalan PlayerBahula ke (2500.0, 2090.0), sampai (2509.053, 2091.793)
+PASS resolusi jembatan-selatan
+PASS jalan PlayerBahula ke (2310.0, 2090.0), sampai (2316.553, 2091.793)
+PASS 24 bahan dari 12 titik hutan
+PASS jalan PlayerBahula ke (1600.0, 2800.0), sampai (1604.786, 2796.685)
+PASS setor otomatis 24 bahan
+PASS resolusi setor
+PASS Buku Lontar
+PASS resolusi lontar
+PASS tombol Kantong
+PASS klik Kantong
+PASS resolusi kantong
+PASS menu jeda
+PASS resolusi jeda
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS R membuka kuali
+PASS tombol Kecubung Gunung  ×2  [! TOKSIK]
+PASS pilih bahan biji_kecubung
+PASS tombol Kunyit  ×4
+PASS pilih bahan kunyit
+PASS resolusi kuali-0
+PASS tombol ⚠ RACIK (BERISIKO TOKSIK!)
+PASS racikan toksik tertolak
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×2
+PASS pilih bahan jahe_merah
+PASS tombol Kencur  ×2
+PASS pilih bahan kencur
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 FAIL
+PASS pengobatan keliru
+PASS R membuka kuali
+PASS tombol Kunyit  ×3
+PASS pilih bahan kunyit
+PASS tombol Kunyit  ×2
+PASS pilih bahan kunyit
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 PARTIAL
+PASS gejala berkurang sebagian
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS sasaran Pak Kartono
+PASS diagnosis Pak Kartono
+PASS R membuka kuali
+PASS tombol Kunyit  ×1
+PASS pilih bahan kunyit
+PASS tombol Asam Jawa  ×4
+PASS pilih bahan asam_jawa
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 GOOD
+PASS pulih Pak Kartono
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-1
+WABAH 18.4445833333328 setelah 0 detik menunggu
+WABAH 34.6945833333358 setelah 100 detik menunggu
+WABAH 50.944583333321 setelah 200 detik menunggu
+WABAH 67.1945833333062 setelah 300 detik menunggu
+WABAH 83.4445833332915 setelah 400 detik menunggu
+WABAH 99.6945833332767 setelah 500 detik menunggu
+PASS wabah alami mencapai 100 dan layar kalah
+PASS petunjuk kalah khusus Desa Girah
+PASS resolusi kalah
+PASS SFX kalah
+PASS tombol Coba Lagi Stage 1
+PASS Coba Lagi memulai main scene baru
+PASS riwayat, ramuan, tanaman dan musuh dipulihkan
+PASS spawn, inventori, musik dan gerbang setelah coba ulang
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS E berfungsi setelah coba ulang
+PASS resolusi ulang
+AUDIO ["diagnosis.wav", "panen.wav", "alih_tokoh.wav", "dash.wav", "kena.wav", "tebas.wav", "hewan_kalah.wav", "panen_baru.wav", "gerbang_terkunci.wav", "lontar.wav", "klik.wav", "lumpang.wav", "racik_toksik.wav", "racik_berhasil.wav", "racik_gagal.wav", "pulih_sebagian.wav", "sembuh.wav", "wabah_penuh.wav"] MIX WASAPI -4.24523115158081
+
+KALAH   960 × 540
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+PASS main scene Stage 1
+PASS BGM main scene
+PASS resolusi awal
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS diagnosis awal Kartono
+PASS resolusi diagnosis
+PASS jalan PlayerTabib ke (340.0, 3430.0), sampai (348.6299, 3433.13)
+PASS jalan PlayerTabib ke (309.0, 3283.0), sampai (313.9817, 3288.231)
+PASS sasaran kunyit
+PASS panen kunyit
+PASS resolusi panen-01
+PASS jalan PlayerTabib ke (340.0, 3675.0), sampai (335.6368, 3671.262)
+PASS jalan PlayerTabib ke (1728.0, 3680.0), sampai (1724.218, 3675.593)
+PASS jalan PlayerTabib ke (1729.0, 3933.0), sampai (1724.218, 3926.718)
+PASS sasaran asam_jawa
+PASS panen asam_jawa
+PASS jalan PlayerTabib ke (1650.0, 3680.0), sampai (1654.921, 3685.921)
+PASS jalan PlayerTabib ke (1740.0, 3450.0), sampai (1737.211, 3456.631)
+PASS jalan PlayerTabib ke (1750.0, 3270.0), sampai (1745.873, 3276.469)
+PASS jalan PlayerTabib ke (1599.0, 2770.0), sampai (1602.948, 2778.294)
+PASS Tab dan kamera Bahula
+PASS jalan PlayerBahula ke (1000.0, 2600.0), sampai (1005.584, 2600.973)
+PASS jejak dash aktif
+PASS resolusi dash
+PASS resolusi tempur-1
+PASS musuh kalah lewat Spasi Babi Hutan Liar
+PASS jalan PlayerBahula ke (479.0, 2393.0), sampai (485.1744, 2395.439)
+PASS sasaran kencur
+PASS panen kencur
+PASS jalan PlayerBahula ke (349.0, 1673.0), sampai (353.9178, 1679.808)
+PASS sasaran jahe_merah
+PASS panen jahe_merah
+PASS resolusi panen-06
+PASS jalan PlayerBahula ke (909.0, 1703.0), sampai (902.7382, 1699.253)
+PASS sasaran daun_sirih
+PASS panen daun_sirih
+PASS jalan PlayerBahula ke (579.0, 873.0), sampai (581.8865, 876.5305)
+PASS sasaran bunga_melati
+PASS panen bunga_melati
+PASS resolusi tempur-2
+PASS musuh kalah lewat Spasi Ular Berbisa
+PASS jalan PlayerBahula ke (379.0, 443.0), sampai (382.7605, 445.5801)
+PASS sasaran akar_alang_alang
+PASS panen akar_alang_alang
+PASS resolusi panen-09
+PASS jalan PlayerBahula ke (789.0, 483.0), sampai (781.165, 479.6096)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (1600.0, 230.0), sampai (1592.846, 231.6804)
+PASS gerbang terkunci saat 0/4
+PASS resolusi gerbang-terkunci
+PASS jalan PlayerBahula ke (2419.0, 423.0), sampai (2414.938, 421.2733)
+PASS sasaran sambiloto
+PASS panen sambiloto
+PASS jalan PlayerBahula ke (2809.0, 483.0), sampai (2803.274, 479.6096)
+PASS sasaran biji_kecubung
+PASS panen biji_kecubung
+PASS resolusi panen-13
+PASS jalan PlayerBahula ke (2149.0, 873.0), sampai (2153.117, 868.5206)
+PASS sasaran serai_wangi
+PASS panen serai_wangi
+PASS jalan PlayerBahula ke (2229.0, 1473.0), sampai (2226.037, 1463.941)
+PASS sasaran temulawak
+PASS panen temulawak
+PASS jalan PlayerBahula ke (2330.0, 1560.0), sampai (2325.278, 1556.307)
+PASS jalan PlayerBahula ke (2520.0, 1560.0), sampai (2510.903, 1556.307)
+PASS resolusi jembatan-utara
+PASS jalan PlayerBahula ke (2620.0, 1560.0), sampai (2614.028, 1556.307)
+PASS jalan PlayerBahula ke (2799.0, 1573.0), sampai (2793.612, 1570.891)
+PASS sasaran pegagan
+PASS panen pegagan
+PASS jalan PlayerBahula ke (2809.0, 2153.0), sampai (2812.924, 2147.871)
+PASS sasaran meniran
+PASS panen meniran
+PASS jalan PlayerBahula ke (2640.0, 2090.0), sampai (2642.575, 2094.396)
+PASS jalan PlayerBahula ke (2500.0, 2090.0), sampai (2505.075, 2094.396)
+PASS resolusi jembatan-selatan
+PASS jalan PlayerBahula ke (2310.0, 2090.0), sampai (2312.575, 2094.396)
+PASS 24 bahan dari 12 titik hutan
+PASS jalan PlayerBahula ke (1600.0, 2800.0), sampai (1607.682, 2799.289)
+PASS setor otomatis 24 bahan
+PASS resolusi setor
+PASS Buku Lontar
+PASS resolusi lontar
+PASS tombol Kantong
+PASS klik Kantong
+PASS resolusi kantong
+PASS menu jeda
+PASS resolusi jeda
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS R membuka kuali
+PASS tombol Kecubung Gunung  ×2  [! TOKSIK]
+PASS pilih bahan biji_kecubung
+PASS tombol Kunyit  ×4
+PASS pilih bahan kunyit
+PASS resolusi kuali-0
+PASS tombol ⚠ RACIK (BERISIKO TOKSIK!)
+PASS racikan toksik tertolak
+PASS R membuka kuali
+PASS tombol Jahe Merah  ×2
+PASS pilih bahan jahe_merah
+PASS tombol Kencur  ×2
+PASS pilih bahan kencur
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 FAIL
+PASS pengobatan keliru
+PASS R membuka kuali
+PASS tombol Kunyit  ×3
+PASS pilih bahan kunyit
+PASS tombol Kunyit  ×2
+PASS pilih bahan kunyit
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 PARTIAL
+PASS gejala berkurang sebagian
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.085, 3552.657)
+PASS sasaran Pak Kartono
+PASS diagnosis Pak Kartono
+PASS R membuka kuali
+PASS tombol Kunyit  ×1
+PASS pilih bahan kunyit
+PASS tombol Asam Jawa  ×4
+PASS pilih bahan asam_jawa
+PASS resolusi kuali-0
+PASS tombol RACIK RAMUAN! (2 Bahan)
+PASS 1 ramuan siap
+TREAT patient_1 GOOD
+PASS pulih Pak Kartono
+PASS partikel daun saat pengobatan
+PASS resolusi sembuh-1
+WABAH 18.4797916666661 setelah 0 detik menunggu
+WABAH 34.7297916666691 setelah 100 detik menunggu
+WABAH 50.9797916666543 setelah 200 detik menunggu
+WABAH 67.2297916666395 setelah 300 detik menunggu
+WABAH 83.4797916666248 setelah 400 detik menunggu
+WABAH 99.72979166661 setelah 500 detik menunggu
+PASS wabah alami mencapai 100 dan layar kalah
+PASS petunjuk kalah khusus Desa Girah
+PASS resolusi kalah
+PASS SFX kalah
+PASS tombol Coba Lagi Stage 1
+PASS Coba Lagi memulai main scene baru
+PASS riwayat, ramuan, tanaman dan musuh dipulihkan
+PASS spawn, inventori, musik dan gerbang setelah coba ulang
+PASS jalan PlayerTabib ke (1340.0, 3558.0), sampai (1343.98, 3558.73)
+PASS E berfungsi setelah coba ulang
+PASS resolusi ulang
+AUDIO ["diagnosis.wav", "panen.wav", "alih_tokoh.wav", "dash.wav", "kena.wav", "tebas.wav", "hewan_kalah.wav", "panen_baru.wav", "gerbang_terkunci.wav", "lontar.wav", "klik.wav", "lumpang.wav", "racik_toksik.wav", "racik_berhasil.wav", "racik_gagal.wav", "pulih_sebagian.wav", "sembuh.wav", "wabah_penuh.wav"] MIX WASAPI -4.57955694198608

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="208" viewBox="0 0 240 208" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Ground contact shadow -->
+  <ellipse cx="122" cy="182" rx="98" ry="20" fill="#233329" opacity="0.34"/>
+  <!-- Raised bamboo sleeping deck -->
+  <path d="M36 168 L52 152 H190 L206 168 L194 184 H48 Z" fill="#8b734f" stroke="#352c24" stroke-width="2"/>
+  <path d="M48 168 H194 M56 176 H186" fill="none" stroke="#68543a" stroke-width="1.5"/>
+  <!-- Interior dim opening & rolled reed mat -->
+  <path d="M54 114 H186 V170 H54 Z" fill="#44382c" stroke="#312c28" stroke-width="2"/>
+  <path d="M62 158 H116 L112 169 H58 Z" fill="#c7b082" stroke="#4c3d2d" stroke-width="1.5"/>
+  <!-- Side woven bamboo wall panels -->
+  <path d="M44 106 L58 106 V170 L44 166 Z" fill="#9a8358" stroke="#352c24" stroke-width="1.8"/>
+  <path d="M182 106 L196 106 V166 L182 170 Z" fill="#776342" stroke="#352c24" stroke-width="1.8"/>
+  <!-- Bamboo support poles -->
+  <g stroke="#313829" stroke-width="2">
+    <rect x="46" y="102" width="9" height="72" rx="2" fill="#789258"/>
+    <rect x="185" y="102" width="9" height="72" rx="2" fill="#5c7445"/>
+    <rect x="115" y="102" width="8" height="68" rx="2" fill="#6b844e"/>
+  </g>
+  <!-- Warm cloth awning & pitched canvas-thatch roof (1.5x wall height per PANDUAN_GAYA) -->
+  <path d="M18 118 L52 38 H188 L222 118 Q120 128 18 118 Z" fill="#b89d6d" stroke="#383026" stroke-width="2.4"/>
+  <!-- Right-side cool shade plane -->
+  <path d="M148 38 H188 L222 118 Q182 123 144 122 Z" fill="#8f7852" opacity="0.58"/>
+  <!-- Warm canvas top-left highlight & bamboo ridge pole -->
+  <path d="M52 38 H188 L194 48 H46 Z" fill="#d9c393" stroke="#473c2d" stroke-width="2"/>
+  <path d="M42 36 H198" fill="none" stroke="#6f8952" stroke-width="5.5"/>
+  <path d="M42 36 H198" fill="none" stroke="#313829" stroke-width="1.8"/>
+  <!-- Stitched cloth panels & rope guylines -->
+  <g fill="none" stroke="#6d583c" stroke-width="1.5" opacity="0.72">
+    <path d="M78 48 L60 119 M118 48 L118 122 M158 48 L176 119"/>
+    <path d="M36 86 Q120 92 204 86"/>
+  </g>
+  <!-- Terracotta cloth trim along front eaves -->
+  <path d="M22 115 Q120 124 218 115 L215 123 Q120 132 25 123 Z" fill="#a8553f" stroke="#382924" stroke-width="1.6"/>
+  <!-- Small clay water jug & herb basket beside entrance -->
+  <ellipse cx="164" cy="168" rx="11" ry="9" fill="#9c6144" stroke="#382924" stroke-width="1.7"/>
+  <ellipse cx="164" cy="160" rx="6" ry="3" fill="#ba7b57" stroke="#382924" stroke-width="1.4"/>
+  <!-- Warm lantern hanging from front pole -->
+  <circle cx="52" cy="128" r="14" fill="#f3c46b" opacity="0.28"/>
+  <rect x="47" y="122" width="9" height="12" rx="3" fill="#f5cf73" stroke="#4a3824" stroke-width="1.5"/>
+</svg>

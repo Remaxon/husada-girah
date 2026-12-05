@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="76" viewBox="0 0 94 76" stroke-linejoin="round">
+  <ellipse cx="48" cy="63" rx="44" ry="11" fill="#494736" opacity=".26"/>
+  <g id="dinding">
+    <path d="M12 43v15c0 17 70 17 70 0V43z" fill="#807864" stroke="#494536" stroke-width="2"/>
+    <ellipse cx="47" cy="43" rx="35" ry="15" fill="#c6b48c" stroke="#514a3a" stroke-width="2"/>
+    <ellipse cx="47" cy="43" rx="25" ry="9" fill="#374c45" stroke="#595a45" stroke-width="2"/>
+    <path d="M32 45q9-4 22-2m4 1 8 1M16 58l13 6m5 2 14 1m9 0 14-4" fill="none" stroke="#9d9980" stroke-width="1.5"/>
+  </g>
+  <g id="kerekan" stroke="#4f3d2c" stroke-width="2">
+    <path d="M18 42V14l5-2v29zm54-1V12l5-2v31zM13 12l65-6 3 5-67 6z" fill="#a98051"/>
+    <path d="M46 13v26" fill="none" stroke="#ddc394"/>
+    <path d="M40 37h12l-2 9h-8z" fill="#b27c4e"/>
+  </g>
+</svg>

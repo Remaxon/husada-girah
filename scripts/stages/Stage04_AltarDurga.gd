@@ -438,6 +438,7 @@ func _toggle_pause() -> void:
 
 
 func _on_retry_stage() -> void:
+	GameManager.prepare_retry_stage()
 	get_tree().reload_current_scene()
 
 

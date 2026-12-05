@@ -254,6 +254,7 @@ func _on_all_objectives_cleared() -> void:
 
 
 func _on_retry_stage() -> void:
+	GameManager.prepare_retry_stage()
 	get_tree().reload_current_scene()
 
 

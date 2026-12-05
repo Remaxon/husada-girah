@@ -1,4 +1,9 @@
 extends CanvasLayer
+
+@export var use_lontar_style := false
+const LONTAR_STYLE = preload("res://scripts/ui/LontarStyle.gd")
+
+const HERB_ICON = preload("res://scripts/ui/HerbIcon.gd")
 ## LontarUsadaUI — Buku Lontar Usada (Terbuka penuh sejak awal: 40/40 Herbal & 12/12 Gejala).
 ## Tab 1: Daftar seluruh 40 herbal Nusantara dengan filter kategori, tag efek, lokasi, khasiat, & peringatan toksik.
 ## Tab 2: Panduan seluruh 12 gejala wabah, tag penawar wajib, & 2-3 contoh resep kombinasi herbal valid.
@@ -66,6 +71,8 @@ func _build_ui() -> void:
 	main_panel.offset_right = -48.0
 	main_panel.offset_bottom = -32.0
 	main_panel.add_theme_stylebox_override("panel", _make_box(Color(0.19, 0.12, 0.08, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
+	if use_lontar_style:
+		main_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 20, 13))
 	add_child(main_panel)
 
 	var root_vbox: VBoxContainer = VBoxContainer.new()
@@ -85,6 +92,9 @@ func _build_ui() -> void:
 	title_lbl.text = "BUKU LONTAR USADA — ENSIKLOPEDIA HERBAL NUSANTARA"
 	title_lbl.add_theme_font_size_override("font_size", 21)
 	title_lbl.add_theme_color_override("font_color", Color(0.97, 0.88, 0.56))
+	if use_lontar_style:
+		title_lbl.text = "Buku Lontar Usada"
+		LONTAR_STYLE.heading(title_lbl, 27)
 	title_vbox.add_child(title_lbl)
 
 	_header_count_label = Label.new()
@@ -177,6 +187,8 @@ func _build_tab_herbs() -> void:
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.95, 0.90, 0.78), Color(0.68, 0.48, 0.16), 2, 8))
+	if use_lontar_style:
+		right_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("lontar", 16, 12))
 	split.add_child(right_panel)
 
 	var right_scroll: ScrollContainer = ScrollContainer.new()
@@ -214,6 +226,8 @@ func _build_tab_symptoms() -> void:
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.95, 0.90, 0.78), Color(0.68, 0.48, 0.16), 2, 8))
+	if use_lontar_style:
+		right_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("lontar", 16, 12))
 	tab2.add_child(right_panel)
 
 	var right_scroll: ScrollContainer = ScrollContainer.new()
@@ -325,10 +339,7 @@ func _show_herb_detail(herb_id: String) -> void:
 	title_hbox.add_theme_constant_override("separation", 12)
 	_herb_detail_vbox.add_child(title_hbox)
 
-	var swatch: ColorRect = ColorRect.new()
-	swatch.custom_minimum_size = Vector2(44, 44)
-	swatch.color = AlchemyDatabase.get_herb_color(herb_id)
-	title_hbox.add_child(swatch)
+	title_hbox.add_child(HERB_ICON.make(herb, 44.0))
 
 	var name_vbox: VBoxContainer = VBoxContainer.new()
 	title_hbox.add_child(name_vbox)
@@ -337,6 +348,8 @@ func _show_herb_detail(herb_id: String) -> void:
 	name_lbl.text = "%s (%s)" % [String(herb.get("name", "")), String(herb.get("local_name", ""))]
 	name_lbl.add_theme_font_size_override("font_size", 22)
 	name_lbl.add_theme_color_override("font_color", dark_ink)
+	if use_lontar_style:
+		LONTAR_STYLE.heading(name_lbl, 24, dark_ink)
 	name_vbox.add_child(name_lbl)
 
 	var latin_lbl: Label = Label.new()
@@ -366,7 +379,15 @@ func _show_herb_detail(herb_id: String) -> void:
 		warn_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		warn_lbl.add_theme_font_size_override("font_size", 13)
 		warn_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.95))
-		warn_box.add_child(warn_lbl)
+		if use_lontar_style:
+			var warning_row := HBoxContainer.new()
+			warning_row.add_theme_constant_override("separation", 8)
+			warning_row.add_child(LONTAR_STYLE.icon("toksik", 25))
+			warn_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			warning_row.add_child(warn_lbl)
+			warn_box.add_child(warning_row)
+		else:
+			warn_box.add_child(warn_lbl)
 
 	# Tag Efek
 	var tag_header: Label = Label.new()
@@ -445,6 +466,8 @@ func _populate_symptom_list() -> void:
 			_populate_symptom_list()
 			_show_symptom_detail(sid)
 		)
+		if use_lontar_style:
+			LONTAR_STYLE.button_icon(btn, LONTAR_STYLE.glyph(sid), 19)
 		_symptom_list_vbox.add_child(btn)
 		idx += 1
 
@@ -488,7 +511,15 @@ func _show_symptom_detail(symptom_id: String) -> void:
 	name_lbl.text = String(sym.get("name", symptom_id))
 	name_lbl.add_theme_font_size_override("font_size", 22)
 	name_lbl.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(name_lbl)
+	if use_lontar_style:
+		var title_row := HBoxContainer.new()
+		title_row.add_theme_constant_override("separation", 9)
+		title_row.add_child(LONTAR_STYLE.icon(symptom_id, 40))
+		LONTAR_STYLE.heading(name_lbl, 24, dark_ink)
+		title_row.add_child(name_lbl)
+		_symptom_detail_vbox.add_child(title_row)
+	else:
+		_symptom_detail_vbox.add_child(name_lbl)
 
 	var meta_lbl: Label = Label.new()
 	meta_lbl.text = "Tingkat: %s   |   Muncul Mulai: Stage %d" % [
@@ -641,6 +672,8 @@ func _show_combo_guides() -> void:
 
 
 func _make_tag_badge(tag_id: String) -> PanelContainer:
+	if use_lontar_style:
+		return LONTAR_STYLE.tag_chip(tag_id)
 	var pc: PanelContainer = PanelContainer.new()
 	var col: Color = AlchemyDatabase.get_tag_color(tag_id)
 	pc.add_theme_stylebox_override("panel", _make_box(col, col.lightened(0.3), 1, 5))

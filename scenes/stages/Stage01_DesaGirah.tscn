@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=108 format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/Stage01_DesaGirah.gd" id="1_stage"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
@@ -14,6 +14,34 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="12_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/AlchemyTableUI.tscn" id="13_alchemy_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LontarUsadaUI.tscn" id="14_lontar_ui"]
+[ext_resource type="PackedScene" path="res://scenes/stages/Stage01_Lingkungan.tscn" id="15_lingkungan"]
+[ext_resource type="PackedScene" path="res://scenes/components/Stage01Audio.tscn" id="16_audio"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kunyit_siap.svg" id="herb_kunyit_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kunyit_dipanen.svg" id="herb_kunyit_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/asam_jawa_siap.svg" id="herb_asam_jawa_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/asam_jawa_dipanen.svg" id="herb_asam_jawa_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/temulawak_siap.svg" id="herb_temulawak_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/temulawak_dipanen.svg" id="herb_temulawak_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/pegagan_siap.svg" id="herb_pegagan_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/pegagan_dipanen.svg" id="herb_pegagan_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/meniran_siap.svg" id="herb_meniran_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/meniran_dipanen.svg" id="herb_meniran_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/jahe_merah_siap.svg" id="herb_jahe_merah_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/jahe_merah_dipanen.svg" id="herb_jahe_merah_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/daun_sirih_siap.svg" id="herb_daun_sirih_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/daun_sirih_dipanen.svg" id="herb_daun_sirih_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kencur_siap.svg" id="herb_kencur_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kencur_dipanen.svg" id="herb_kencur_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/akar_alang_alang_siap.svg" id="herb_akar_alang_alang_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/akar_alang_alang_dipanen.svg" id="herb_akar_alang_alang_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/sambiloto_siap.svg" id="herb_sambiloto_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/sambiloto_dipanen.svg" id="herb_sambiloto_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_melati_siap.svg" id="herb_bunga_melati_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_melati_dipanen.svg" id="herb_bunga_melati_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/biji_kecubung_siap.svg" id="herb_biji_kecubung_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/biji_kecubung_dipanen.svg" id="herb_biji_kecubung_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/serai_wangi_siap.svg" id="herb_serai_wangi_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/serai_wangi_dipanen.svg" id="herb_serai_wangi_dipanen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
 size = Vector2(3280, 40)
@@ -27,26 +55,11 @@ size = Vector2(40, 4280)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
 size = Vector2(40, 4280)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
-size = Vector2(1512, 36)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_fog"]
+size = Vector2(156, 30)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_corridor_v"]
-size = Vector2(32, 2700)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_warn_h"]
-size = Vector2(1512, 24)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_warn_v"]
-size = Vector2(22, 2680)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_n"]
-size = Vector2(126, 225)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_m"]
-size = Vector2(126, 420)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_s"]
-size = Vector2(126, 535)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_warn"]
+size = Vector2(168, 42)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_house_std"]
 size = Vector2(180, 110)
@@ -54,241 +67,261 @@ size = Vector2(180, 110)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_house_balai"]
 size = Vector2(210, 120)
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_well"]
+radius = 38.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ngate_wing"]
+size = Vector2(230, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_01"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_02"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_03"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_04"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_05"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_06"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_07"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_08"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_09"]
+size = Vector2(167.8, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_10"]
+size = Vector2(164.2, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_11"]
+size = Vector2(163.9, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_12"]
+size = Vector2(163.9, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_13"]
+size = Vector2(163, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_14"]
+size = Vector2(163.7, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_15"]
+size = Vector2(164, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_16"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_17"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_18"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_19"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_20"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_21"]
+size = Vector2(163.6, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_22"]
+size = Vector2(164.1, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_23"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_24"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_25"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_26"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_27"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence_28"]
+size = Vector2(157, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_01"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_02"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_03"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_04"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_05"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_06"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_07"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_08"]
+size = Vector2(218.2, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_09"]
+size = Vector2(217.3, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_10"]
+size = Vector2(217.8, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_11"]
+size = Vector2(250.4, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_12"]
+size = Vector2(250.4, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_13"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_14"]
+size = Vector2(219.9, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_15"]
+size = Vector2(220.1, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_16"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_17"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_18"]
+size = Vector2(219.8, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_19"]
+size = Vector2(219.9, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_20"]
+size = Vector2(219.8, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_21"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_22"]
+size = Vector2(220.1, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_23"]
+size = Vector2(220.1, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_24"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_25"]
+size = Vector2(220.1, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_26"]
+size = Vector2(220, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_river_27"]
+size = Vector2(220.1, 112)
+
 [node name="Stage01_DesaGirah" type="Node2D"]
 script = ExtResource("1_stage")
 
 [node name="MapVisuals" type="Node2D" parent="."]
 z_index = -10
 
-[node name="ForestBaseBg" type="ColorRect" parent="MapVisuals"]
-offset_right = 3200.0
-offset_bottom = 2682.0
-color = Color(0.113725, 0.243137, 0.14902, 1)
-
 [node name="Landmark_ReruntuhanBg" type="ColorRect" parent="MapVisuals"]
-offset_left = 160.0
-offset_top = 240.0
-offset_right = 1280.0
-offset_bottom = 1200.0
-color = Color(0.243137, 0.290196, 0.258824, 0.92)
+offset_left = 200.0
+offset_top = 290.0
+offset_right = 1160.0
+offset_bottom = 336.0
+color = Color(0, 0, 0, 0)
 
-[node name="RuinStoneBlock1" type="ColorRect" parent="MapVisuals/Landmark_ReruntuhanBg"]
+[node name="Label" type="Label" parent="MapVisuals/Landmark_ReruntuhanBg"]
 layout_mode = 0
-offset_left = 90.0
-offset_top = 80.0
-offset_right = 210.0
-offset_bottom = 140.0
-color = Color(0.42, 0.44, 0.41, 1)
-
-[node name="RuinStoneBlock2" type="ColorRect" parent="MapVisuals/Landmark_ReruntuhanBg"]
-layout_mode = 0
-offset_left = 740.0
-offset_top = 130.0
-offset_right = 880.0
-offset_bottom = 195.0
-color = Color(0.39, 0.41, 0.38, 1)
-
-[node name="RuinStoneBlock3" type="ColorRect" parent="MapVisuals/Landmark_ReruntuhanBg"]
-layout_mode = 0
-offset_left = 180.0
-offset_top = 560.0
-offset_right = 340.0
-offset_bottom = 620.0
-color = Color(0.41, 0.43, 0.4, 1)
-
-[node name="RuinLabel" type="Label" parent="MapVisuals/Landmark_ReruntuhanBg"]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 20.0
-offset_right = 1080.0
-offset_bottom = 56.0
+offset_right = 960.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.92, 0.96, 0.88, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.1, 0.08, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "(c) RERUNTUHAN BATU TUA — Hutan Dalam (Ular Berbisa • Sambiloto, Alang-Alang, Melati)"
+text = "Reruntuhan Batu Tua"
 horizontal_alignment = 1
 
 [node name="Landmark_SarangBabiBg" type="ColorRect" parent="MapVisuals"]
-offset_left = 1900.0
-offset_top = 240.0
-offset_right = 3040.0
-offset_bottom = 1200.0
-color = Color(0.243137, 0.168627, 0.113725, 0.92)
+offset_left = 1920.0
+offset_top = 290.0
+offset_right = 2880.0
+offset_bottom = 336.0
+color = Color(0, 0, 0, 0)
 
-[node name="MudPatch1" type="Polygon2D" parent="MapVisuals/Landmark_SarangBabiBg"]
-color = Color(0.36, 0.25, 0.16, 0.85)
-polygon = PackedVector2Array(180, 240, 420, 200, 500, 340, 340, 430, 140, 360)
-
-[node name="MudPatch2" type="Polygon2D" parent="MapVisuals/Landmark_SarangBabiBg"]
-color = Color(0.34, 0.23, 0.15, 0.85)
-polygon = PackedVector2Array(680, 380, 960, 340, 1020, 540, 820, 620, 640, 510)
-
-[node name="SarangLabel" type="Label" parent="MapVisuals/Landmark_SarangBabiBg"]
+[node name="Label" type="Label" parent="MapVisuals/Landmark_SarangBabiBg"]
 layout_mode = 0
-offset_left = 30.0
-offset_top = 20.0
-offset_right = 1110.0
-offset_bottom = 56.0
+offset_right = 960.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(1, 0.88, 0.72, 1)
 theme_override_colors/font_outline_color = Color(0.14, 0.07, 0.03, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "(d) SARANG BABI HUTAN — Hutan Dalam (Babi Hutan Liar • Sambiloto, Kecubung [!], Serai)"
+text = "Sarang Babi Hutan"
 horizontal_alignment = 1
 
 [node name="Landmark_RumpunBambuBg" type="ColorRect" parent="MapVisuals"]
-offset_left = 160.0
-offset_top = 1420.0
-offset_right = 1280.0
-offset_bottom = 2540.0
-color = Color(0.180392, 0.352941, 0.180392, 0.94)
+offset_left = 240.0
+offset_top = 1340.0
+offset_right = 1200.0
+offset_bottom = 1386.0
+color = Color(0, 0, 0, 0)
 
-[node name="BambooClump1" type="ColorRect" parent="MapVisuals/Landmark_RumpunBambuBg"]
+[node name="Label" type="Label" parent="MapVisuals/Landmark_RumpunBambuBg"]
 layout_mode = 0
-offset_left = 70.0
-offset_top = 120.0
-offset_right = 135.0
-offset_bottom = 290.0
-color = Color(0.32, 0.56, 0.25, 0.9)
-
-[node name="BambooClump2" type="ColorRect" parent="MapVisuals/Landmark_RumpunBambuBg"]
-layout_mode = 0
-offset_left = 940.0
-offset_top = 170.0
-offset_right = 1015.0
-offset_bottom = 350.0
-color = Color(0.32, 0.56, 0.25, 0.9)
-
-[node name="BambooClump3" type="ColorRect" parent="MapVisuals/Landmark_RumpunBambuBg"]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 770.0
-offset_right = 190.0
-offset_bottom = 960.0
-color = Color(0.32, 0.56, 0.25, 0.9)
-
-[node name="BambooLabel" type="Label" parent="MapVisuals/Landmark_RumpunBambuBg"]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 20.0
-offset_right = 1090.0
-offset_bottom = 56.0
+offset_right = 960.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.86, 1, 0.78, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.14, 0.05, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "(b) RUMPUN BAMBU LEBAT (Babi Hutan Liar • Jahe Merah, Daun Sirih, Kencur)"
+text = "Rumpun Bambu"
 horizontal_alignment = 1
 
 [node name="Landmark_TepiSungaiBg" type="ColorRect" parent="MapVisuals"]
-offset_left = 1900.0
-offset_top = 1280.0
-offset_right = 3080.0
-offset_bottom = 2660.0
-color = Color(0.172549, 0.368627, 0.286275, 0.94)
+offset_left = 2060.0
+offset_top = 1320.0
+offset_right = 2920.0
+offset_bottom = 1366.0
+color = Color(0, 0, 0, 0)
 
-[node name="RiverBankLabel" type="Label" parent="MapVisuals/Landmark_TepiSungaiBg"]
+[node name="Label" type="Label" parent="MapVisuals/Landmark_TepiSungaiBg"]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 18.0
-offset_right = 1160.0
-offset_bottom = 54.0
+offset_right = 860.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.82, 0.98, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.16, 0.22, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "(a) TEPI SUNGAI & JEMBATAN KAYU (Ular Berbisa • Temulawak, Pegagan, Meniran)"
+text = "Tepi Sungai Girah"
 horizontal_alignment = 1
 
-[node name="ForestRoadMainNS" type="ColorRect" parent="MapVisuals"]
-offset_left = 1524.0
-offset_top = 150.0
-offset_right = 1676.0
-offset_bottom = 2720.0
-color = Color(0.752941, 0.658824, 0.490196, 0.94)
-
-[node name="CorridorSafePlaque" type="Label" parent="MapVisuals"]
-offset_left = 1730.0
-offset_top = 2595.0
-offset_right = 2190.0
-offset_bottom = 2645.0
-theme_override_colors/font_color = Color(0.86, 1, 0.84, 0.96)
-theme_override_colors/font_outline_color = Color(0.06, 0.14, 0.06, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 13
-text = "← KORIDOR AMAN JALAN UTAMA
-(Tabib aman berjalan hingga Gerbang Stage 2)"
-horizontal_alignment = 0
-
-[node name="ForestRoadNorthEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 360.0
-offset_top = 980.0
-offset_right = 2880.0
-offset_bottom = 1060.0
-color = Color(0.678431, 0.576471, 0.423529, 0.9)
-
-[node name="ForestRoadSouthEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 360.0
-offset_top = 2050.0
-offset_right = 2880.0
-offset_bottom = 2130.0
-color = Color(0.678431, 0.576471, 0.423529, 0.9)
-
-[node name="ForestRoadWestLoop" type="ColorRect" parent="MapVisuals"]
-offset_left = 740.0
-offset_top = 1060.0
-offset_right = 816.0
-offset_bottom = 2050.0
-color = Color(0.678431, 0.576471, 0.423529, 0.88)
-
-[node name="ForestRoadEastLoop" type="ColorRect" parent="MapVisuals"]
-offset_left = 2710.0
-offset_top = 1060.0
-offset_right = 2786.0
-offset_bottom = 2050.0
-color = Color(0.678431, 0.576471, 0.423529, 0.88)
-
-[node name="ForestRoadNorthBridge" type="ColorRect" parent="MapVisuals"]
-offset_left = 2260.0
-offset_top = 1520.0
-offset_right = 2780.0
-offset_bottom = 1600.0
-color = Color(0.678431, 0.576471, 0.423529, 0.9)
-
-[node name="ForestRiverWater" type="ColorRect" parent="MapVisuals"]
-offset_left = 2420.0
-offset_top = 1280.0
-offset_right = 2550.0
-offset_bottom = 2682.0
-color = Color(0.180392, 0.482353, 0.74902, 1)
-
-[node name="ForestRiverShimmer" type="ColorRect" parent="MapVisuals"]
-offset_left = 2464.0
-offset_top = 1280.0
-offset_right = 2502.0
-offset_bottom = 2682.0
-color = Color(0.380392, 0.67451, 0.909804, 0.7)
-
 [node name="BridgeNorth" type="ColorRect" parent="MapVisuals"]
-offset_left = 2385.0
-offset_top = 1505.0
-offset_right = 2585.0
-offset_bottom = 1615.0
-color = Color(0.560784, 0.364706, 0.184314, 1)
-
-[node name="RailTop" type="ColorRect" parent="MapVisuals/BridgeNorth"]
-layout_mode = 0
-offset_right = 200.0
-offset_bottom = 10.0
-color = Color(0.36, 0.22, 0.1, 1)
-
-[node name="RailBot" type="ColorRect" parent="MapVisuals/BridgeNorth"]
-layout_mode = 0
-offset_top = 100.0
-offset_right = 200.0
-offset_bottom = 110.0
-color = Color(0.36, 0.22, 0.1, 1)
+offset_left = 2365.0
+offset_top = 1525.0
+offset_right = 2565.0
+offset_bottom = 1635.0
+color = Color(0, 0, 0, 0)
 
 [node name="Label" type="Label" parent="MapVisuals/BridgeNorth"]
 layout_mode = 0
@@ -299,30 +332,16 @@ theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
 theme_override_colors/font_outline_color = Color(0.16, 0.08, 0.03, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 12
-text = "Jembatan Kayu
-Utara"
+text = "Jembatan Utara"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BridgeSouth" type="ColorRect" parent="MapVisuals"]
-offset_left = 2385.0
-offset_top = 2035.0
-offset_right = 2585.0
-offset_bottom = 2145.0
-color = Color(0.560784, 0.364706, 0.184314, 1)
-
-[node name="RailTop" type="ColorRect" parent="MapVisuals/BridgeSouth"]
-layout_mode = 0
-offset_right = 200.0
-offset_bottom = 10.0
-color = Color(0.36, 0.22, 0.1, 1)
-
-[node name="RailBot" type="ColorRect" parent="MapVisuals/BridgeSouth"]
-layout_mode = 0
-offset_top = 100.0
-offset_right = 200.0
-offset_bottom = 110.0
-color = Color(0.36, 0.22, 0.1, 1)
+offset_left = 2365.0
+offset_top = 2055.0
+offset_right = 2565.0
+offset_bottom = 2165.0
+color = Color(0, 0, 0, 0)
 
 [node name="Label" type="Label" parent="MapVisuals/BridgeSouth"]
 layout_mode = 0
@@ -333,210 +352,7 @@ theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
 theme_override_colors/font_outline_color = Color(0.16, 0.08, 0.03, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 12
-text = "Jembatan Kayu
-Selatan"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SafeVillageBg" type="ColorRect" parent="MapVisuals"]
-offset_top = 2718.0
-offset_right = 3200.0
-offset_bottom = 4220.0
-color = Color(0.517647, 0.768627, 0.486275, 1)
-
-[node name="VillageRoadMainNS" type="ColorRect" parent="MapVisuals"]
-offset_left = 1524.0
-offset_top = 2718.0
-offset_right = 1676.0
-offset_bottom = 4060.0
-color = Color(0.831373, 0.745098, 0.572549, 0.94)
-
-[node name="VillageRoadNorthEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 420.0
-offset_top = 3020.0
-offset_right = 2780.0
-offset_bottom = 3100.0
-color = Color(0.831373, 0.745098, 0.572549, 0.92)
-
-[node name="VillageRoadSouthEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 420.0
-offset_top = 3640.0
-offset_right = 2780.0
-offset_bottom = 3720.0
-color = Color(0.831373, 0.745098, 0.572549, 0.92)
-
-[node name="VillageWestLane" type="ColorRect" parent="MapVisuals"]
-offset_left = 640.0
-offset_top = 3100.0
-offset_right = 716.0
-offset_bottom = 3640.0
-color = Color(0.831373, 0.745098, 0.572549, 0.88)
-
-[node name="VillageZoneTitle" type="Label" parent="MapVisuals"]
-offset_left = 1750.0
-offset_top = 2775.0
-offset_right = 2350.0
-offset_bottom = 2825.0
-theme_override_colors/font_color = Color(0.12, 0.25, 0.1, 1)
-theme_override_colors/font_outline_color = Color(0.92, 0.98, 0.88, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "ZONA AMAN — DESA PINGGIRAN GIRAH
-(Kuali Portabel [R] • Buku Lontar [L])"
-horizontal_alignment = 0
-
-[node name="House01Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 440.0
-offset_top = 3150.0
-offset_right = 620.0
-offset_bottom = 3260.0
-color = Color(0.46, 0.28, 0.15, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House01Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 170.0
-offset_bottom = 100.0
-color = Color(0.58, 0.35, 0.19, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House01Visual"]
-layout_mode = 0
-offset_right = 180.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Rumah Mbok Sari
-(Kebun Kunyit ←)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House02Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1140.0
-offset_top = 3140.0
-offset_right = 1320.0
-offset_bottom = 3250.0
-color = Color(0.46, 0.28, 0.15, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House02Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 170.0
-offset_bottom = 100.0
-color = Color(0.58, 0.35, 0.19, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House02Visual"]
-layout_mode = 0
-offset_right = 180.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Rumah Pak Kartono
-(Pasien Awal)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House03Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1860.0
-offset_top = 3150.0
-offset_right = 2040.0
-offset_bottom = 3260.0
-color = Color(0.46, 0.28, 0.15, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House03Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 170.0
-offset_bottom = 100.0
-color = Color(0.58, 0.35, 0.19, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House03Visual"]
-layout_mode = 0
-offset_right = 180.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Rumah Kang Jaka
-(Pasien Hutan Dalam)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House04Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 440.0
-offset_top = 3780.0
-offset_right = 620.0
-offset_bottom = 3890.0
-color = Color(0.46, 0.28, 0.15, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House04Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 170.0
-offset_bottom = 100.0
-color = Color(0.58, 0.35, 0.19, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House04Visual"]
-layout_mode = 0
-offset_right = 180.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Rumah Nyi Warni"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House05BalaiVisual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1140.0
-offset_top = 3780.0
-offset_right = 1350.0
-offset_bottom = 3900.0
-color = Color(0.42, 0.24, 0.12, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House05BalaiVisual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 200.0
-offset_bottom = 110.0
-color = Color(0.64, 0.4, 0.18, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House05BalaiVisual"]
-layout_mode = 0
-offset_right = 210.0
-offset_bottom = 120.0
-theme_override_colors/font_color = Color(1, 0.95, 0.78, 1)
-theme_override_font_sizes/font_size = 14
-text = "Balai Desa Girah
-(Posko Tabib Wira)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House06Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1860.0
-offset_top = 3780.0
-offset_right = 2040.0
-offset_bottom = 3890.0
-color = Color(0.46, 0.28, 0.15, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House06Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 170.0
-offset_bottom = 100.0
-color = Color(0.58, 0.35, 0.19, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House06Visual"]
-layout_mode = 0
-offset_right = 180.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Rumah Peramu Jamu
-(Pohon Asam Jawa ←)"
+text = "Jembatan Selatan"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -545,237 +361,421 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="TopWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(1600, -20)
+position = Vector2(1600, 155)
 shape = SubResource("RectangleShape2D_top")
 
 [node name="BottomWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(1600, 4240)
+position = Vector2(1600, 4085)
 shape = SubResource("RectangleShape2D_bottom")
 
 [node name="LeftWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(-20, 2110)
+position = Vector2(130, 2110)
 shape = SubResource("RectangleShape2D_left")
 
 [node name="RightWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(3220, 2110)
+position = Vector2(3070, 2110)
 shape = SubResource("RectangleShape2D_right")
+
+[node name="NorthGateWingLeft" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1410, 218)
+shape = SubResource("RectangleShape2D_ngate_wing")
+
+[node name="NorthGateWingRight" type="CollisionShape2D" parent="WorldBoundaries"]
+position = Vector2(1790, 218)
+shape = SubResource("RectangleShape2D_ngate_wing")
+
+[node name="VillageFenceCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FenceSeg01" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(185.6, 2705)
+rotation = -0.0666
+shape = SubResource("RectangleShape2D_fence_01")
+
+[node name="FenceSeg02" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(336.8, 2694.4)
+rotation = -0.0728
+shape = SubResource("RectangleShape2D_fence_02")
+
+[node name="FenceSeg03" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(487.9, 2682)
+rotation = -0.0910
+shape = SubResource("RectangleShape2D_fence_03")
+
+[node name="FenceSeg04" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(638.7, 2667.2)
+rotation = -0.1040
+shape = SubResource("RectangleShape2D_fence_04")
+
+[node name="FenceSeg05" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(789.5, 2652)
+rotation = -0.0977
+shape = SubResource("RectangleShape2D_fence_05")
+
+[node name="FenceSeg06" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(940.4, 2638.3)
+rotation = -0.0825
+shape = SubResource("RectangleShape2D_fence_06")
+
+[node name="FenceSeg07" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1091.5, 2626.7)
+rotation = -0.0717
+shape = SubResource("RectangleShape2D_fence_07")
+
+[node name="FenceSeg08" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1242.8, 2617.5)
+rotation = -0.0496
+shape = SubResource("RectangleShape2D_fence_08")
+
+[node name="FenceSeg09" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1394.2, 2611.9)
+rotation = -0.0245
+shape = SubResource("RectangleShape2D_fence_09")
+
+[node name="FenceSeg10" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1803.8, 2614.6)
+rotation = 0.0627
+shape = SubResource("RectangleShape2D_fence_10")
+
+[node name="FenceSeg11" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1950.2, 2633.1)
+rotation = 0.1882
+shape = SubResource("RectangleShape2D_fence_11")
+
+[node name="FenceSeg12" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2091.2, 2674.5)
+rotation = 0.3834
+shape = SubResource("RectangleShape2D_fence_12")
+
+[node name="FenceSeg13" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2215.4, 2750)
+rotation = 0.7095
+shape = SubResource("RectangleShape2D_fence_13")
+
+[node name="FenceSeg14" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2307.2, 2862)
+rotation = 1.0581
+shape = SubResource("RectangleShape2D_fence_14")
+
+[node name="FenceSeg15" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2363.9, 2997.3)
+rotation = 1.2898
+shape = SubResource("RectangleShape2D_fence_15")
+
+[node name="FenceSeg16" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2394.4, 3141.5)
+rotation = 1.4343
+shape = SubResource("RectangleShape2D_fence_16")
+
+[node name="FenceSeg17" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2406.8, 3288.7)
+rotation = 1.5402
+shape = SubResource("RectangleShape2D_fence_17")
+
+[node name="FenceSeg18" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2404.4, 3436.4)
+rotation = 1.6333
+shape = SubResource("RectangleShape2D_fence_18")
+
+[node name="FenceSeg19" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2387.9, 3583.2)
+rotation = 1.7325
+shape = SubResource("RectangleShape2D_fence_19")
+
+[node name="FenceSeg20" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2356.7, 3727.6)
+rotation = 1.8348
+shape = SubResource("RectangleShape2D_fence_20")
+
+[node name="FenceSeg21" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2306.1, 3865.7)
+rotation = 2.0091
+shape = SubResource("RectangleShape2D_fence_21")
+
+[node name="FenceSeg22" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2229.9, 3991.2)
+rotation = 2.2234
+shape = SubResource("RectangleShape2D_fence_22")
+
+[node name="FenceSeg23" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(2114.6, 4051.6)
+rotation = 3.1190
+shape = SubResource("RectangleShape2D_fence_23")
+
+[node name="FenceSeg24" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1973.8, 4054.6)
+rotation = 3.1212
+shape = SubResource("RectangleShape2D_fence_24")
+
+[node name="FenceSeg25" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1832.9, 4057)
+rotation = 3.1279
+shape = SubResource("RectangleShape2D_fence_25")
+
+[node name="FenceSeg26" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1692.1, 4057.9)
+rotation = -3.1401
+shape = SubResource("RectangleShape2D_fence_26")
+
+[node name="FenceSeg27" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1551.3, 4057.2)
+rotation = -3.1330
+shape = SubResource("RectangleShape2D_fence_27")
+
+[node name="FenceSeg28" type="CollisionShape2D" parent="VillageFenceCollision"]
+position = Vector2(1410.4, 4055.8)
+rotation = -3.1306
+shape = SubResource("RectangleShape2D_fence_28")
 
 [node name="ForestRiverCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
 
-[node name="RiverNorthSeg" type="CollisionShape2D" parent="ForestRiverCollision"]
-position = Vector2(2485, 1392.5)
-shape = SubResource("RectangleShape2D_river_n")
+[node name="RiverSeg01" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(3586.7, 440.8)
+rotation = 2.6343
+shape = SubResource("RectangleShape2D_river_01")
 
-[node name="RiverMidSeg" type="CollisionShape2D" parent="ForestRiverCollision"]
-position = Vector2(2485, 1825)
-shape = SubResource("RectangleShape2D_river_m")
+[node name="RiverSeg02" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(3441.2, 524.3)
+rotation = 2.6060
+shape = SubResource("RectangleShape2D_river_02")
 
-[node name="RiverSouthSeg" type="CollisionShape2D" parent="ForestRiverCollision"]
-position = Vector2(2485, 2412.5)
-shape = SubResource("RectangleShape2D_river_s")
+[node name="RiverSeg03" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(3300.3, 615.3)
+rotation = 2.5310
+shape = SubResource("RectangleShape2D_river_03")
+
+[node name="RiverSeg04" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(3166.9, 716.8)
+rotation = 2.4507
+shape = SubResource("RectangleShape2D_river_04")
+
+[node name="RiverSeg05" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(3040.9, 827.5)
+rotation = 2.3916
+shape = SubResource("RectangleShape2D_river_05")
+
+[node name="RiverSeg06" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2915.4, 938.8)
+rotation = 2.4398
+shape = SubResource("RectangleShape2D_river_06")
+
+[node name="RiverSeg07" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2786.7, 1046.5)
+rotation = 2.4502
+shape = SubResource("RectangleShape2D_river_07")
+
+[node name="RiverSeg08" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2661.8, 1158.3)
+rotation = 2.3726
+shape = SubResource("RectangleShape2D_river_08")
+
+[node name="RiverSeg09" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2552.9, 1284.5)
+rotation = 2.1928
+shape = SubResource("RectangleShape2D_river_09")
+
+[node name="RiverSeg10" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2484.6, 1433.7)
+rotation = 1.8075
+shape = SubResource("RectangleShape2D_river_10")
+
+[node name="RiverSeg11" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2466.5, 1745)
+rotation = 1.5560
+shape = SubResource("RectangleShape2D_river_11")
+
+[node name="RiverSeg12" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2466.5, 1945)
+rotation = 1.5856
+shape = SubResource("RectangleShape2D_river_12")
+
+[node name="RiverSeg13" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2477.6, 2258.9)
+rotation = 1.4213
+shape = SubResource("RectangleShape2D_river_13")
+
+[node name="RiverSeg14" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2509.5, 2425.3)
+rotation = 1.3413
+shape = SubResource("RectangleShape2D_river_14")
+
+[node name="RiverSeg15" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2557, 2587.9)
+rotation = 1.2324
+shape = SubResource("RectangleShape2D_river_15")
+
+[node name="RiverSeg16" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2610.2, 2748.9)
+rotation = 1.2714
+shape = SubResource("RectangleShape2D_river_16")
+
+[node name="RiverSeg17" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2656.1, 2912.1)
+rotation = 1.3215
+shape = SubResource("RectangleShape2D_river_17")
+
+[node name="RiverSeg18" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2685.6, 3078.6)
+rotation = 1.4692
+shape = SubResource("RectangleShape2D_river_18")
+
+[node name="RiverSeg19" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2690.6, 3247.5)
+rotation = 1.6138
+shape = SubResource("RectangleShape2D_river_19")
+
+[node name="RiverSeg20" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2671.8, 3415.6)
+rotation = 1.7505
+shape = SubResource("RectangleShape2D_river_20")
+
+[node name="RiverSeg21" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2630, 3579.4)
+rotation = 1.8902
+shape = SubResource("RectangleShape2D_river_21")
+
+[node name="RiverSeg22" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2574.7, 3739.8)
+rotation = 1.9156
+shape = SubResource("RectangleShape2D_river_22")
+
+[node name="RiverSeg23" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2515.9, 3898.9)
+rotation = 1.9339
+shape = SubResource("RectangleShape2D_river_23")
+
+[node name="RiverSeg24" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2461.1, 4059.4)
+rotation = 1.8665
+shape = SubResource("RectangleShape2D_river_24")
+
+[node name="RiverSeg25" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2416.8, 4223)
+rotation = 1.8029
+shape = SubResource("RectangleShape2D_river_25")
+
+[node name="RiverSeg26" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2381.8, 4389)
+rotation = 1.7554
+shape = SubResource("RectangleShape2D_river_26")
+
+[node name="RiverSeg27" type="CollisionShape2D" parent="ForestRiverCollision"]
+position = Vector2(2353.1, 4556.2)
+rotation = 1.7258
+shape = SubResource("RectangleShape2D_river_27")
 
 [node name="VillageHousesCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
 
 [node name="House01Col" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(530, 3205)
+position = Vector2(560, 3185)
 shape = SubResource("RectangleShape2D_house_std")
 
 [node name="House02Col" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(1230, 3195)
+position = Vector2(1060, 2845)
 shape = SubResource("RectangleShape2D_house_std")
 
 [node name="House03Col" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(1950, 3205)
+position = Vector2(1970, 3165)
 shape = SubResource("RectangleShape2D_house_std")
 
 [node name="House04Col" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(530, 3835)
+position = Vector2(620, 3585)
 shape = SubResource("RectangleShape2D_house_std")
 
-[node name="House05BalaiCol" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(1245, 3840)
+[node name="House05Col" type="CollisionShape2D" parent="VillageHousesCollision"]
+position = Vector2(1260, 3855)
 shape = SubResource("RectangleShape2D_house_balai")
 
 [node name="House06Col" type="CollisionShape2D" parent="VillageHousesCollision"]
-position = Vector2(1950, 3835)
+position = Vector2(1970, 3585)
 shape = SubResource("RectangleShape2D_house_std")
 
+[node name="WellCol" type="CollisionShape2D" parent="VillageHousesCollision"]
+position = Vector2(1260, 3336)
+shape = SubResource("CircleShape2D_well")
+
 [node name="FogBarrier" type="StaticBody2D" parent="."]
-position = Vector2(1600, 2700)
+position = Vector2(1600, 2610)
 collision_layer = 2
 collision_mask = 0
 
-[node name="BorderLeftOuter" type="ColorRect" parent="FogBarrier"]
-offset_left = -1600.0
-offset_top = -16.0
-offset_right = -84.0
-offset_bottom = 16.0
-color = Color(0.45, 0.2, 0.14, 0.82)
-
-[node name="BorderLeftCore" type="ColorRect" parent="FogBarrier"]
-offset_left = -1600.0
-offset_top = -4.0
-offset_right = -84.0
-offset_bottom = 4.0
-color = Color(0.92, 0.44, 0.24, 0.9)
-
-[node name="BorderRightOuter" type="ColorRect" parent="FogBarrier"]
-offset_left = 84.0
-offset_top = -16.0
-offset_right = 1600.0
-offset_bottom = 16.0
-color = Color(0.45, 0.2, 0.14, 0.82)
-
-[node name="BorderRightCore" type="ColorRect" parent="FogBarrier"]
-offset_left = 84.0
-offset_top = -4.0
-offset_right = 1600.0
-offset_bottom = 4.0
-color = Color(0.92, 0.44, 0.24, 0.9)
-
-[node name="CorridorEdgeLeft" type="ColorRect" parent="FogBarrier"]
-offset_left = -92.0
-offset_top = -2700.0
-offset_right = -82.0
-offset_bottom = 4.0
-color = Color(0.86, 0.48, 0.22, 0.85)
-
-[node name="CorridorEdgeRight" type="ColorRect" parent="FogBarrier"]
-offset_left = 82.0
-offset_top = -2700.0
-offset_right = 92.0
-offset_bottom = 4.0
-color = Color(0.86, 0.48, 0.22, 0.85)
-
-[node name="BorderLabelLeft" type="Label" parent="FogBarrier"]
-offset_left = -840.0
-offset_top = -13.0
-offset_right = -300.0
-offset_bottom = 13.0
-theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 13
-text = "BATAS HUTAN LIAR (Barat • Khusus Mpu Bahula)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BorderLabelRight" type="Label" parent="FogBarrier"]
-offset_left = 300.0
-offset_top = -13.0
-offset_right = 840.0
-offset_bottom = 13.0
-theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 13
-text = "BATAS HUTAN LIAR (Timur • Khusus Mpu Bahula)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="VillageBorderLeft" type="CollisionShape2D" parent="FogBarrier"]
-position = Vector2(-844, 0)
-shape = SubResource("RectangleShape2D_border_h")
-
-[node name="VillageBorderRight" type="CollisionShape2D" parent="FogBarrier"]
-position = Vector2(844, 0)
-shape = SubResource("RectangleShape2D_border_h")
-
-[node name="CorridorWallLeft" type="CollisionShape2D" parent="FogBarrier"]
-position = Vector2(-100, -1350)
-shape = SubResource("RectangleShape2D_corridor_v")
-
-[node name="CorridorWallRight" type="CollisionShape2D" parent="FogBarrier"]
-position = Vector2(100, -1350)
-shape = SubResource("RectangleShape2D_corridor_v")
+[node name="VillageGateBlocker" type="CollisionShape2D" parent="FogBarrier"]
+position = Vector2(0, 0)
+shape = SubResource("RectangleShape2D_gate_fog")
 
 [node name="FogWarningZone" type="Area2D" parent="FogBarrier"]
 collision_layer = 0
 collision_mask = 4
 
-[node name="WarnBorderLeft" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
-position = Vector2(-844, 26)
-shape = SubResource("RectangleShape2D_warn_h")
-
-[node name="WarnBorderRight" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
-position = Vector2(844, 26)
-shape = SubResource("RectangleShape2D_warn_h")
-
-[node name="WarnCorridorLeft" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
-position = Vector2(-81, -1350)
-shape = SubResource("RectangleShape2D_warn_v")
-
-[node name="WarnCorridorRight" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
-position = Vector2(81, -1350)
-shape = SubResource("RectangleShape2D_warn_v")
+[node name="WarnGate" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
+position = Vector2(0, 26)
+shape = SubResource("RectangleShape2D_gate_warn")
 
 [node name="NorthGate" parent="." instance=ExtResource("8_gate")]
-position = Vector2(1600, 145)
+position = Vector2(1600, 225)
+target_stage_label = "STAGE 2"
+target_stage_name = "Hutan Bambu & Sendang Hulu"
+current_region_name = "Dukuh Wates"
 
 [node name="Signposts" type="Node2D" parent="."]
 
 [node name="Sign01_BalaiDesa" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(1460, 3590)
-sign_title = "Papan Balai Desa Girah"
-short_label = "↑ Jalan Utama ke Stage 2
-← Pak Kartono & Mbok Sari
-Tahan [Shift] untuk Sprint!"
-detail_text = "Starter Pack Anda (Kunyit x2, Asam Jawa x2) cukup untuk 2 dosis obat Pak Kartono di barat laut Balai Desa! Jalan setapak utama ke utara aman bagi Tabib hingga Gerbang Stage 2, sedangkan semak hutan di kiri/kanan khusus Mpu Bahula [Tab]."
+position = Vector2(1425, 3600)
+sign_title = "Papan Balai Dukuh Wates"
+short_label = "↗ Gerbang Dukuh"
+detail_text = "Selamat datang di Dukuh Wates (perbatasan luar wilayah Girah). Bekal awal Anda (Kunyit x2, Asam Jawa x2) cukup untuk mengobati Pak Kartono di utara lingkaran dusun! Tekan [R] untuk Kuali Portabel dan [Tab] mengutus Mpu Bahula ke hutan."
 
 [node name="Sign02_PerbatasanHutan" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(1410, 2795)
-sign_title = "Papan Gerbang Koridor Hutan"
-short_label = "↑ Koridor Aman Jalan Utama
-Luar Jalan = Hutan Liar [Tab]"
-detail_text = "Jalan setapak utama lurus ke utara aman dilewati Tabib hingga Gerbang Stage 2 dan tidak bisa dimasuki hewan buas. Untuk masuk ke semak & landmark hutan di kiri/kanan jalan, tekan [Tab] mengutus Mpu Bahula!"
+position = Vector2(1465, 2725)
+sign_title = "Papan Gerbang Dukuh Wates"
+short_label = "↑ Hutan Perbatasan [Tab]"
+detail_text = "Pagar kayu ini melindungi Dukuh Wates dari hewan buas. Selama wabah aktif, hanya Mpu Bahula [Tab] yang dapat melintasi gerbang ke hutan. Setelah 4/4 warga sembuh, gerbang terbuka menuju Stage 2 (Hutan Bambu & Sendang Hulu)!"
 
 [node name="Sign03_SimpangHutanSelatan" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(1556, 2005)
-sign_title = "Papan Persimpangan Hutan Selatan"
-short_label = "↑ Hutan Dalam & Stage 2
-← Rumpun Bambu | Tepi Sungai →"
-detail_text = "BARAT (luar jalan): Rumpun Bambu Lebat (Jahe Merah, Daun Sirih, Kencur — dijaga Babi Hutan Liar). TIMUR (luar jalan): Tepi Sungai & 2 Jembatan Kayu (Temulawak, Pegagan, Meniran — dijaga Ular Berbisa). Tekan [Tab] untuk mengutus Mpu Bahula!"
+position = Vector2(1600, 2060)
+sign_title = "Papan Simpang Hutan Selatan"
+short_label = "← Bambu • Sungai →"
+detail_text = "BARAT: Rumpun Bambu Lebat (Jahe Merah, Daun Sirih, Kencur — dijaga Babi Hutan). TIMUR: Tepi Sungai & 2 Jembatan Kayu dari arah Sendang Hulu (Temulawak, Pegagan, Meniran — dijaga Ular Berbisa)."
 
 [node name="Sign04_SimpangHutanUtara" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(1556, 935)
-sign_title = "Papan Persimpangan Hutan Dalam"
-short_label = "↑ Gerbang Stage 2
-← Reruntuhan | Sarang Babi →"
-detail_text = "BARAT (luar jalan): Reruntuhan Batu Tua (Sambiloto, Akar Alang-Alang, Melati — dijaga Ular Berbisa). TIMUR (luar jalan): Sarang Babi Hutan (Sambiloto, Kecubung [! TOKSIK], Serai — dijaga Babi Hutan Liar). Lurus utara: Gerbang Stage 2."
+position = Vector2(1460, 760)
+sign_title = "Papan Simpang Hutan Dalam"
+short_label = "← Reruntuhan • Sarang →"
+detail_text = "BARAT: Reruntuhan Batu Tua (Sambiloto, Akar Alang-Alang, Melati — dijaga Ular Berbisa). TIMUR: Sarang Babi Hutan (Sambiloto, Kecubung [! TOKSIK], Serai — dijaga Babi Hutan). Lurus utara: Gerbang ke Hutan Bambu & Sendang Hulu (Stage 2)."
 
 [node name="Sign05_JembatanSungai" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(2320, 2170)
-sign_title = "Papan Jembatan Kayu Hutan"
-short_label = "→ Jembatan Kayu Selatan
-Pegagan & Meniran di Seberang"
-detail_text = "Seberangi jembatan kayu ini untuk memetik Meniran dan Pegagan di tepi timur sungai, atau naik ke utara menuju Sarang Babi Hutan. Waspadai Ular Berbisa yang lincah!"
+position = Vector2(2260, 2215)
+sign_title = "Papan Jembatan Sungai Hulu"
+short_label = "→ Seberang Sungai"
+detail_text = "Sungai ini mengalir turun dari Sendang Hulu di utara! Seberangi Jembatan Selatan untuk memetik Meniran & Pegagan di tepi timur, lalu kembali lewat Jembatan Utara menuju Sarang Babi Hutan."
 
 [node name="Patients" type="Node2D" parent="."]
 
 [node name="Patient01_Kartono" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(1380, 3540)
+position = Vector2(1080, 2975)
 patient_id = "patient_1"
 patient_name = "Pak Kartono"
 initial_symptoms = PackedStringArray("demam_panas", "mual_perut")
 
 [node name="Patient02_Sari" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(690, 3340)
+position = Vector2(660, 3315)
 patient_id = "patient_2"
 patient_name = "Mbok Sari"
 initial_symptoms = PackedStringArray("batuk_kabut", "luka_ruam")
 
 [node name="Patient03_Warni" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(710, 3940)
+position = Vector2(730, 3720)
 patient_id = "patient_3"
 patient_name = "Nyi Warni"
 initial_symptoms = PackedStringArray("menggigil_beku", "bengkak_sendi")
 
 [node name="Patient04_Jaka" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(2080, 3360)
+position = Vector2(1860, 3310)
 patient_id = "patient_4"
 patient_name = "Kang Jaka"
 initial_symptoms = PackedStringArray("demam_panas", "racun_darah", "igau_resah")
@@ -783,112 +783,140 @@ initial_symptoms = PackedStringArray("demam_panas", "racun_darah", "igau_resah")
 [node name="Herbs" type="Node2D" parent="."]
 
 [node name="Herb01_KunyitDesa" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(340, 3270)
+position = Vector2(410, 3310)
 herb_id = "kunyit"
+ready_texture = ExtResource("herb_kunyit_siap")
+harvested_texture = ExtResource("herb_kunyit_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = false
 
 [node name="Herb02_AsamJawaDesa" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1760, 3920)
+position = Vector2(1805, 3695)
 herb_id = "asam_jawa"
+ready_texture = ExtResource("herb_asam_jawa_siap")
+harvested_texture = ExtResource("herb_asam_jawa_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = false
 
 [node name="Herb03_TemulawakSungai" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2260, 1460)
+position = Vector2(2220, 1490)
 herb_id = "temulawak"
+ready_texture = ExtResource("herb_temulawak_siap")
+harvested_texture = ExtResource("herb_temulawak_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb04_PegaganSungai" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2830, 1560)
+position = Vector2(2790, 1620)
 herb_id = "pegagan"
+ready_texture = ExtResource("herb_pegagan_siap")
+harvested_texture = ExtResource("herb_pegagan_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb05_MeniranSungai" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2840, 2140)
+position = Vector2(2790, 2060)
 herb_id = "meniran"
+ready_texture = ExtResource("herb_meniran_siap")
+harvested_texture = ExtResource("herb_meniran_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb06_JaheMerahBambu" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(380, 1660)
+position = Vector2(460, 1640)
 herb_id = "jahe_merah"
+ready_texture = ExtResource("herb_jahe_merah_siap")
+harvested_texture = ExtResource("herb_jahe_merah_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb07_DaunSirihBambu" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(940, 1690)
+position = Vector2(1040, 1720)
 herb_id = "daun_sirih"
+ready_texture = ExtResource("herb_daun_sirih_siap")
+harvested_texture = ExtResource("herb_daun_sirih_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb08_KencurBambu" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(510, 2380)
+position = Vector2(540, 2240)
 herb_id = "kencur"
+ready_texture = ExtResource("herb_kencur_siap")
+harvested_texture = ExtResource("herb_kencur_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb09_AkarAlangReruntuhan" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(410, 430)
+position = Vector2(400, 560)
 herb_id = "akar_alang_alang"
+ready_texture = ExtResource("herb_akar_alang_alang_siap")
+harvested_texture = ExtResource("herb_akar_alang_alang_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb10_SambilotoReruntuhan" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(820, 470)
+position = Vector2(920, 520)
 herb_id = "sambiloto"
+ready_texture = ExtResource("herb_sambiloto_siap")
+harvested_texture = ExtResource("herb_sambiloto_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb11_MelatiReruntuhan" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(610, 860)
+position = Vector2(610, 920)
 herb_id = "bunga_melati"
+ready_texture = ExtResource("herb_bunga_melati_siap")
+harvested_texture = ExtResource("herb_bunga_melati_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb12_SambilotoSarang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2450, 410)
+position = Vector2(2340, 580)
 herb_id = "sambiloto"
+ready_texture = ExtResource("herb_sambiloto_siap")
+harvested_texture = ExtResource("herb_sambiloto_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb13_KecubungSarang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2840, 470)
+position = Vector2(2760, 620)
 herb_id = "biji_kecubung"
+ready_texture = ExtResource("herb_biji_kecubung_siap")
+harvested_texture = ExtResource("herb_biji_kecubung_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = true
 
 [node name="Herb14_SeraiSarang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2180, 860)
+position = Vector2(2120, 920)
 herb_id = "serai_wangi"
+ready_texture = ExtResource("herb_serai_wangi_siap")
+harvested_texture = ExtResource("herb_serai_wangi_dipanen")
 harvest_amount = 2
 respawn_time = 90.0
 min_respawn_player_distance = 450.0
@@ -897,68 +925,76 @@ is_danger_zone = true
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Boar01_BambuUtara" parent="Enemies" instance=ExtResource("6_boar")]
-position = Vector2(590, 1790)
+position = Vector2(560, 1780)
 enemy_name = "Babi Hutan Liar"
 max_hp = 50
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Boar02_BambuSelatan" parent="Enemies" instance=ExtResource("6_boar")]
-position = Vector2(960, 2320)
+position = Vector2(1020, 2220)
 enemy_name = "Babi Hutan Liar"
 max_hp = 50
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Boar03_SarangBarat" parent="Enemies" instance=ExtResource("6_boar")]
-position = Vector2(2290, 560)
+position = Vector2(2210, 740)
 enemy_name = "Babi Hutan Liar"
 max_hp = 55
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Boar04_SarangTimur" parent="Enemies" instance=ExtResource("6_boar")]
-position = Vector2(2720, 720)
+position = Vector2(2620, 780)
 enemy_name = "Babi Hutan Liar"
 max_hp = 55
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Snake01_SungaiBarat" parent="Enemies" instance=ExtResource("7_snake")]
-position = Vector2(2200, 1840)
+position = Vector2(2180, 1860)
 enemy_name = "Ular Berbisa"
 max_hp = 28
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Snake02_SungaiTimur" parent="Enemies" instance=ExtResource("7_snake")]
-position = Vector2(2780, 1820)
+position = Vector2(2780, 1840)
 enemy_name = "Ular Berbisa"
 max_hp = 28
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Snake03_ReruntuhanUtara" parent="Enemies" instance=ExtResource("7_snake")]
-position = Vector2(550, 580)
+position = Vector2(640, 540)
 enemy_name = "Ular Berbisa"
 max_hp = 30
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Snake04_ReruntuhanSelatan" parent="Enemies" instance=ExtResource("7_snake")]
-position = Vector2(960, 740)
+position = Vector2(980, 820)
 enemy_name = "Ular Berbisa"
 max_hp = 30
-danger_zone_max_y = 2665.0
+danger_zone_max_y = 2585.0
 
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
-position = Vector2(1600, 3680)
+position = Vector2(1260, 3645)
 
 [node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
-position = Vector2(1528, 3688)
+position = Vector2(1185, 3660)
+
+[node name="LingkunganGirah" parent="Entities" instance=ExtResource("15_lingkungan")]
 
 [node name="QuestPointer" parent="." instance=ExtResource("10_ptr")]
+use_lontar_style = true
 
 [node name="ProxyCamera2D" parent="." instance=ExtResource("11_cam")]
-position = Vector2(1600, 3680)
+position = Vector2(1260, 3645)
 
 [node name="GameHUD" parent="." instance=ExtResource("12_hud")]
+use_lontar_style = true
 
 [node name="AlchemyTableUI" parent="." instance=ExtResource("13_alchemy_ui")]
+use_lontar_style = true
 
 [node name="LontarUsadaUI" parent="." instance=ExtResource("14_lontar_ui")]
+use_lontar_style = true
+
+[node name="AudioGirah" parent="." instance=ExtResource("16_audio")]
