@@ -1,4 +1,4 @@
-[gd_scene load_steps=111 format=3]
+[gd_scene load_steps=125 format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/Stage02_HutanSendang.gd" id="1_stage2"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
@@ -86,11 +86,14 @@ size = Vector2(196, 114)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_alchemy_col"]
 size = Vector2(124, 62)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_pillar"]
+size = Vector2(70, 56)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_fog"]
-size = Vector2(168, 42)
+size = Vector2(184, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_warn"]
-size = Vector2(188, 34)
+size = Vector2(190, 44)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_sendang_hulu"]
 radius = 180.0
@@ -211,6 +214,58 @@ size = Vector2(219.9, 92)
 [sub_resource type="RectangleShape2D" id="StreamSeg_21"]
 size = Vector2(219.9, 92)
 
+[sub_resource type="CapsuleShape2D" id="StoneCol_01"]
+radius = 20.2
+height = 77.3
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_02"]
+radius = 22
+height = 84
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_03"]
+radius = 18.7
+height = 71.4
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_04"]
+radius = 20.9
+height = 79.8
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_05"]
+radius = 21.1
+height = 80.6
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_06"]
+radius = 22.4
+height = 85.7
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_07"]
+radius = 19.4
+height = 73.9
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_01"]
+radius = 22.1
+height = 141.7
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_02"]
+radius = 22.1
+height = 141.7
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_03"]
+radius = 18.7
+height = 120.1
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_04"]
+radius = 19.7
+height = 126.3
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_05"]
+radius = 20.2
+height = 129.4
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_06"]
+radius = 18.2
+height = 117
+
 [node name="Stage02_HutanSendang" type="Node2D"]
 script = ExtResource("1_stage2")
 
@@ -277,6 +332,12 @@ shape = SubResource("RectangleShape2D_ngate_wing")
 [node name="NorthGateWingR" type="CollisionShape2D" parent="WorldBounds"]
 position = Vector2(1790, 218)
 shape = SubResource("RectangleShape2D_ngate_wing")
+[node name="SouthGatePillarL" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1492, 4050)
+shape = SubResource("RectangleShape2D_gate_pillar")
+[node name="SouthGatePillarR" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1708, 4050)
+shape = SubResource("RectangleShape2D_gate_pillar")
 
 [node name="BambooFenceCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
@@ -345,6 +406,68 @@ shape = SubResource("FenceSeg_15")
 position = Vector2(2742.2, 2567.3)
 rotation = 0.0983
 shape = SubResource("FenceSeg_16")
+[node name="GatePillarLeft" type="CollisionShape2D" parent="BambooFenceCollision"]
+position = Vector2(1492, 2480)
+shape = SubResource("RectangleShape2D_gate_pillar")
+[node name="GatePillarRight" type="CollisionShape2D" parent="BambooFenceCollision"]
+position = Vector2(1708, 2480)
+shape = SubResource("RectangleShape2D_gate_pillar")
+
+[node name="RocksAndRuinsCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="BatuSendangCol01" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2315, 2995.3)
+rotation = 1.5708
+shape = SubResource("StoneCol_01")
+[node name="BatuSendangCol02" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2710, 3019)
+rotation = 1.5708
+shape = SubResource("StoneCol_02")
+[node name="BatuSendangCol03" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2355, 3316.4)
+rotation = 1.5708
+shape = SubResource("StoneCol_03")
+[node name="BatuSendangCol04" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2695, 3309.8)
+rotation = 1.5708
+shape = SubResource("StoneCol_04")
+[node name="BatuSendangCol05" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2370, 844.6)
+rotation = 1.5708
+shape = SubResource("StoneCol_05")
+[node name="BatuSendangCol06" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2755, 848.7)
+rotation = 1.5708
+shape = SubResource("StoneCol_06")
+[node name="BatuSendangCol07" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2425, 1100.9)
+rotation = 1.5708
+shape = SubResource("StoneCol_07")
+[node name="ReruntuhanCol01" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1340, 354.5)
+rotation = 1.5708
+shape = SubResource("RuinCol_01")
+[node name="ReruntuhanCol02" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1860, 359.5)
+rotation = 1.5708
+shape = SubResource("RuinCol_02")
+[node name="ReruntuhanCol03" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1240, 515.3)
+rotation = 1.5708
+shape = SubResource("RuinCol_03")
+[node name="ReruntuhanCol04" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1960, 500.1)
+rotation = 1.5708
+shape = SubResource("RuinCol_04")
+[node name="ReruntuhanCol05" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2340, 735)
+rotation = 1.5708
+shape = SubResource("RuinCol_05")
+[node name="ReruntuhanCol06" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1760, 855.4)
+rotation = 1.5708
+shape = SubResource("RuinCol_06")
 
 [node name="WaterCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
@@ -461,7 +584,7 @@ shape = SubResource("RectangleShape2D_tenda")
 position = Vector2(2020, 3030)
 shape = SubResource("RectangleShape2D_pendapa")
 [node name="AlchemyTableCol" type="CollisionShape2D" parent="PoskoBuildingsCollision"]
-position = Vector2(1600, 3475)
+position = Vector2(1815, 3340)
 shape = SubResource("RectangleShape2D_alchemy_col")
 
 [node name="FogBarrier" type="StaticBody2D" parent="."]
@@ -478,7 +601,7 @@ position = Vector2(0, 26)
 shape = SubResource("RectangleShape2D_gate_warn")
 
 [node name="AlchemyStation" parent="." instance=ExtResource("12_station")]
-position = Vector2(1600, 3475)
+position = Vector2(1815, 3340)
 
 [node name="NorthGate" parent="." instance=ExtResource("8_gate")]
 position = Vector2(1600, 225)
@@ -488,10 +611,10 @@ current_region_name = "Hutan Bambu & Sendang Hulu"
 
 [node name="Signposts" type="Node2D" parent="."]
 [node name="Sign01_PoskoPengungsi" parent="Signposts" instance=ExtResource("9_sign")]
-position = Vector2(1450, 3620)
+position = Vector2(1455, 3560)
 sign_title = "Papan Posko Pengungsi Girah"
-short_label = "↑ Meja Alkimia & Posko"
-detail_text = "Posko ini menampung 5 pengungsi dari Desa Girah di tepi Sendang Hulu (sumber sungai Dukuh Wates). Gunakan Meja Alkimia Posko [E] untuk menjeda Wabah (0%) saat meracik!"
+short_label = "↗ Meja Tabib Posko"
+detail_text = "Posko ini menampung 5 pengungsi dari Desa Girah di tepi Sendang Hulu. Di ceruk timur tersedia Meja Tabib Posko [E] yang menjeda Wabah penuh (0%) saat meracik!"
 
 [node name="Sign02_GerbangPosko" parent="Signposts" instance=ExtResource("9_sign")]
 position = Vector2(1465, 2600)
@@ -775,10 +898,10 @@ danger_zone_max_y = 2440.0
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
-position = Vector2(1600, 3760)
+position = Vector2(1600, 3620)
 
 [node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
-position = Vector2(1520, 3775)
+position = Vector2(1520, 3640)
 
 [node name="LingkunganSendang" parent="Entities" instance=ExtResource("16_lingkungan")]
 
@@ -786,7 +909,7 @@ position = Vector2(1520, 3775)
 use_lontar_style = true
 
 [node name="ProxyCamera2D" parent="." instance=ExtResource("11_cam")]
-position = Vector2(1600, 3760)
+position = Vector2(1600, 3620)
 
 [node name="GameHUD" parent="." instance=ExtResource("13_hud")]
 use_lontar_style = true

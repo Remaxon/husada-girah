@@ -38,6 +38,7 @@ var _seal_counter_label: Label
 
 var _score_label: Label
 var _streak_label: Label
+var _streak_badge: PanelContainer
 var _seal_hud_btn: Button
 var _seal_mission_strip: PanelContainer
 var _seal_strip_badges: Array[PanelContainer] = []
@@ -169,6 +170,7 @@ func _connect_signals() -> void:
 	EventBus.bahula_hp_changed.connect(_on_bahula_hp_changed)
 	EventBus.bahula_dash_cooldown_updated.connect(_on_dash_cd_updated)
 	EventBus.bahula_retreat_cooldown_updated.connect(_on_retreat_cd_updated)
+	EventBus.stage_reset.connect(_on_stage_reset)
 	EventBus.stage_won.connect(_on_stage_won)
 	EventBus.stage_lost.connect(_on_stage_lost)
 
@@ -200,6 +202,10 @@ func close_active_submodal() -> void:
 	close_ratna_dialog()
 	close_bharada_dialog()
 	close_epilog_overlay()
+
+
+func _on_stage_reset(_stage_number: int) -> void:
+	_refresh_all()
 
 
 func _refresh_all() -> void:
@@ -351,78 +357,96 @@ func _build_hud() -> void:
 	_plague_bar.add_theme_stylebox_override("fill", _plague_bar_fill_style)
 	center_vbox.add_child(_plague_bar)
 
-	# --- Kanan Tengah-Atas: Skor & Pintasan ---
+	# --- Kanan Tengah-Atas: Skor, Streak & Pintasan Utilitas (Gaya Lontar Minimalis) ---
 	var right_panel: PanelContainer = PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(276, 0)
+	right_panel.custom_minimum_size = Vector2(246, 0)
 	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.17, 0.11, 0.08, 0.92), Color(0.83, 0.63, 0.09), 2, 8))
 	if use_lontar_style:
-		right_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 9, 6))
+		right_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 15, 10))
 	top_hbox.add_child(right_panel)
 
 	var right_vbox: VBoxContainer = VBoxContainer.new()
-	right_vbox.add_theme_constant_override("separation", 4)
+	right_vbox.add_theme_constant_override("separation", 5)
 	right_panel.add_child(right_vbox)
 
 	var score_row: HBoxContainer = HBoxContainer.new()
+	score_row.add_theme_constant_override("separation", 6)
+	score_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	right_vbox.add_child(score_row)
 
+	var score_pair: HBoxContainer = HBoxContainer.new()
+	score_pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_pair.add_theme_constant_override("separation", 6)
+	score_row.add_child(score_pair)
+
+	var score_cap: Label = Label.new()
+	score_cap.text = "SKOR"
+	score_cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	score_cap.add_theme_font_size_override("font_size", 10)
+	score_cap.add_theme_color_override("font_color", Color(0.79, 0.71, 0.54))
+	score_pair.add_child(score_cap)
+
 	_score_label = Label.new()
-	_score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_score_label.text = "SKOR: 0"
-	_score_label.add_theme_font_size_override("font_size", 15)
-	_score_label.add_theme_color_override("font_color", Color(0.98, 0.85, 0.35))
-	score_row.add_child(_score_label)
+	_score_label.text = "0"
+	_score_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if use_lontar_style:
+		LONTAR_STYLE.heading(_score_label, 21, Color(0.98, 0.87, 0.46))
+	else:
+		_score_label.add_theme_font_size_override("font_size", 18)
+		_score_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.38))
+	score_pair.add_child(_score_label)
+
+	_streak_badge = PanelContainer.new()
+	_streak_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var streak_sb: StyleBoxFlat = _make_box(Color(0.16, 0.14, 0.11, 0.92), Color(0.62, 0.54, 0.36, 0.72), 1, 6)
+	streak_sb.content_margin_left = 8
+	streak_sb.content_margin_right = 8
+	streak_sb.content_margin_top = 2
+	streak_sb.content_margin_bottom = 2
+	_streak_badge.add_theme_stylebox_override("panel", streak_sb)
+	score_row.add_child(_streak_badge)
 
 	_streak_label = Label.new()
-	_streak_label.text = "Streak: 0x"
+	_streak_label.text = "Streak 0x"
 	_streak_label.add_theme_font_size_override("font_size", 11)
-	_streak_label.add_theme_color_override("font_color", Color(0.75, 0.95, 0.78))
-	score_row.add_child(_streak_label)
+	_streak_label.add_theme_color_override("font_color", Color(0.84, 0.80, 0.68))
+	_streak_badge.add_child(_streak_label)
+
+	var score_sep: ColorRect = ColorRect.new()
+	score_sep.custom_minimum_size = Vector2(0, 1)
+	score_sep.color = Color(0.85, 0.72, 0.42, 0.28)
+	score_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_vbox.add_child(score_sep)
 
 	var util_row: HBoxContainer = HBoxContainer.new()
-	util_row.add_theme_constant_override("separation", 5)
+	util_row.add_theme_constant_override("separation", 6)
 	right_vbox.add_child(util_row)
 
-	var top_lontar_btn: Button = Button.new()
-	top_lontar_btn.text = "[L] Lontar"
-	top_lontar_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_lontar_btn.focus_mode = Control.FOCUS_NONE
-	top_lontar_btn.add_theme_font_size_override("font_size", 11)
-	top_lontar_btn.add_theme_stylebox_override("normal", _make_box(Color(0.24, 0.45, 0.27), Color(0.85, 0.7, 0.2), 1, 5))
-	top_lontar_btn.pressed.connect(func() -> void: lontar_button_pressed.emit())
-	util_row.add_child(top_lontar_btn)
-
-	var top_cauldron_btn: Button = Button.new()
-	top_cauldron_btn.text = "[R] Kuali"
-	top_cauldron_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_cauldron_btn.focus_mode = Control.FOCUS_NONE
-	top_cauldron_btn.add_theme_font_size_override("font_size", 11)
-	top_cauldron_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.38, 0.45), Color(0.7, 0.88, 0.95), 1, 5))
-	top_cauldron_btn.pressed.connect(func() -> void: cauldron_button_pressed.emit())
-	util_row.add_child(top_cauldron_btn)
-
-	var inv_btn: Button = Button.new()
-	inv_btn.text = "Kantong" if use_lontar_style else "[I] Herbal"
-	inv_btn.focus_mode = Control.FOCUS_NONE
-	inv_btn.add_theme_font_size_override("font_size", 11)
-	inv_btn.add_theme_stylebox_override("normal", _make_box(Color(0.26, 0.38, 0.18), Color(0.72, 0.9, 0.45), 1, 5))
+	var inv_btn: Button = _make_lontar_util_btn(
+		"Kantong [I]",
+		Color(0.18, 0.23, 0.16, 0.96),
+		Color(0.64, 0.72, 0.46, 0.9),
+		"imunitas"
+	)
 	inv_btn.pressed.connect(open_inventory_modal)
 	util_row.add_child(inv_btn)
 
-	_seal_hud_btn = Button.new()
-	_seal_hud_btn.text = "[M] Segel"
+	_seal_hud_btn = _make_lontar_util_btn(
+		"[M] Segel",
+		Color(0.24, 0.14, 0.28, 0.96),
+		Color(0.76, 0.56, 0.88, 0.92),
+		"segel_durga"
+	)
 	_seal_hud_btn.visible = false
-	_seal_hud_btn.focus_mode = Control.FOCUS_NONE
-	_seal_hud_btn.add_theme_font_size_override("font_size", 11)
-	_seal_hud_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.16, 0.46), Color(0.84, 0.56, 0.98), 1, 5))
 	_seal_hud_btn.pressed.connect(open_seal_detail_modal)
 	util_row.add_child(_seal_hud_btn)
 
-	var pause_btn: Button = Button.new()
-	pause_btn.text = "[Esc]"
-	pause_btn.focus_mode = Control.FOCUS_NONE
-	pause_btn.add_theme_font_size_override("font_size", 11)
-	pause_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.2, 0.14), Color(0.68, 0.48, 0.28), 1, 5))
+	var pause_btn: Button = _make_lontar_util_btn(
+		"Jeda [Esc]",
+		Color(0.24, 0.17, 0.12, 0.96),
+		Color(0.76, 0.62, 0.36, 0.9),
+		"jeda"
+	)
 	pause_btn.pressed.connect(func() -> void: pause_button_pressed.emit())
 	util_row.add_child(pause_btn)
 
@@ -711,9 +735,11 @@ func _build_seal_mission_strip(parent: Control) -> void:
 	_seal_mission_strip.offset_left = 12.0
 	_seal_mission_strip.offset_top = 106.0
 	_seal_mission_strip.offset_right = -192.0
-	_seal_mission_strip.offset_bottom = 142.0
+	_seal_mission_strip.offset_bottom = 148.0
 	_seal_mission_strip.visible = false
 	_seal_mission_strip.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.11, 0.24, 0.94), Color(0.76, 0.46, 0.95), 2, 7))
+	if use_lontar_style:
+		_seal_mission_strip.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("teluh", 12, 6))
 	parent.add_child(_seal_mission_strip)
 
 	var row: HBoxContainer = HBoxContainer.new()
@@ -748,27 +774,33 @@ func _build_seal_mission_strip(parent: Control) -> void:
 	_seal_rate_label.add_theme_color_override("font_color", Color(0.98, 0.9, 0.62))
 	row.add_child(_seal_rate_label)
 
-	var detail_btn: Button = Button.new()
-	detail_btn.text = "Misi Segel"
-	detail_btn.focus_mode = Control.FOCUS_NONE
-	detail_btn.add_theme_font_size_override("font_size", 11)
-	detail_btn.add_theme_stylebox_override("normal", _make_box(Color(0.42, 0.18, 0.56), Color(0.92, 0.72, 1.0), 1, 5))
+	var detail_btn: Button = _make_lontar_util_btn(
+		"Misi Segel [M]",
+		Color(0.28, 0.14, 0.36, 0.96),
+		Color(0.78, 0.56, 0.92, 0.92),
+		"segel_durga"
+	)
+	detail_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	detail_btn.pressed.connect(open_seal_detail_modal)
 	row.add_child(detail_btn)
 
-	var ratna_btn: Button = Button.new()
-	ratna_btn.text = "Dialog Ratna"
-	ratna_btn.focus_mode = Control.FOCUS_NONE
-	ratna_btn.add_theme_font_size_override("font_size", 11)
-	ratna_btn.add_theme_stylebox_override("normal", _make_box(Color(0.16, 0.36, 0.42), Color(0.65, 0.92, 0.96), 1, 5))
+	var ratna_btn: Button = _make_lontar_util_btn(
+		"Dialog Ratna",
+		Color(0.14, 0.26, 0.28, 0.96),
+		Color(0.62, 0.84, 0.82, 0.9),
+		"buku"
+	)
+	ratna_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	ratna_btn.pressed.connect(open_ratna_dialog)
 	row.add_child(ratna_btn)
 
-	var sim_toggle_btn: Button = Button.new()
-	sim_toggle_btn.text = "Simulasi ▾"
-	sim_toggle_btn.focus_mode = Control.FOCUS_NONE
-	sim_toggle_btn.add_theme_font_size_override("font_size", 11)
-	sim_toggle_btn.add_theme_stylebox_override("normal", _make_box(Color(0.38, 0.28, 0.12), Color(0.94, 0.76, 0.26), 1, 5))
+	var sim_toggle_btn: Button = _make_lontar_util_btn(
+		"Simulasi ▾",
+		Color(0.26, 0.20, 0.11, 0.96),
+		Color(0.84, 0.68, 0.34, 0.9)
+	)
+	sim_toggle_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	sim_toggle_btn.visible = OS.is_debug_build()
 	sim_toggle_btn.pressed.connect(func() -> void:
 		if _sim_bar != null:
 			_sim_bar.visible = not _sim_bar.visible
@@ -1063,6 +1095,8 @@ func _build_ratna_dialog_overlay(parent: Control) -> void:
 	dialog_panel.offset_top = -135.0
 	dialog_panel.offset_bottom = 200.0
 	dialog_panel.add_theme_stylebox_override("panel", _make_box(Color(0.17, 0.11, 0.14, 0.98), Color(0.92, 0.76, 0.28), 3, 12))
+	if use_lontar_style:
+		dialog_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 20, 14))
 	_ratna_dialog_overlay.add_child(dialog_panel)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
@@ -1074,6 +1108,7 @@ func _build_ratna_dialog_overlay(parent: Control) -> void:
 	hbox.add_child(portrait_col)
 
 	var ratna_portrait: Control = PortraitControlScript.new()
+	ratna_portrait.use_lontar_portrait = true
 	ratna_portrait.portrait_id = "ratna"
 	ratna_portrait.custom_minimum_size = Vector2(124, 124)
 	portrait_col.add_child(ratna_portrait)
@@ -1180,11 +1215,13 @@ func _build_boss_strip(parent: Control) -> void:
 	bharada_btn.pressed.connect(open_bharada_dialog)
 	row.add_child(bharada_btn)
 
-	var sim_btn: Button = Button.new()
-	sim_btn.text = "Simulasi ▾"
-	sim_btn.focus_mode = Control.FOCUS_NONE
-	sim_btn.add_theme_font_size_override("font_size", 11)
-	sim_btn.add_theme_stylebox_override("normal", _make_box(Color(0.38, 0.28, 0.12), Color(0.94, 0.76, 0.26), 1, 5))
+	var sim_btn: Button = _make_lontar_util_btn(
+		"Simulasi ▾",
+		Color(0.26, 0.20, 0.11, 0.96),
+		Color(0.84, 0.68, 0.34, 0.9)
+	)
+	sim_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	sim_btn.visible = OS.is_debug_build()
 	sim_btn.pressed.connect(func() -> void:
 		if _boss_sim_bar != null:
 			_boss_sim_bar.visible = not _boss_sim_bar.visible
@@ -1722,9 +1759,41 @@ func _on_plague_updated(value: float, is_paused: bool) -> void:
 
 func _on_score_updated(total_score: int, _delta: int, streak: int, _reason: String) -> void:
 	if _score_label != null:
-		_score_label.text = "SKOR: %d" % total_score
+		_score_label.text = _format_score_number(total_score)
 	if _streak_label != null:
-		_streak_label.text = "Streak: %dx" % streak
+		_streak_label.text = "Streak %dx" % streak
+		if streak >= 2:
+			_streak_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.56))
+		elif streak == 1:
+			_streak_label.add_theme_color_override("font_color", Color(0.76, 0.96, 0.78))
+		else:
+			_streak_label.add_theme_color_override("font_color", Color(0.78, 0.75, 0.65))
+	if _streak_badge != null:
+		var badge_sb: StyleBoxFlat
+		if streak >= 2:
+			badge_sb = _make_box(Color(0.28, 0.22, 0.08, 0.96), Color(0.95, 0.80, 0.34, 0.95), 1, 6)
+		elif streak == 1:
+			badge_sb = _make_box(Color(0.15, 0.24, 0.16, 0.95), Color(0.56, 0.84, 0.58, 0.85), 1, 6)
+		else:
+			badge_sb = _make_box(Color(0.16, 0.14, 0.11, 0.92), Color(0.62, 0.54, 0.36, 0.65), 1, 6)
+		badge_sb.content_margin_left = 8
+		badge_sb.content_margin_right = 8
+		badge_sb.content_margin_top = 2
+		badge_sb.content_margin_bottom = 2
+		_streak_badge.add_theme_stylebox_override("panel", badge_sb)
+
+
+func _format_score_number(val: int) -> String:
+	var neg: bool = val < 0
+	var s: String = str(absi(val))
+	var out: String = ""
+	var count: int = 0
+	for i in range(s.length() - 1, -1, -1):
+		if count > 0 and count % 3 == 0:
+			out = "." + out
+		out = s[i] + out
+		count += 1
+	return ("-" + out) if neg else out
 
 
 func _on_bahula_hp_changed(current_hp: int, max_hp: int) -> void:
@@ -1813,6 +1882,8 @@ func _refresh_boss_hud() -> void:
 	var active: bool = GameManager.is_boss_stage
 	_boss_strip.visible = active
 	if not active:
+		if _boss_sim_bar != null:
+			_boss_sim_bar.visible = false
 		return
 	if _boss_phase_label != null:
 		_boss_phase_label.text = "BOSS: CALON ARANG — FASE %d/%d: %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_phase_name]
@@ -1935,6 +2006,8 @@ func _refresh_seal_hud() -> void:
 	if _seal_mission_strip != null:
 		_seal_mission_strip.visible = has_seals
 	if not has_seals:
+		if _sim_bar != null:
+			_sim_bar.visible = false
 		return
 
 	for i in range(_seal_strip_badges.size()):
@@ -2607,6 +2680,41 @@ func _run_end_action(action_name: String) -> void:
 			open_epilog_overlay()
 		_:
 			retry_stage_requested.emit()
+
+
+func _make_lontar_util_btn(label_text: String, bg: Color, border: Color, icon_id: String = "") -> Button:
+	var btn: Button = Button.new()
+	btn.text = label_text
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 28)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_size_override("font_size", 11)
+	btn.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
+	btn.add_theme_color_override("font_pressed_color", Color(0.98, 0.88, 0.62))
+	var normal_sb: StyleBoxFlat = _make_box(bg, border, 1, 5)
+	normal_sb.content_margin_left = 7
+	normal_sb.content_margin_right = 7
+	normal_sb.content_margin_top = 3
+	normal_sb.content_margin_bottom = 3
+	var hover_sb: StyleBoxFlat = _make_box(bg.lightened(0.12), border.lightened(0.15), 1, 5)
+	hover_sb.content_margin_left = 7
+	hover_sb.content_margin_right = 7
+	hover_sb.content_margin_top = 3
+	hover_sb.content_margin_bottom = 3
+	var pressed_sb: StyleBoxFlat = _make_box(bg.darkened(0.14), border, 1, 5)
+	pressed_sb.content_margin_left = 7
+	pressed_sb.content_margin_right = 7
+	pressed_sb.content_margin_top = 3
+	pressed_sb.content_margin_bottom = 3
+	btn.add_theme_stylebox_override("normal", normal_sb)
+	btn.add_theme_stylebox_override("hover", hover_sb)
+	btn.add_theme_stylebox_override("pressed", pressed_sb)
+	if not icon_id.is_empty():
+		var tex: Texture2D = LONTAR_STYLE.glyph(icon_id)
+		if tex != null:
+			LONTAR_STYLE.button_icon(btn, tex, 15)
+	return btn
 
 
 func _make_box(bg: Color, border: Color, border_w: int = 2, radius: int = 6) -> StyleBoxFlat:

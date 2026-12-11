@@ -228,7 +228,7 @@ def build_geometry() -> dict:
     )
     posko_ground_poly = posko_ground_top + [(3520.0, 4560.0), (-320.0, 4560.0)]
 
-    # 3. Posko organic roads (South Gate entry -> Plaza Meja Alkimia -> Tents & Sendang loop -> Gerbang Posko)
+    # 3. Posko organic roads (South Gate entry -> Open Crossroads -> Side Alcove Meja Tabib Posko -> Tents & Sendang loop -> Gerbang Posko)
     p_entry = catmull_rom([(1600.0, 4205.0), (1600.0, 4020.0), (1600.0, 3760.0), (1600.0, 3530.0)], 5)
     p_loop_west = catmull_rom(
         [(1600.0, 3740.0), (1240.0, 3720.0), (880.0, 3680.0), (780.0, 3360.0), (860.0, 3040.0), (1220.0, 2940.0), (1600.0, 2920.0)],
@@ -238,11 +238,13 @@ def build_geometry() -> dict:
         [(1600.0, 3740.0), (1940.0, 3710.0), (2120.0, 3520.0), (2120.0, 3220.0), (2040.0, 2960.0), (1600.0, 2920.0)],
         6,
     )
-    p_plaza_oval = organic_oval(1600.0, 3475.0, 152.0, 118.0, n=22, wobble=0.04, seed=25)
-    p_gate_conn = catmull_rom([(1600.0, 3440.0), (1600.0, 2920.0), (1600.0, 2660.0), (1600.0, 2480.0)], 5)
+    p_plaza_oval = organic_oval(1600.0, 3475.0, 114.0, 92.0, n=22, wobble=0.04, seed=25)
+    p_alchemy_spur = catmull_rom([(1600.0, 3435.0), (1710.0, 3385.0), (1815.0, 3340.0)], 4)
+    p_alchemy_pad = organic_oval(1815.0, 3340.0, 118.0, 86.0, n=20, wobble=0.04, seed=29)
+    p_gate_conn = catmull_rom([(1600.0, 3440.0), (1600.0, 2920.0), (1600.0, 2660.0), (1600.0, 2478.0)], 5)
 
     # 4. Northern Danger Zone organic trails (Bamboo Maze West Loop + Inner Shortcut + Sendang Berkabut East Loop + North Exit)
-    f_trunk_s = catmull_rom([(1600.0, 2480.0), (1600.0, 2280.0), (1600.0, 2080.0)], 5)
+    f_trunk_s = catmull_rom([(1600.0, 2482.0), (1600.0, 2280.0), (1600.0, 2080.0)], 5)
     f_west_outer = catmull_rom(
         [(1600.0, 2080.0), (1220.0, 2050.0), (760.0, 1980.0), (490.0, 1740.0), (470.0, 1340.0), (540.0, 940.0), (820.0, 680.0), (1240.0, 620.0), (1600.0, 620.0)],
         6,
@@ -262,10 +264,12 @@ def build_geometry() -> dict:
         ribbon_polygon(p_loop_west, 54.0)[0],
         ribbon_polygon(p_loop_east, 54.0)[0],
         p_plaza_oval,
-        ribbon_polygon(p_gate_conn, 60.0)[0],
+        ribbon_polygon(p_alchemy_spur, 44.0)[0],
+        p_alchemy_pad,
+        ribbon_polygon(p_gate_conn, 60.0, cap_round=False)[0],
     ]
     forest_road_polys = [
-        ribbon_polygon(f_trunk_s, 60.0)[0],
+        ribbon_polygon(f_trunk_s, 60.0, cap_round=False)[0],
         ribbon_polygon(f_west_outer, 54.0)[0],
         ribbon_polygon(f_west_inner, 46.0)[0],
         ribbon_polygon(f_east_loop, 54.0)[0],
@@ -273,7 +277,7 @@ def build_geometry() -> dict:
     ]
 
     all_road_centers = [
-        p_entry, p_loop_west, p_loop_east, p_gate_conn,
+        p_entry, p_loop_west, p_loop_east, p_alchemy_spur, p_gate_conn,
         f_trunk_s, f_west_outer, f_west_inner, f_east_loop, f_north_exit,
     ]
 
@@ -350,10 +354,10 @@ def stage2_entities() -> dict:
     signposts = [
         (
             "Sign01_PoskoPengungsi",
-            (1450.0, 3620.0),
+            (1455.0, 3560.0),
             "Papan Posko Pengungsi Girah",
-            "↑ Meja Alkimia & Posko",
-            "Posko ini menampung 5 pengungsi dari Desa Girah di tepi Sendang Hulu (sumber sungai Dukuh Wates). Gunakan Meja Alkimia Posko [E] untuk menjeda Wabah (0%) saat meracik!",
+            "↗ Meja Tabib Posko",
+            "Posko ini menampung 5 pengungsi dari Desa Girah di tepi Sendang Hulu. Di ceruk timur tersedia Meja Tabib Posko [E] yang menjeda Wabah penuh (0%) saat meracik!",
         ),
         (
             "Sign02_GerbangPosko",
@@ -385,15 +389,26 @@ def stage2_entities() -> dict:
         ),
     ]
 
+    stones = [
+        (2315.0, 3010.0, 0.92), (2710.0, 3035.0, 1.0), (2355.0, 3330.0, 0.85), (2695.0, 3325.0, 0.95),
+        (2370.0, 860.0, 0.96), (2755.0, 865.0, 1.02), (2425.0, 1115.0, 0.88),
+    ]
+    ruins = [
+        (1340.0, 360.0, 0.92), (1860.0, 365.0, 0.92), (1240.0, 520.0, 0.78),
+        (1960.0, 505.0, 0.82), (2340.0, 740.0, 0.84), (1760.0, 860.0, 0.76),
+    ]
+
     return {
         "buildings": buildings,
         "patients": patients,
         "herbs": herbs,
         "enemies": enemies,
         "signposts": signposts,
-        "alchemy_pos": (1600.0, 3475.0),
-        "spawn_wira": (1600.0, 3760.0),
-        "spawn_bahula": (1520.0, 3775.0),
+        "stones": stones,
+        "ruins": ruins,
+        "alchemy_pos": (1815.0, 3340.0),
+        "spawn_wira": (1600.0, 3620.0),
+        "spawn_bahula": (1520.0, 3640.0),
     }
 
 
@@ -479,6 +494,23 @@ def build_lingkungan_tscn(geom: dict, ent: dict) -> str:
             "texture_repeat = 2",
             "",
         ]
+
+    # Seamless alpha-fade soil transition under Gerbang Posko (eliminates pointed bright cap seam)
+    gate_blend_pts = [
+        (1539.0, 2445.0),
+        (1661.0, 2445.0),
+        (1661.0, 2555.0),
+        (1539.0, 2555.0),
+    ]
+    lines += [
+        '[node name="TransisiJalanGerbang" type="Polygon2D" parent="Lantai"]',
+        f"polygon = PackedVector2Array({fmt_pts(gate_blend_pts)})",
+        f"uv = PackedVector2Array({fmt_pts(gate_blend_pts)})",
+        "vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)",
+        'texture = ExtResource("jalan_bambu")',
+        "texture_repeat = 2",
+        "",
+    ]
 
     # Water bodies (stream + Sendang Hulu + Sendang Berkabut)
     lines += [
@@ -571,30 +603,22 @@ def build_lingkungan_tscn(geom: dict, ent: dict) -> str:
             "",
         ]
 
-    # 2. Sendang decorative carved stones around both spring pools
-    stones = [
-        (2315, 3010, 0.92), (2710, 3035, 1.0), (2355, 3330, 0.85), (2695, 3325, 0.95),
-        (2370, 860, 0.96), (2755, 865, 1.02), (2425, 1115, 0.88),
-    ]
-    for i, (sx, sy, sc) in enumerate(stones, 1):
+    # 2. Sendang decorative carved stones around both spring pools (shared with solid collision!)
+    for i, (sx, sy, sc) in enumerate(ent["stones"], 1):
         lines += [
             f'[node name="BatuSendang{i:02d}" type="Sprite2D" parent="."]',
-            f"position = Vector2({sx}, {sy})",
+            f"position = Vector2({fmt_f(sx)}, {fmt_f(sy)})",
             "offset = Vector2(0, -28)",
             f"scale = Vector2({sc:.2f}, {sc:.2f})",
             'texture = ExtResource("batu_sendang")',
             "",
         ]
 
-    # 3. Ancient ruins near northern approach to Stage 3 (Inti Desa Girah)
-    ruins = [
-        (1340, 360, 0.92), (1860, 365, 0.92), (1240, 520, 0.78),
-        (1960, 505, 0.82), (2340, 740, 0.84), (1760, 860, 0.76),
-    ]
-    for i, (rx, ry, sc) in enumerate(ruins, 1):
+    # 3. Ancient ruins near northern approach to Stage 3 (shared with solid collision!)
+    for i, (rx, ry, sc) in enumerate(ent["ruins"], 1):
         lines += [
             f'[node name="ReruntuhanUtara{i:02d}" type="Sprite2D" parent="."]',
-            f"position = Vector2({rx}, {ry})",
+            f"position = Vector2({fmt_f(rx)}, {fmt_f(ry)})",
             "offset = Vector2(0, -34)",
             f"scale = Vector2({sc:.2f}, {sc:.2f})",
             'texture = ExtResource("reruntuhan")',
@@ -649,12 +673,13 @@ def build_lingkungan_tscn(geom: dict, ent: dict) -> str:
             ]
             pf_idx += 1
 
-    # 5. Pelita lanterns (Posko Gate, South Gate, North Gate, Central Alchemy Plaza, Pendapa)
+    # 5. Pelita lanterns (Posko Gate, South Gate, North Gate, Side Alchemy Alcove, Crossroads, Pendapa)
     lanterns = [
         (1490, 2498), (1710, 2498),
         (1490, 4040), (1710, 4040),
         (1495, 248), (1705, 248),
-        (1485, 3475), (1715, 3475),
+        (1718, 3345), (1912, 3345),
+        (1505, 3420),
         (1900, 3060),
     ]
     for i, (lx, ly) in enumerate(lanterns, 1):
@@ -820,8 +845,9 @@ def build_main_tscn(geom: dict, ent: dict) -> str:
         ("RectangleShape2D_tenda", "RectangleShape2D", "size = Vector2(186, 106)"),
         ("RectangleShape2D_pendapa", "RectangleShape2D", "size = Vector2(196, 114)"),
         ("RectangleShape2D_alchemy_col", "RectangleShape2D", "size = Vector2(124, 62)"),
-        ("RectangleShape2D_gate_fog", "RectangleShape2D", "size = Vector2(168, 42)"),
-        ("RectangleShape2D_gate_warn", "RectangleShape2D", "size = Vector2(188, 34)"),
+        ("RectangleShape2D_gate_pillar", "RectangleShape2D", "size = Vector2(70, 56)"),
+        ("RectangleShape2D_gate_fog", "RectangleShape2D", "size = Vector2(184, 44)"),
+        ("RectangleShape2D_gate_warn", "RectangleShape2D", "size = Vector2(190, 44)"),
         ("CapsuleShape2D_sendang_hulu", "CapsuleShape2D", "radius = 180.0\nheight = 460.0"),
         ("CapsuleShape2D_sendang_kabut", "CapsuleShape2D", "radius = 170.0\nheight = 445.0"),
     ]
@@ -829,6 +855,14 @@ def build_main_tscn(geom: dict, ent: dict) -> str:
         sub_shapes.append((f"FenceSeg_{i:02d}", "RectangleShape2D", f"size = Vector2({fmt_f(length)}, {fmt_f(thick)})"))
     for i, (_, _, length, thick, _) in enumerate(stream_segs, 1):
         sub_shapes.append((f"StreamSeg_{i:02d}", "RectangleShape2D", f"size = Vector2({fmt_f(length)}, {fmt_f(thick)})"))
+    for i, (_, _, sc) in enumerate(ent["stones"], 1):
+        rad = round(22.0 * sc, 1)
+        hgt = round(84.0 * sc, 1)
+        sub_shapes.append((f"StoneCol_{i:02d}", "CapsuleShape2D", f"radius = {fmt_f(rad)}\nheight = {fmt_f(hgt)}"))
+    for i, (_, _, sc) in enumerate(ent["ruins"], 1):
+        rad = round(24.0 * sc, 1)
+        hgt = round(154.0 * sc, 1)
+        sub_shapes.append((f"RuinCol_{i:02d}", "CapsuleShape2D", f"radius = {fmt_f(rad)}\nheight = {fmt_f(hgt)}"))
 
     lines = [f"[gd_scene load_steps={len(ext_res) + len(sub_shapes) + 1} format=3]", ""]
     for typ, path, rid in ext_res:
@@ -905,6 +939,12 @@ def build_main_tscn(geom: dict, ent: dict) -> str:
         '[node name="NorthGateWingR" type="CollisionShape2D" parent="WorldBounds"]',
         "position = Vector2(1790, 218)",
         'shape = SubResource("RectangleShape2D_ngate_wing")',
+        '[node name="SouthGatePillarL" type="CollisionShape2D" parent="WorldBounds"]',
+        "position = Vector2(1492, 4050)",
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
+        '[node name="SouthGatePillarR" type="CollisionShape2D" parent="WorldBounds"]',
+        "position = Vector2(1708, 4050)",
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
         "",
         # Bamboo Fence Collisions (Layer 1 — blocks everyone outside Posko Gate 1600, 2480)
         '[node name="BambooFenceCollision" type="StaticBody2D" parent="."]',
@@ -917,6 +957,33 @@ def build_main_tscn(geom: dict, ent: dict) -> str:
             f"position = Vector2({fmt_f(cx)}, {fmt_f(cy)})",
             f"rotation = {rot:.4f}",
             f'shape = SubResource("FenceSeg_{i:02d}")',
+        ]
+    lines += [
+        '[node name="GatePillarLeft" type="CollisionShape2D" parent="BambooFenceCollision"]',
+        "position = Vector2(1492, 2480)",
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
+        '[node name="GatePillarRight" type="CollisionShape2D" parent="BambooFenceCollision"]',
+        "position = Vector2(1708, 2480)",
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
+        "",
+        # Large Sendang Boulders & Northern Stone Ruins Collisions (Layer 1 — smooth rounded capsules)
+        '[node name="RocksAndRuinsCollision" type="StaticBody2D" parent="."]',
+        "collision_layer = 1",
+        "collision_mask = 0",
+    ]
+    for i, (sx, sy, sc) in enumerate(ent["stones"], 1):
+        lines += [
+            f'[node name="BatuSendangCol{i:02d}" type="CollisionShape2D" parent="RocksAndRuinsCollision"]',
+            f"position = Vector2({fmt_f(sx)}, {fmt_f(sy - 16.0 * sc)})",
+            "rotation = 1.5708",
+            f'shape = SubResource("StoneCol_{i:02d}")',
+        ]
+    for i, (rx, ry, sc) in enumerate(ent["ruins"], 1):
+        lines += [
+            f'[node name="ReruntuhanCol{i:02d}" type="CollisionShape2D" parent="RocksAndRuinsCollision"]',
+            f"position = Vector2({fmt_f(rx)}, {fmt_f(ry - 6.0 * sc)})",
+            "rotation = 1.5708",
+            f'shape = SubResource("RuinCol_{i:02d}")',
         ]
     lines += [
         "",

@@ -282,3 +282,9 @@ Semua aset baru mengikuti `PANDUAN_GAYA.md` (tinta `#312c28`, sudut 3/4 top-down
    - Buat aset SVG Setra Gandamayu, Altar Durga, 2 Pilar Segel, Lingkaran Mantra, Wijaya Kusuma, Mpu Bharada, Bayangan Kabut, dan Boss Calon Arang (+ potret).
    - Bangun peta organik Stage 4 + visual efek 3 Fase Boss Fight.
    - Uji *end-to-end* terhubung Stage 1 → Stage 2 → Stage 3 → Stage 4 (Carry-Over, transisi gerbang, 40/40 herbal, dan stabilitas GL Compatibility).
+5. **Fase E — Cerita Interaktif, Efek Umpan Balik, & Sinergi Tabib–Bahula (Disepakati 2026-12-07):**
+   - **Sistem Dialog, Cutscene, & Efek Visual/Audio Event:** Kotak dialog berpotret Lontar, transisi cutscene pengenalan wilayah/ancaman, dan efek visual/audio umpan balik saat kejadian penting (penyembuhan, peracikan, gerbang terbuka, fase boss).
+   - **NPC Tabib Posko (Stage 2):** Meja Alkimia di ceruk timur posko Stage 2 (`(1815, 3340)`) dihubungkan secara naratif sebagai meja milik **Tabib Posko setempat** yang diperkenalkan warga/bertemu langsung dengan Wira—mengaku kewalahan menghadapi wabah teluh Girah dan menyerahkan pemakaian mejanya (bonus jeda wabah `0%`) kepada Wira.
+   - **Sistem Hibrida Pemulihan HP Bahula (Jamu Pemulih):**
+     - Pemulihan alami HP Bahula dibatasi **hanya di dalam Desa/Posko** dengan laju pelan (pengaman anti-*softlock*, tidak lagi pulih di jalan setapak hutan).
+     - Tabib Wira dapat meracik **Jamu Pemulih Tenaga/Luka** dari herbal yang tersedia untuk memulihkan **+50 HP Bahula secara instan** di lapangan (termasuk di hutan & pertarungan Boss) disertai efek visual/audio segar.

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="86" viewBox="0 0 108 86" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="54" cy="78" rx="44" ry="7" fill="#1c1922" opacity="0.32"/>
+  <g fill="#6c4b31" stroke="#312c28" stroke-width="2.2">
+    <rect x="14" y="18" width="9" height="58"/>
+    <rect x="85" y="18" width="9" height="58"/>
+    <rect x="10" y="24" width="88" height="8"/>
+    <rect x="10" y="50" width="88" height="8"/>
+  </g>
+  <!-- Hanging dried herbs & clay jars -->
+  <path d="M28 32 L24 46 M32 32 L34 45 M48 32 L45 47 M52 32 L55 46" stroke="#4f7d49" stroke-width="3.2"/>
+  <circle cx="72" cy="44" r="6" fill="#b46a3c" stroke="#312c28" stroke-width="1.6"/>
+  <circle cx="34" cy="66" r="6" fill="#8d5c3a" stroke="#312c28" stroke-width="1.6"/>
+  <circle cx="56" cy="66" r="7" fill="#c79546" stroke="#312c28" stroke-width="1.6"/>
+  <circle cx="76" cy="67" r="5.5" fill="#497754" stroke="#312c28" stroke-width="1.6"/>
+</svg>

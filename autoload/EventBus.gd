@@ -49,5 +49,6 @@ signal boss_phase_broken(broken_phase: int, remaining_phases: int)
 signal bharada_briefing_requested()
 signal epilog_requested()
 
+signal stage_reset(stage_number: int)
 signal stage_won(summary: Dictionary)
 signal stage_lost(summary: Dictionary)

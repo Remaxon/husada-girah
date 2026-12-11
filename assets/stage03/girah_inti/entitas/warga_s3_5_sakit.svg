@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="106" viewBox="0 0 90 106" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="45" cy="54" rx="28" ry="34" fill="#8848c4" opacity="0.16"/>
+  <ellipse cx="45" cy="96" rx="20" ry="6" fill="#18141e" opacity="0.34"/>
+  <!-- Legs -->
+  <rect x="36" y="76" width="7" height="18" rx="3" fill="#b89f87" stroke="#312c28" stroke-width="2"/>
+  <rect x="47" y="76" width="7" height="18" rx="3" fill="#b89f87" stroke="#312c28" stroke-width="2"/>
+  <!-- Sarung / skirt -->
+  <path d="M30 62 H60 L63 82 H27 Z" fill="#43362a" stroke="#312c28" stroke-width="2.2"/>
+  <!-- Torso / kebaya -->
+  <path d="M28 46 Q45 42 62 46 L60 66 H30 Z" fill="#566a50" stroke="#312c28" stroke-width="2.2"/>
+  <!-- Arms -->
+  <path d="M28 48 L22 66 M62 48 L68 66" stroke="#b89f87" stroke-width="6.5"/>
+  <path d="M28 48 L22 66 M62 48 L68 66" stroke="#312c28" stroke-width="2"/>
+  <!-- Head -->
+  <circle cx="45" cy="34" r="15" fill="#b89f87" stroke="#312c28" stroke-width="2.2"/>
+  <path d="M30 30 Q34 15 45 15 Q56 15 60 30 Q52 24 45 24 Q38 24 30 30 Z" fill="#2c2420" stroke="#312c28" stroke-width="2"/>
+  <path d="M38 40 Q45 38 52 40" stroke="#2c2420" stroke-width="2.2"/>
+  <circle cx="40" cy="36" r="2.1" fill="#312c28"/>
+  <circle cx="50" cy="36" r="2.1" fill="#312c28"/>
+  <path d="M36 33 L42 36 M54 33 L48 36" stroke="#312c28" stroke-width="1.8"/>
+  <path d="M41 44 Q45 41 49 44" fill="none" stroke="#312c28" stroke-width="1.8"/>
+</svg>

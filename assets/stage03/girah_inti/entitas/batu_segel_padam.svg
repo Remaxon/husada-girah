@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="132" viewBox="0 0 116 132" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="58" cy="116" rx="42" ry="11" fill="#181224" opacity="0.38"/>
+  <ellipse cx="58" cy="70" rx="46" ry="48" fill="#5bd47a" opacity="0.22"/>
+  <!-- Stepped pedestal -->
+  <rect x="20" y="96" width="76" height="20" rx="4" fill="#3a3344" stroke="#27222d" stroke-width="2.4"/>
+  <!-- Carved Javanese obelisk stele -->
+  <path d="M30 98 L34 36 L58 14 L82 36 L86 98 Z" fill="#576158" stroke="#27222d" stroke-width="2.8"/>
+  <path d="M34 36 L58 14 L58 98 L30 98 Z" fill="#758276" opacity="0.48"/>
+  <!-- Carved Lipyakara seal glyph -->
+  <polygon points="58,34 72,58 58,82 44,58" fill="#f4dd6b" stroke="#27222d" stroke-width="2"/>
+  <circle cx="58" cy="58" r="7" fill="#ffffff" opacity="0.82"/>
+</svg>

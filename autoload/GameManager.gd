@@ -233,6 +233,9 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.patient_cured.emit("", cured_patients, total_patients)
 	EventBus.seal_state_changed.emit(0, true, deactivated_seals, total_seals)
+	EventBus.boss_phase_changed.emit(boss_phase, boss_max_phases, boss_phase_name, boss_active_symptoms)
+	EventBus.boss_shield_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer, boss_pillars_alive, boss_pillars_total)
+	EventBus.stage_reset.emit(stage_number)
 
 
 func register_players(tabib: Node2D, bahula: Node2D) -> void:

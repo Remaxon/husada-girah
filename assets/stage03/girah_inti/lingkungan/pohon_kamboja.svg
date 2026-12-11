@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="172" viewBox="0 0 160 172" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="80" cy="156" rx="52" ry="12" fill="#1c1922" opacity="0.34"/>
+  <!-- Gnarled frangipani trunk & forks -->
+  <path d="M72 154 Q70 124 76 102 L50 74 M86 154 Q88 122 84 102 L112 72 M80 108 L80 68" fill="none" stroke="#6d5d52" stroke-width="11"/>
+  <path d="M72 154 Q70 124 76 102 L50 74 M86 154 Q88 122 84 102 L112 72 M80 108 L80 68" fill="none" stroke="#312c28" stroke-width="2.4"/>
+  <!-- Foliage crowns -->
+  <g fill="#455f49" stroke="#312c28" stroke-width="2.4">
+    <ellipse cx="48" cy="68" rx="34" ry="24"/>
+    <ellipse cx="112" cy="66" rx="34" ry="24"/>
+    <ellipse cx="80" cy="48" rx="40" ry="28"/>
+  </g>
+  <ellipse cx="74" cy="40" rx="26" ry="16" fill="#5e7c5d" opacity="0.65"/>
+  <!-- Cream-yellow kamboja flowers -->
+  <g fill="#f5ecd4" stroke="#b99c4a" stroke-width="1.2">
+    <circle cx="42" cy="64" r="4.5"/><circle cx="66" cy="44" r="5"/>
+    <circle cx="92" cy="38" r="4.5"/><circle cx="116" cy="60" r="5"/>
+    <circle cx="80" cy="62" r="4.2"/><circle cx="54" cy="76" r="4"/>
+  </g>
+</svg>

@@ -282,11 +282,11 @@ def build_geometry() -> dict:
         ],
         7,
     )
-    v_gate_road = catmull_rom([(1460.0, 3035.0), (1565.0, 2910.0), (1598.0, 2750.0), (1600.0, 2595.0)], 6)
+    v_gate_road = catmull_rom([(1460.0, 3035.0), (1565.0, 2910.0), (1598.0, 2750.0), (1600.0, 2608.0)], 6)
     v_se_hook = catmull_rom([(1640.0, 3640.0), (1765.0, 3760.0), (1915.0, 3755.0), (1975.0, 3695.0)], 5)
 
     # 4. Forest organic loop roads (NO straight 90-degree PCB corridors!)
-    f_south_trunk = catmull_rom([(1600.0, 2610.0), (1602.0, 2410.0), (1600.0, 2180.0)], 5)
+    f_south_trunk = catmull_rom([(1600.0, 2612.0), (1602.0, 2410.0), (1600.0, 2180.0)], 5)
     f_west_loop = catmull_rom(
         [
             (1600.0, 2180.0),
@@ -579,7 +579,8 @@ def build_lingkungan_tscn(g: dict) -> str:
     lines.append('[node name="JalanHutan" type="Node2D" parent="Lantai"]')
     lines.append('')
     for rname, rpts, hw in g["forest_roads"]:
-        poly, _, _ = ribbon_polygon(rpts, hw, cap_round=True)
+        use_cap = rname != "JalanHutanGerbang"
+        poly, _, _ = ribbon_polygon(rpts, hw, cap_round=use_cap)
         pstr = pack_vec2(poly)
         lines.extend([
             f'[node name="{rname}" type="Polygon2D" parent="Lantai/JalanHutan"]',
@@ -594,7 +595,8 @@ def build_lingkungan_tscn(g: dict) -> str:
     lines.append('[node name="JalanDesa" type="Node2D" parent="Lantai"]')
     lines.append('')
     for rname, rpts, hw in g["village_roads"]:
-        poly, _, _ = ribbon_polygon(rpts, hw, cap_round=True)
+        use_cap = rname != "JalanDesaGerbang"
+        poly, _, _ = ribbon_polygon(rpts, hw, cap_round=use_cap)
         pstr = pack_vec2(poly)
         lines.extend([
             f'[node name="{rname}" type="Polygon2D" parent="Lantai/JalanDesa"]',
@@ -604,6 +606,25 @@ def build_lingkungan_tscn(g: dict) -> str:
             'texture_repeat = 2',
             '',
         ])
+
+    # Seamless alpha-fade soil transition under Gerbang Desa (eliminates sharp road cap seam)
+    gx, gy = VILLAGE_GATE
+    blend_pts = [
+        (gx - 61.0, gy - 34.0),
+        (gx + 61.0, gy - 34.0),
+        (gx + 61.0, gy + 72.0),
+        (gx - 61.0, gy + 72.0),
+    ]
+    bstr = pack_vec2(blend_pts)
+    lines.extend([
+        '[node name="TransisiJalanGerbang" type="Polygon2D" parent="Lantai"]',
+        f'polygon = PackedVector2Array({bstr})',
+        f'uv = PackedVector2Array({bstr})',
+        'vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)',
+        'texture = ExtResource("jalan_hutan")',
+        'texture_repeat = 2',
+        '',
+    ])
 
     # Hidden fence polylines reference for Minimap
     lines.append('[node name="PagarGaris" type="Node2D" parent="Lantai"]')
@@ -796,7 +817,7 @@ def build_lingkungan_tscn(g: dict) -> str:
                     '',
                 ])
 
-    # Stone Ruins (Top-Left Landmark)
+    # Stone Ruins (Top-Left Landmark — natural Y-sort without forced z_index)
     for i, (rx, ry, sc) in enumerate(g["ruins"], start=1):
         lines.extend([
             f'[node name="Reruntuhan{i}" type="Sprite2D" parent="."]',
@@ -804,7 +825,6 @@ def build_lingkungan_tscn(g: dict) -> str:
             'centered = false',
             'offset = Vector2(-125, -139)',
             f'scale = Vector2({fmt(sc)}, {fmt(sc)})',
-            'z_index = 5',
             'texture = ExtResource("reruntuhan")',
             '',
         ])
@@ -978,14 +998,25 @@ def build_stage_tscn(g: dict) -> str:
     sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]\nsize = Vector2(40, 4280)\n')
     sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]\nsize = Vector2(40, 4280)\n')
     # Village gate FogBarrier blocker (blocks ONLY Wira on layer 2 until 4/4 patients cured!)
-    sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_fog"]\nsize = Vector2(156, 30)\n')
-    sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_warn"]\nsize = Vector2(168, 42)\n')
+    # Overlaps both solid gate pillars so zero gap exists at any angle.
+    sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_fog"]\nsize = Vector2(184, 44)\n')
+    sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_warn"]\nsize = Vector2(190, 44)\n')
+    sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_pillar"]\nsize = Vector2(70, 56)\n')
     # Houses & central well
     sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_std"]\nsize = Vector2(180, 110)\n')
     sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_balai"]\nsize = Vector2(210, 120)\n')
     sub_res.append('[sub_resource type="CircleShape2D" id="CircleShape2D_well"]\nradius = 38.0\n')
     # NorthGate flanking walls
     sub_res.append('[sub_resource type="RectangleShape2D" id="RectangleShape2D_ngate_wing"]\nsize = Vector2(230, 32)\n')
+
+    # Solid stone ruin colliders (Layer 1 — smooth horizontal capsules matching stone bases)
+    ruin_shapes: list[tuple[str, float, float]] = []
+    for i, (rx, ry, sc) in enumerate(g["ruins"], start=1):
+        sid = f"CapsuleShape2D_ruin_{i:02d}"
+        rad = round(22.0 * sc, 1)
+        hgt = round(154.0 * sc, 1)
+        sub_res.append(f'[sub_resource type="CapsuleShape2D" id="{sid}"]\nradius = {fmt(rad)}\nheight = {fmt(hgt)}\n')
+        ruin_shapes.append((sid, rx, ry - 16.0 * sc))
 
     # Fence collision segments (Layer 1 — blocks everyone except at the open Village Gate!)
     fence_segs: list[tuple[str, float, float, float, float, float]] = []
@@ -1153,6 +1184,33 @@ def build_stage_tscn(g: dict) -> str:
             f'[node name="FenceSeg{i:02d}" type="CollisionShape2D" parent="VillageFenceCollision"]',
             f'position = Vector2({fmt(cx)}, {fmt(cy)})',
             f'rotation = {rot:.4f}',
+            f'shape = SubResource("{sid}")',
+            '',
+        ])
+    gx, gy = VILLAGE_GATE
+    lines.extend([
+        '[node name="GatePillarLeft" type="CollisionShape2D" parent="VillageFenceCollision"]',
+        f'position = Vector2({fmt(gx - 108.0)}, {fmt(gy)})',
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
+        '',
+        '[node name="GatePillarRight" type="CollisionShape2D" parent="VillageFenceCollision"]',
+        f'position = Vector2({fmt(gx + 108.0)}, {fmt(gy)})',
+        'shape = SubResource("RectangleShape2D_gate_pillar")',
+        '',
+    ])
+
+    # Solid Stone Ruins Collisions (Layer 1 — prevents walking over large stone ruins)
+    lines.extend([
+        '[node name="RuinsCollision" type="StaticBody2D" parent="."]',
+        'collision_layer = 1',
+        'collision_mask = 0',
+        '',
+    ])
+    for i, (sid, rcx, rcy) in enumerate(ruin_shapes, start=1):
+        lines.extend([
+            f'[node name="RuinCol{i:02d}" type="CollisionShape2D" parent="RuinsCollision"]',
+            f'position = Vector2({fmt(rcx)}, {fmt(rcy)})',
+            'rotation = 1.5708',
             f'shape = SubResource("{sid}")',
             '',
         ])

@@ -1,19 +1,19 @@
 extends Node2D
-## Stage03_PedepokanGirah — Stage 3: Sekitar Pedepokan Girah (3200x2200, gaya 2D Pixel Art).
-## Fitur lengkap Stage 3:
-## - Wabah Meter mulai 25%, laju dasar +0.65%/detik; setiap Batu Segel nonaktif memperlambat laju Wabah.
-## - 6 Warga Sakit (2–3 gejala; minimal 3 membawa gejala kutukan_kabut).
-## - 3 Batu Segel Kitab Lipyakara (Aktif ungu -> Nonaktif emas/hijau).
-## - NPC & Layar Dialog Ratna Manggali dengan potret, latar pedepokan berkabut, dan tombol Lanjutkan.
-## - Herbal Stage 3 (Daun Bidara, Kayu Cendana, Bunga Kenanga, Temu Putih, Pasak Bumi, Kulit Pule,
-##   Kecubung [! TOKSIK]) + rak herbal pendukung Stage 1 & Stage 2.
-## - Musuh: 2x Murid Teluh Girah (HP 55, proyektil kabut kembar) & Roh Penjaga Lipyakara (HP 85, charge kuning lurus).
+## Stage03_PedepokanGirah — Stage 3: Inti Desa Girah & Pedepokan Calon Arang (3200x4220, peta organik terhubung).
+## Kontinuitas langsung dari Gerbang Utara Stage 2 (Hutan Bambu & Sendang Hulu):
+## - Gapura Selatan (1600, 4065) -> Inti Desa Girah berkabut senja (6 warga sakit, Pendapa Ratna Manggali, Meja Alkimia Posko).
+## - Gerbang Pedepokan (1600, 2460) -> Pelataran Batu Pedepokan Calon Arang (3 Batu Segel Lipyakara, 2x Murid Teluh, 2x Roh Penjaga Lipyakara).
+## - 6 Herbal Sakral/Langka baru (Daun Bidara, Kayu Cendana, Bunga Kenanga, Temu Putih, Pasak Bumi, Kulit Pule) -> 39/40 herbal!
 
 const MAP_WIDTH: int = 3200
-const MAP_HEIGHT: int = 2200
-const FOG_BARRIER_Y: float = 710.0
+const MAP_HEIGHT: int = 4220
+const WALL_BARRIER_Y: float = 2460.0
+const PEDEPOKAN_GATE_POS: Vector2 = Vector2(1600.0, 2460.0)
+const STAGE3_PLAGUE_RATE: float = 0.58
+const ENTITY_ART = preload("res://scripts/stages/Stage03_EntitasVisual.gd")
 
-@onready var map_visuals: Node2D = $MapVisuals
+@export var use_environment_art: bool = true
+
 @onready var player_tabib: CharacterBody2D = $Entities/PlayerTabib
 @onready var player_bahula: CharacterBody2D = $Entities/PlayerBahula
 @onready var proxy_camera: Camera2D = $ProxyCamera2D
@@ -26,9 +26,6 @@ const FOG_BARRIER_Y: float = 710.0
 @onready var alchemy_station: Area2D = $AlchemyStation
 
 @onready var fog_barrier: StaticBody2D = $FogBarrier
-@onready var fog_strip_outer: ColorRect = $FogBarrier/FogStripOuter
-@onready var fog_strip_core: ColorRect = $FogBarrier/FogStripCore
-@onready var fog_label: Label = $FogBarrier/FogLabel
 @onready var fog_warning_zone: Area2D = $FogBarrier/FogWarningZone
 
 @onready var game_hud: CanvasLayer = $GameHUD
@@ -37,25 +34,39 @@ const FOG_BARRIER_Y: float = 710.0
 
 var _fog_warn_cooldown: float = 0.0
 var _fog_cleared: bool = false
-var _brazier_flames: Array[ColorRect] = []
-var _flame_time: float = 0.0
+var _environment: Node = null
+
+
+func _enter_tree() -> void:
+	if use_environment_art:
+		$Entities/PlayerTabib/Shadow.position.y = 0
+		$Entities/PlayerBahula/Shadow.position.y = 0
+		for actor in [$Entities/PlayerTabib, $Entities/PlayerBahula]:
+			var sprite: AnimatedSprite2D = actor.get_node("CharacterSprite")
+			sprite.scale = Vector2.ONE * 0.76
+			sprite.position.y = (64.0 - 94.0) * sprite.scale.y
+		$ProxyCamera2D.zoom = Vector2.ONE * 1.15
+		$ProxyCamera2D.sprint_lead = 76.0
 
 
 func _ready() -> void:
 	var patient_count: int = patients_container.get_child_count()
 	var seal_count: int = seals_container.get_child_count()
-	# Stage 3: Wabah mulai 25%, laju dasar +0.65%/detik, 6 pasien & 3 Batu Segel Lipyakara
-	GameManager.reset_for_stage(3, 25.0, 0.65, patient_count, seal_count)
-	GameManager.set_safe_zone_bounds(FOG_BARRIER_Y, false)
+	GameManager.reset_for_stage(3, 25.0, STAGE3_PLAGUE_RATE, patient_count, seal_count)
 	GameManager.register_players(player_tabib, player_bahula)
 
-	_build_pixel_art_details()
+	_environment = $Entities/LingkunganGirahInti
+	var village_poly: PackedVector2Array = _environment.village_safe_polygon()
+	GameManager.set_safe_zone_bounds(WALL_BARRIER_Y, false, 0.0, 0.0, village_poly)
 
 	proxy_camera.set_map_limits(MAP_WIDTH, MAP_HEIGHT)
 	proxy_camera.setup_targets(player_tabib, player_bahula)
 
 	if player_bahula.has_method("setup_companion"):
-		player_bahula.setup_companion(player_tabib, FOG_BARRIER_Y, false)
+		player_bahula.setup_companion(player_tabib, WALL_BARRIER_Y, false, PEDEPOKAN_GATE_POS)
+
+	if player_tabib.has_method("setup_companion"):
+		player_tabib.setup_companion(player_bahula, false, PEDEPOKAN_GATE_POS)
 
 	if quest_pointer.has_method("setup"):
 		quest_pointer.setup(player_tabib, player_bahula, patients_container, north_gate, seals_container)
@@ -65,38 +76,52 @@ func _ready() -> void:
 			enemy.set_target_bahula(player_bahula)
 
 	var house_rects: Array = [
-		Rect2(440, 1020, 220, 110),
-		Rect2(1060, 1020, 220, 110),
-		Rect2(1920, 1020, 220, 110),
-		Rect2(2500, 1020, 220, 110),
-		Rect2(640, 1510, 220, 110),
-		Rect2(2300, 1510, 220, 110),
-		Rect2(1330, 1740, 540, 220),
+		Rect2(544, 2744, 192, 108),
+		Rect2(974, 2664, 192, 108),
+		Rect2(444, 3484, 192, 108),
+		Rect2(2034, 2669, 192, 108),
+		Rect2(2464, 2754, 192, 108),
+		Rect2(2484, 3479, 192, 108),
+		Rect2(1178, 3162, 204, 112),
 	]
-	var road_rects: Array = [
-		Rect2(1540, 130, 120, 1910),
-		Rect2(360, 900, 2480, 80),
-		Rect2(360, 1410, 2480, 80),
-		Rect2(580, 980, 80, 430),
-		Rect2(2540, 980, 80, 430),
+	var landmark_rects: Array = [
+		{"rect": Rect2(320, 1280, 720, 620), "color": Color(0.28, 0.16, 0.42, 0.72)},
+		{"rect": Rect2(1200, 660, 800, 560), "color": Color(0.36, 0.22, 0.48, 0.78)},
+		{"rect": Rect2(2160, 1280, 720, 620), "color": Color(0.28, 0.16, 0.42, 0.72)},
 	]
-	var courtyard_stone_rects: Array = [
-		Rect2(120, 80, 2960, 580),
-	]
+
+	var road_polygons: Array[PackedVector2Array] = []
+	var fence_polylines: Array = []
+
+	_environment.visible = use_environment_art
+	if use_environment_art:
+		$Entities.y_sort_enabled = true
+		_environment.install(self)
+		var entity_art := ENTITY_ART.new()
+		entity_art.name = "EntitasVisual"
+		add_child(entity_art)
+		entity_art.install(self)
+		road_polygons = _environment.minimap_roads()
+		fence_polylines = _environment.minimap_fence_polylines()
+
 	game_hud.setup_minimap({
-		"minimap_title": "PETA PEDEPOKAN GIRAH (U↑)",
-		"minimap_legend": "Hijau:Herbal Merah:Musuh Ungu/Emas:Segel",
+		"minimap_title": "DESA GIRAH (U↑)",
+		"minimap_legend": "◆ Warga • Herbal ▲ Musuh ★ Segel",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
-		"fog_barrier_y": FOG_BARRIER_Y,
-		"safe_bg_color": Color(0.26, 0.38, 0.31, 0.96),
-		"danger_bg_color": Color(0.16, 0.11, 0.25, 0.96),
+		"fog_barrier_y": WALL_BARRIER_Y,
+		"safe_bg_color": Color("#55614a"),
+		"danger_bg_color": Color("#2d2a3d"),
+		"village_polygon": village_poly,
 		"river_rect": Rect2(0, 0, 0, 0),
-		"landmark_rects": [],
-		"house_rects": house_rects,
-		"water_rects": [],
+		"river_polyline": PackedVector2Array(),
+		"water_polygons": [],
+		"fence_polylines": fence_polylines,
+		"village_gate_pos": PEDEPOKAN_GATE_POS,
 		"bridge_rects": [],
-		"road_rects": road_rects,
-		"bamboo_rects": courtyard_stone_rects,
+		"road_rects": [],
+		"road_polygons": road_polygons,
+		"house_rects": house_rects,
+		"landmark_rects": landmark_rects,
 		"tabib": player_tabib,
 		"bahula": player_bahula,
 		"patients": patients_container,
@@ -134,13 +159,6 @@ func _process(delta: float) -> void:
 	if _fog_warn_cooldown > 0.0:
 		_fog_warn_cooldown = maxf(0.0, _fog_warn_cooldown - delta)
 
-	_flame_time += delta
-	for i in range(_brazier_flames.size()):
-		var fl: ColorRect = _brazier_flames[i]
-		if is_instance_valid(fl):
-			var flicker: float = 0.72 + 0.28 * sin(_flame_time * 9.0 + float(i) * 1.7)
-			fl.color = Color(1.0, 0.76 * flicker, 0.22, 0.92)
-
 
 func _input(event: InputEvent) -> void:
 	if GameManager.stage_ended:
@@ -152,6 +170,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("open_cauldron"):
+		GameManager.alchemy_from_station = false
 		_on_cauldron_requested()
 		get_viewport().set_input_as_handled()
 		return
@@ -197,7 +216,7 @@ func _on_cauldron_requested() -> void:
 		EventBus.feedback_requested.emit(
 			"INFO",
 			"MEJA ALKIMIA & KUALI TABIB",
-			"Peracikan dilakukan oleh Tabib Wira. Tekan [Tab] untuk kembali ke Tabib lalu tekan [R] atau dekati Meja Alkimia [E]."
+			"Peracikan dilakukan oleh Tabib Wira. Tekan [Tab] untuk kembali ke Tabib lalu tekan [R] atau dekati Meja Alkimia Posko [E]."
 		)
 		return
 	if lontar_ui.visible:
@@ -237,20 +256,18 @@ func _on_simulate_next_patient() -> void:
 				"Pasien sembuh (%d/%d). Lanjutkan penyembuhan atau nonaktifkan Batu Segel!" % [GameManager.cured_patients, GameManager.total_patients]
 			)
 			return
-	EventBus.feedback_requested.emit("GOOD", "SEMUA PASIEN SUDAH SEMBUH", "6/6 warga Pedepokan Girah telah pulih!")
+	EventBus.feedback_requested.emit("GOOD", "SEMUA PASIEN SUDAH SEMBUH", "6/6 warga Inti Desa Girah telah pulih!")
 
 
 func _on_all_objectives_cleared() -> void:
 	_fog_cleared = true
 	if fog_barrier != null:
 		fog_barrier.set_deferred("collision_layer", 0)
-	if fog_strip_outer != null:
-		fog_strip_outer.color = Color(0.24, 0.62, 0.36, 0.32)
-	if fog_strip_core != null:
-		fog_strip_core.color = Color(0.45, 0.94, 0.58, 0.48)
-	if fog_label != null:
-		fog_label.text = "~~~~~  3/3 SEGEL RUNTUH & 6/6 WARGA PULIH — GERBANG MENUJU STAGE 4 TERBUKA!  ~~~~~"
-		fog_label.modulate = Color(0.82, 1.0, 0.85)
+	EventBus.feedback_requested.emit(
+		"PERFECT",
+		"DESA GIRAH & SEGEL LIPYAKARA BERSIH!",
+		"6/6 warga pulih & 3/3 Batu Segel runtuh! Gerbang Pedepokan dan Gapura Utara menuju Stage 4 (Setra Gandamayu) terbuka!"
+	)
 
 
 func _on_retry_stage() -> void:
@@ -274,59 +291,6 @@ func _on_fog_warning_entered(body: Node2D) -> void:
 		_fog_warn_cooldown = 3.5
 		EventBus.feedback_requested.emit(
 			"FAIL",
-			"GERBANG BATU BERKABUT PEKAT!",
-			"Pelataran utara dijaga Murid Teluh Girah & Roh Penjaga Lipyakara! Tekan [Tab] untuk menugaskan Mpu Bahula menonaktifkan Batu Segel."
+			"GERBANG PEDEPOKAN BERKABUT PEKAT!",
+			"Pelataran Pedepokan dijaga Murid Teluh Girah & Roh Penjaga Lipyakara! Tekan [Tab] untuk mengutus Mpu Bahula menonaktifkan 3 Batu Segel."
 		)
-
-
-func _build_pixel_art_details() -> void:
-	if map_visuals == null:
-		return
-	var pixel_layer: Node2D = Node2D.new()
-	pixel_layer.name = "PixelArtDecor"
-	pixel_layer.z_index = 1
-	map_visuals.add_child(pixel_layer)
-
-	# Ubin batu piksel di Pelataran Pedepokan Utara (gaya 2D Pixel Art)
-	for gx in range(180, 3020, 140):
-		for gy in range(100, 650, 110):
-			var even_tile: bool = ((gx / 140) + (gy / 110)) % 2 == 0
-			var tile: ColorRect = ColorRect.new()
-			tile.position = Vector2(float(gx), float(gy))
-			tile.size = Vector2(104, 68)
-			tile.color = Color(0.18, 0.14, 0.27, 0.52) if even_tile else Color(0.14, 0.11, 0.22, 0.45)
-			pixel_layer.add_child(tile)
-
-	# Batu setapak piksel di Lorong Tersembunyi Zona Aman
-	for rx in range(390, 2820, 90):
-		for ry in [918.0, 1428.0]:
-			var step_tile: ColorRect = ColorRect.new()
-			step_tile.position = Vector2(float(rx), ry)
-			step_tile.size = Vector2(56, 44)
-			step_tile.color = Color(0.54, 0.50, 0.42, 0.55)
-			pixel_layer.add_child(step_tile)
-
-	# Obor penjaga bergaya pixel art di gerbang & posko
-	var brazier_positions: Array[Vector2] = [
-		Vector2(1490, 645),
-		Vector2(1710, 645),
-		Vector2(1490, 775),
-		Vector2(1710, 775),
-		Vector2(1380, 1770),
-		Vector2(1820, 1770),
-		Vector2(1490, 1055),
-		Vector2(1710, 1055),
-	]
-	for bp in brazier_positions:
-		var stand: ColorRect = ColorRect.new()
-		stand.position = bp - Vector2(12, 12)
-		stand.size = Vector2(24, 24)
-		stand.color = Color(0.28, 0.22, 0.2, 1.0)
-		pixel_layer.add_child(stand)
-
-		var ember: ColorRect = ColorRect.new()
-		ember.position = bp - Vector2(7, 8)
-		ember.size = Vector2(14, 14)
-		ember.color = Color(1.0, 0.72, 0.2, 0.95)
-		pixel_layer.add_child(ember)
-		_brazier_flames.append(ember)

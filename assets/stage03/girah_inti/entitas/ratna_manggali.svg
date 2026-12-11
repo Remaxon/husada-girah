@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="114" viewBox="0 0 96 114" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="48" cy="102" rx="22" ry="6.5" fill="#18141e" opacity="0.34"/>
+  <!-- Long Javanese batik kain -->
+  <path d="M31 64 H65 L68 98 H28 Z" fill="#4b352a" stroke="#312c28" stroke-width="2.2"/>
+  <path d="M34 72 L62 84 M33 84 L63 94" stroke="#d8b566" stroke-width="1.6" opacity="0.65"/>
+  <!-- Jade-teal kebaya -->
+  <path d="M30 46 Q48 42 66 46 L64 68 H32 Z" fill="#2c7a78" stroke="#312c28" stroke-width="2.2"/>
+  <!-- Golden selendang sash -->
+  <path d="M32 46 L62 66 L54 72 L27 53 Z" fill="#e6c365" stroke="#312c28" stroke-width="1.8"/>
+  <!-- Arms -->
+  <path d="M30 49 L24 68 M66 49 L72 68" stroke="#d9a173" stroke-width="6.2"/>
+  <path d="M30 49 L24 68 M66 49 L72 68" stroke="#312c28" stroke-width="2"/>
+  <!-- Hair bun (sanggul) & head -->
+  <circle cx="48" cy="17" r="9" fill="#2a2124" stroke="#312c28" stroke-width="2"/>
+  <circle cx="48" cy="34" r="15" fill="#d9a173" stroke="#312c28" stroke-width="2.2"/>
+  <path d="M33 32 Q36 16 48 16 Q60 16 63 32 Q55 24 48 24 Q41 24 33 32 Z" fill="#2a2124" stroke="#312c28" stroke-width="2"/>
+  <!-- Golden jasmine hairpin -->
+  <circle cx="55" cy="18" r="3.4" fill="#f7e8a8" stroke="#8a6c27" stroke-width="1.2"/>
+  <circle cx="43" cy="35" r="2.1" fill="#312c28"/>
+  <circle cx="53" cy="35" r="2.1" fill="#312c28"/>
+  <path d="M43 42 Q48 46 53 42" fill="none" stroke="#312c28" stroke-width="1.8"/>
+</svg>

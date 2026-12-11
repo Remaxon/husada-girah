@@ -1,6 +1,7 @@
 extends Control
 const WIRA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_wira.svg")
 const BAHULA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_bahula.svg")
+const RATNA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_ratna.svg")
 
 var use_lontar_portrait := false
 ## CharacterPortraitControl — Menggambar potret bergaya 2D Pixel Art (Tabib Wira, Mpu Bahula, Ratna Manggali)
@@ -26,8 +27,12 @@ func _draw() -> void:
 	if size.x <= 4.0 or size.y <= 4.0:
 		return
 
-	if use_lontar_portrait and portrait_id in ["tabib", "bahula"]:
-		var art := WIRA_PORTRAIT if portrait_id == "tabib" else BAHULA_PORTRAIT
+	if use_lontar_portrait and portrait_id in ["tabib", "bahula", "ratna"]:
+		var art: Texture2D = WIRA_PORTRAIT
+		if portrait_id == "bahula":
+			art = BAHULA_PORTRAIT
+		elif portrait_id == "ratna":
+			art = RATNA_PORTRAIT
 		draw_texture_rect(art, Rect2(Vector2.ZERO, size), false)
 		return
 
