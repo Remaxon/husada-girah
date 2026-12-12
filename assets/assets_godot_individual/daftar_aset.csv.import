@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://byo0groa8uw3x"
+
+[deps]
+
+files=["res://assets/assets_godot_individual/daftar_aset.lebar.translation", "res://assets/assets_godot_individual/daftar_aset.tinggi.translation"]
+
+source_file="res://assets/assets_godot_individual/daftar_aset.csv"
+dest_files=["res://assets/assets_godot_individual/daftar_aset.lebar.translation", "res://assets/assets_godot_individual/daftar_aset.tinggi.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
