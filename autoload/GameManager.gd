@@ -16,7 +16,7 @@ const STAGE_SCENES: Dictionary = {
 	1: "res://scenes/stages/Stage01_DesaGirah3D.tscn",
 	2: "res://scenes/stages/Stage02_HutanSendang3D.tscn",
 	3: "res://scenes/stages/Stage03_PedepokanGirah3D.tscn",
-	4: "res://scenes/stages/Stage04_AltarDurga.tscn",
+	4: "res://scenes/stages/Stage04_AltarDurga3D.tscn",
 }
 
 const STAGE_NAMES: Dictionary = {

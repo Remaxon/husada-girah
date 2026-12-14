@@ -476,8 +476,8 @@ func _populate_stage_selector() -> void:
 		{
 			"num": 4,
 			"title": "Stage 4 — Gua Altar Kuil Durga (Boss)",
-			"badge": "BOSS PROTOTIPE",
-			"desc": "Boss Fight 3 Fase di dalam Gua Altar Durga melawan Calon Arang · Mpu Bharada · Wijaya Kusuma (Herbal ke-40).",
+			"badge": "3D GUA DURGA",
+			"desc": "Boss Fight 3 Fase di dalam Gua Altar Durga 3D melawan Calon Arang · Mpu Bharada · Wijaya Kusuma (Herbal ke-40).",
 			"bg": Color("#4a1b28"),
 			"border": Color("#f08a98"),
 		},

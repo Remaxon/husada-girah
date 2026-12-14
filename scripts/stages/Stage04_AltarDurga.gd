@@ -71,6 +71,59 @@ var _fog_warn_cooldown: float = 0.0
 var _vuln_emit_accum: float = 0.0
 var _brazier_flames: Array[ColorRect] = []
 var _flame_time: float = 0.0
+var _layout_cache: Dictionary = {}
+
+
+func get_layout_data() -> Dictionary:
+	if not _layout_cache.is_empty():
+		return _layout_cache
+
+	# Poligon Lantai Utama Gua Vulkanik (Aula Altar Dewi Durga di Utara + Serambi Mulut Gua Selatan)
+	var cave_arena_poly := PackedVector2Array([
+		Vector2(210, 1095), Vector2(160, 790), Vector2(215, 440), Vector2(430, 200),
+		Vector2(820, 125), Vector2(1100, 110), Vector2(1380, 125), Vector2(1770, 200),
+		Vector2(1985, 440), Vector2(2040, 790), Vector2(1990, 1095),
+	])
+	var sanctuary_poly := PackedVector2Array([
+		Vector2(470, 1120), Vector2(1730, 1120), Vector2(1790, 1380),
+		Vector2(1650, 1595), Vector2(550, 1595), Vector2(410, 1380),
+	])
+
+	# Dinding Tebing Basalt Gua melingkar 360° (bukaan Lorong Masuk Selatan di x=960..1240, y=1620)
+	var cliff_west := PackedVector2Array([
+		Vector2(920, 1615), Vector2(520, 1595), Vector2(360, 1380), Vector2(290, 1140),
+		Vector2(135, 860), Vector2(145, 510), Vector2(320, 225), Vector2(680, 115), Vector2(1010, 96),
+	])
+	var cliff_east := PackedVector2Array([
+		Vector2(1280, 1615), Vector2(1680, 1595), Vector2(1840, 1380), Vector2(1910, 1140),
+		Vector2(2065, 860), Vector2(2055, 510), Vector2(1880, 225), Vector2(1520, 115), Vector2(1190, 96),
+	])
+
+	# 2 Saluran Energi Segel dari Pilar Barat & Timur mengalir ke Singgasana Calon Arang (1100, 430)
+	var pillar_conduits := {
+		1: PackedVector2Array([Vector2(700, 560), Vector2(860, 510), Vector2(1010, 455), Vector2(1100, 430)]),
+		2: PackedVector2Array([Vector2(1500, 560), Vector2(1340, 510), Vector2(1190, 455), Vector2(1100, 430)]),
+	}
+
+	var braziers: Array[Vector2] = [
+		Vector2(890, 320), Vector2(1310, 320),
+		Vector2(890, 560), Vector2(1310, 560),
+		Vector2(560, 860), Vector2(1640, 860),
+		Vector2(860, 1185), Vector2(1340, 1185),
+	]
+
+	_layout_cache = {
+		"cave_arena_poly": cave_arena_poly,
+		"sanctuary_poly": sanctuary_poly,
+		"cliff_polylines": [cliff_west, cliff_east],
+		"pillar_conduits": pillar_conduits,
+		"braziers": braziers,
+		"boss_pos": Vector2(1100, 430),
+		"durga_niche_pos": Vector2(1100, 278),
+		"shrines": [Vector2(420, 410), Vector2(1780, 410)],
+		"entrance_pos": Vector2(1100, 1605),
+	}
+	return _layout_cache
 
 
 func _ready() -> void:
@@ -96,26 +149,26 @@ func _ready() -> void:
 	if quest_pointer.has_method("setup"):
 		quest_pointer.setup(player_tabib, player_bahula, null, null, pillars_container, sacred_sanctuary)
 
-	var courtyard_stone_rects: Array = [
-		Rect2(140, 120, 1920, 950),
-	]
 	var landmark_rects: Array = [
+		{"rect": Rect2(190, 140, 1820, 940), "color": Color(0.18, 0.12, 0.26, 0.92)},
+		{"rect": Rect2(860, 280, 480, 300), "color": Color(0.32, 0.18, 0.42, 0.95)},
 		{"rect": Rect2(760, 1140, 680, 440), "color": Color(0.24, 0.34, 0.24, 0.92)},
 	]
 	game_hud.setup_minimap({
-		"minimap_title": "ALTAR KUIL DURGA (BOSS STAGE 4)",
-		"minimap_legend": "Ungu:Pilar/Boss Emas:Lingkaran Hijau:Herbal",
+		"minimap_title": "GUA DURGA (BOSS · U↑)",
+		"minimap_legend": "★ Pilar/Boss • Emas:Mantra • Herbal",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
 		"fog_barrier_y": FOG_BARRIER_Y,
-		"safe_bg_color": Color(0.20, 0.28, 0.22, 0.96),
-		"danger_bg_color": Color(0.14, 0.08, 0.22, 0.96),
+		"safe_bg_color": Color("#3c4637"),
+		"danger_bg_color": Color("#191024"),
 		"river_rect": Rect2(0, 0, 0, 0),
+		"fence_polylines": get_layout_data()["cliff_polylines"],
 		"landmark_rects": landmark_rects,
 		"house_rects": [],
 		"water_rects": [],
 		"bridge_rects": [],
 		"road_rects": [Rect2(1040, 180, 120, 1340)],
-		"bamboo_rects": courtyard_stone_rects,
+		"bamboo_rects": [],
 		"tabib": player_tabib,
 		"bahula": player_bahula,
 		"patients": null,
@@ -313,10 +366,11 @@ func attempt_launch_penawar_suci() -> void:
 	var message: String = String(eval_res.get("message", ""))
 
 	if status == "PERFECT" or status == "GOOD":
+		var broken_phase: int = GameManager.boss_phase
 		_spawn_penawar_beam(sacred_sanctuary.global_position, boss_node.global_position)
+		EventBus.boss_penawar_beam_launched.emit(sacred_sanctuary.global_position, boss_node.global_position, broken_phase)
 		if boss_node != null and boss_node.has_method("play_shield_shatter_effect"):
 			boss_node.play_shield_shatter_effect()
-		var broken_phase: int = GameManager.boss_phase
 		GameManager.record_boss_phase_broken(broken_phase, GameManager.boss_active_symptoms.size(), status)
 		if broken_phase < 3:
 			EventBus.feedback_requested.emit(
@@ -355,10 +409,11 @@ func simulate_break_boss_phase() -> void:
 	if GameManager.stage_ended:
 		return
 	simulate_break_pillars()
+	var broken_phase: int = GameManager.boss_phase
 	_spawn_penawar_beam(sacred_sanctuary.global_position, boss_node.global_position)
+	EventBus.boss_penawar_beam_launched.emit(sacred_sanctuary.global_position, boss_node.global_position, broken_phase)
 	if boss_node != null and boss_node.has_method("play_shield_shatter_effect"):
 		boss_node.play_shield_shatter_effect()
-	var broken_phase: int = GameManager.boss_phase
 	GameManager.record_boss_phase_broken(broken_phase, GameManager.boss_active_symptoms.size(), "PERFECT")
 	if broken_phase < 3:
 		_start_phase(broken_phase + 1)
@@ -369,6 +424,7 @@ func _spawn_phase_minion(kind: String) -> void:
 	if kind == "shadow":
 		enemy_node = ShadowScene.instantiate()
 		enemy_node.position = Vector2(1100, 740)
+		enemy_node.set("danger_zone_max_y", 1105.0)
 	elif kind == "murid":
 		enemy_node = MuridScene.instantiate()
 		enemy_node.position = Vector2(1100, 720)

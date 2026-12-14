@@ -50,6 +50,9 @@ var _seal_rate_label: Label
 var _sim_bar: PanelContainer
 
 var _boss_strip: PanelContainer
+var _boss_compact_pill: PanelContainer
+var _boss_compact_btn: Button
+var _boss_strip_expanded: bool = false
 var _boss_phase_label: Label
 var _boss_shield_badge: PanelContainer
 var _boss_shield_label: Label
@@ -2051,12 +2054,48 @@ func _build_boss_strip(parent: Control) -> void:
 	_boss_strip = PanelContainer.new()
 	_boss_strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_boss_strip.offset_left = 12.0
-	_boss_strip.offset_top = 106.0
+	_boss_strip.offset_top = 108.0
 	_boss_strip.offset_right = -192.0
-	_boss_strip.offset_bottom = 142.0
+	_boss_strip.offset_bottom = 150.0
 	_boss_strip.visible = false
 	_boss_strip.add_theme_stylebox_override("panel", _make_box(Color(0.22, 0.09, 0.24, 0.96), Color(0.94, 0.44, 0.72), 2, 7))
+	if use_lontar_style:
+		_boss_strip.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("teluh", 12, 6))
 	parent.add_child(_boss_strip)
+
+	# Tombol lipat ringkas Stage 4 (di kiri atas bawah kartu tokoh — bebas tabrakan dengan toast & minimap!)
+	_boss_compact_pill = PanelContainer.new()
+	_boss_compact_pill.anchor_left = 0.0
+	_boss_compact_pill.anchor_right = 0.0
+	_boss_compact_pill.offset_left = 14.0
+	_boss_compact_pill.offset_top = 74.0
+	_boss_compact_pill.offset_right = 274.0
+	_boss_compact_pill.offset_bottom = 102.0
+	_boss_compact_pill.visible = false
+	_boss_compact_pill.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.08, 0.18, 0.90), Color(0.88, 0.44, 0.72, 0.88), 1, 6))
+	parent.add_child(_boss_compact_pill)
+
+	var bp_row := HBoxContainer.new()
+	bp_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bp_row.add_theme_constant_override("separation", 6)
+	_boss_compact_pill.add_child(bp_row)
+
+	_boss_compact_btn = _make_lontar_util_btn("Fase 1/3 · Pilar 2/2 ▾", Color(0.32, 0.13, 0.34, 0.96), Color(0.94, 0.48, 0.78, 0.92))
+	_boss_compact_btn.custom_minimum_size = Vector2(0, 22)
+	_boss_compact_btn.pressed.connect(func() -> void:
+		_boss_strip_expanded = not _boss_strip_expanded
+		if _boss_strip != null:
+			_boss_strip.visible = _boss_strip_expanded
+		if not _boss_strip_expanded and _boss_sim_bar != null:
+			_boss_sim_bar.visible = false
+		_refresh_boss_hud()
+	)
+	bp_row.add_child(_boss_compact_btn)
+
+	var bp_bharada_btn := _make_lontar_util_btn("Bharada", Color(0.20, 0.32, 0.22, 0.95), Color(0.76, 0.92, 0.64, 0.88))
+	bp_bharada_btn.custom_minimum_size = Vector2(0, 22)
+	bp_bharada_btn.pressed.connect(open_bharada_dialog)
+	bp_row.add_child(bp_bharada_btn)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -2200,6 +2239,8 @@ func _build_bharada_dialog_overlay(parent: Control) -> void:
 	dialog_panel.offset_top = -140.0
 	dialog_panel.offset_bottom = 205.0
 	dialog_panel.add_theme_stylebox_override("panel", _make_box(Color(0.16, 0.12, 0.14, 0.98), Color(0.94, 0.78, 0.26), 3, 12))
+	if use_lontar_style:
+		dialog_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 20, 14))
 	_bharada_dialog_overlay.add_child(dialog_panel)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
@@ -2772,7 +2813,10 @@ func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) 
 	if _patient_counter_label != null:
 		if GameManager.is_boss_stage:
 			var broken: int = GameManager.boss_max_phases - GameManager.boss_shields_remaining
-			_patient_counter_label.text = "Fase Boss: %d/%d (%d Perisai Hancur)" % [GameManager.boss_phase, GameManager.boss_max_phases, broken]
+			if use_lontar_style:
+				_patient_counter_label.text = ("Boss %d/%d ✓" % [broken, GameManager.boss_max_phases]) if GameManager.boss_shields_remaining <= 0 else ("Fase %d/%d" % [GameManager.boss_phase, GameManager.boss_max_phases])
+			else:
+				_patient_counter_label.text = "Fase Boss: %d/%d (%d Perisai Hancur)" % [GameManager.boss_phase, GameManager.boss_max_phases, broken]
 			_patient_counter_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42))
 		elif GameManager.north_gate_unlocked:
 			_patient_counter_label.text = ("%d/%d ✓ → Utara" % [cured_count, total_count]) if use_lontar_style else ("Warga: %d/%d ✓ → GERBANG UTARA!" % [cured_count, total_count])
@@ -2807,11 +2851,24 @@ func _refresh_boss_hud() -> void:
 	if _boss_strip == null:
 		return
 	var active: bool = GameManager.is_boss_stage
-	_boss_strip.visible = active
+	if _boss_compact_pill != null:
+		_boss_compact_pill.visible = active and use_lontar_style
+	_boss_strip.visible = active and ((not use_lontar_style) or _boss_strip_expanded)
 	if not active:
+		_boss_strip_expanded = false
 		if _boss_sim_bar != null:
 			_boss_sim_bar.visible = false
 		return
+	if _boss_compact_btn != null:
+		var arrow: String = "▴" if _boss_strip_expanded else "▾"
+		if GameManager.boss_is_vulnerable:
+			_boss_compact_btn.text = "CELAH %.0fs! %s" % [ceilf(GameManager.boss_vulnerable_timer), arrow]
+			_boss_compact_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.44, 0.18, 0.98), Color(1.0, 0.88, 0.30, 0.98), 2, 5))
+			_boss_compact_btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.62))
+		else:
+			_boss_compact_btn.text = "Fase %d/%d · Pilar %d/%d %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_pillars_alive, GameManager.boss_pillars_total, arrow]
+			_boss_compact_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.13, 0.34, 0.96), Color(0.94, 0.48, 0.78, 0.92), 1, 5))
+			_boss_compact_btn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.96))
 	if _boss_phase_label != null:
 		_boss_phase_label.text = "BOSS: CALON ARANG — FASE %d/%d: %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_phase_name]
 	if _boss_shield_badge != null and _boss_shield_label != null:

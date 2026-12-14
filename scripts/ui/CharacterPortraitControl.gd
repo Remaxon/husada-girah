@@ -2,6 +2,8 @@ extends Control
 const WIRA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_wira.svg")
 const BAHULA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_bahula.svg")
 const RATNA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_ratna.svg")
+const BHARADA_PORTRAIT_3D = preload("res://assets/stage4_3d/ui/potret_bharada_p1.png")
+const CALON_ARANG_PORTRAIT_3D = preload("res://assets/stage4_3d/ui/potret_calon_arang_p1.png")
 
 var use_lontar_portrait := false
 var custom_portraits: Dictionary = {}
@@ -31,6 +33,15 @@ func _draw() -> void:
 	if custom_portraits.has(portrait_id) and custom_portraits[portrait_id] is Texture2D:
 		draw_texture_rect(custom_portraits[portrait_id] as Texture2D, Rect2(Vector2.ZERO, size), false)
 		draw_rect(Rect2(Vector2.ZERO, size), Color("#8a7352"), false, 2.0)
+		return
+
+	if portrait_id == "bharada" and BHARADA_PORTRAIT_3D != null:
+		draw_texture_rect(BHARADA_PORTRAIT_3D, Rect2(Vector2.ZERO, size), false)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#d4b464"), false, 2.0)
+		return
+	elif portrait_id == "calon_arang" and CALON_ARANG_PORTRAIT_3D != null:
+		draw_texture_rect(CALON_ARANG_PORTRAIT_3D, Rect2(Vector2.ZERO, size), false)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#d86ca4"), false, 2.0)
 		return
 
 	if use_lontar_portrait and portrait_id in ["tabib", "bahula", "ratna"]:

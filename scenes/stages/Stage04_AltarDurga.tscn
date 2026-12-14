@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/Stage04_AltarDurga.gd" id="1_stage4"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="12_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/AlchemyTableUI.tscn" id="13_alc_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LontarUsadaUI.tscn" id="14_lontar_ui"]
+[ext_resource type="PackedScene" path="res://scenes/components/Stage01Audio.tscn" id="15_audio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
 size = Vector2(2280, 40)
@@ -368,7 +369,12 @@ position = Vector2(1026, 1455)
 position = Vector2(1100, 1445)
 
 [node name="GameHUD" parent="." instance=ExtResource("12_hud")]
+use_lontar_style = true
 
 [node name="AlchemyTableUI" parent="." instance=ExtResource("13_alc_ui")]
+use_lontar_style = true
 
 [node name="LontarUsadaUI" parent="." instance=ExtResource("14_lontar_ui")]
+use_lontar_style = true
+
+[node name="Stage01Audio" parent="." instance=ExtResource("15_audio")]

@@ -48,6 +48,7 @@ signal boss_phase_changed(phase: int, max_phases: int, phase_name: String, sympt
 signal boss_shield_state_changed(is_vulnerable: bool, vulnerable_remaining: float, pillars_alive: int, pillars_total: int)
 signal boss_pillar_updated(pillar_id: int, hp: int, max_hp: int)
 signal boss_phase_broken(broken_phase: int, remaining_phases: int)
+signal boss_penawar_beam_launched(from_pos: Vector2, to_pos: Vector2, broken_phase: int)
 signal bharada_briefing_requested()
 signal epilog_requested()
 
