@@ -4,6 +4,7 @@ const BAHULA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_bahula.svg
 const RATNA_PORTRAIT = preload("res://assets/stage01/girah/ui/potret_ratna.svg")
 
 var use_lontar_portrait := false
+var custom_portraits: Dictionary = {}
 ## CharacterPortraitControl — Menggambar potret bergaya 2D Pixel Art (Tabib Wira, Mpu Bahula, Ratna Manggali)
 ## menggunakan blok piksel diskrit pada canvas kontrol tanpa ketergantungan tekstur eksternal.
 
@@ -25,6 +26,11 @@ func _px(col: Color, gx: float, gy: float, gw: float, gh: float, grid: float = 1
 
 func _draw() -> void:
 	if size.x <= 4.0 or size.y <= 4.0:
+		return
+
+	if custom_portraits.has(portrait_id) and custom_portraits[portrait_id] is Texture2D:
+		draw_texture_rect(custom_portraits[portrait_id] as Texture2D, Rect2(Vector2.ZERO, size), false)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#8a7352"), false, 2.0)
 		return
 
 	if use_lontar_portrait and portrait_id in ["tabib", "bahula", "ratna"]:

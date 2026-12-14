@@ -15,6 +15,9 @@ extends CharacterBody2D
 @export var bridge_north_y: float = 1580.0
 @export var bridge_south_y: float = 2110.0
 @export var village_gate_waypoint: Vector2 = Vector2.ZERO
+@export var village_gate_waypoints: Array[Vector2] = []
+@export var use_polygon_safe_zone: bool = false
+@export var safe_zone_center: Vector2 = Vector2(1520.0, 2440.0)
 
 @onready var interact_area: Area2D = $InteractArea
 @onready var active_ring: Polygon2D = $ActiveRing
@@ -38,10 +41,13 @@ func _ready() -> void:
 	_refresh_visual_state()
 
 
-func setup_companion(bahula: Node2D, river_bridges_enabled: bool = false, gate_pos: Vector2 = Vector2.ZERO) -> void:
+func setup_companion(bahula: Node2D, river_bridges_enabled: bool = false, gate_pos: Vector2 = Vector2.ZERO, extra_gates: Array[Vector2] = [], polygon_safe_mode: bool = false, zone_center: Vector2 = Vector2(1520.0, 2440.0)) -> void:
 	bahula_ref = bahula
 	use_river_bridges = river_bridges_enabled
 	village_gate_waypoint = gate_pos
+	village_gate_waypoints = extra_gates.duplicate()
+	use_polygon_safe_zone = polygon_safe_mode
+	safe_zone_center = zone_center
 
 
 func _physics_process(delta: float) -> void:
@@ -182,8 +188,36 @@ func _resolve_follow_waypoint(target_pos: Vector2) -> Vector2:
 				return Vector2(river_x_left - 36.0, bridge_y_e)
 			return Vector2(river_x_right + 42.0, bridge_y_e)
 
-	# 2. Arahkan keluar/masuk Desa Girah melalui Gerbang Desa (termasuk keluar bersih dari tiang gerbang)
-	if village_gate_waypoint != Vector2.ZERO:
+	# 2. Arahkan keluar/masuk Desa/Posko melalui Gerbang terdekat (mendukung multi-gerbang 360° pada Stage 2)
+	if use_polygon_safe_zone and (village_gate_waypoint != Vector2.ZERO or not village_gate_waypoints.is_empty()):
+		if me_in_village != tgt_in_village:
+			var gates: Array[Vector2] = []
+			if village_gate_waypoint != Vector2.ZERO:
+				gates.append(village_gate_waypoint)
+			for g in village_gate_waypoints:
+				if g != Vector2.ZERO:
+					gates.append(g)
+			var best_gate: Vector2 = gates[0]
+			var best_cost: float = INF
+			for g in gates:
+				var c: float = global_position.distance_to(g) + target_pos.distance_to(g)
+				if c < best_cost:
+					best_cost = c
+					best_gate = g
+			var out_dir: Vector2 = (best_gate - safe_zone_center).normalized()
+			if out_dir.length_squared() < 0.01:
+				out_dir = Vector2.UP
+			var outside_pt: Vector2 = best_gate + out_dir * 72.0
+			var inside_pt: Vector2 = best_gate - out_dir * 72.0
+			if me_in_village and not tgt_in_village:
+				if global_position.distance_to(inside_pt) > 54.0 and global_position.distance_to(best_gate) > 64.0:
+					return inside_pt
+				return outside_pt
+			elif not me_in_village and tgt_in_village:
+				if global_position.distance_to(outside_pt) > 54.0 and global_position.distance_to(best_gate) > 64.0:
+					return outside_pt
+				return inside_pt
+	elif village_gate_waypoint != Vector2.ZERO:
 		var near_gate_corridor: bool = absf(global_position.x - village_gate_waypoint.x) <= 85.0 and absf(global_position.y - village_gate_waypoint.y) <= 55.0
 		if (me_in_village or near_gate_corridor) and not tgt_in_village:
 			if absf(global_position.x - village_gate_waypoint.x) > 48.0 and global_position.y > village_gate_waypoint.y - 10.0:

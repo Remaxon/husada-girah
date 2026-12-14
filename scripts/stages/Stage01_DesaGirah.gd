@@ -8,7 +8,7 @@ const MAP_WIDTH: int = 3200
 const MAP_HEIGHT: int = 4220
 const FOREST_BARRIER_Y: float = 2610.0
 const VILLAGE_GATE_POS: Vector2 = Vector2(1600.0, 2610.0)
-const STAGE1_PLAGUE_RATE: float = 0.1625
+const STAGE1_PLAGUE_RATE: float = 0.08125
 const ENTITY_ART = preload("res://scripts/stages/Stage01_EntitasVisual.gd")
 
 @export var use_environment_art: bool = true

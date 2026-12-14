@@ -16,6 +16,7 @@ var river_polyline: PackedVector2Array = PackedVector2Array()
 var village_polygon: PackedVector2Array = PackedVector2Array()
 var fence_polylines: Array = []
 var village_gate_pos: Vector2 = Vector2.ZERO
+var village_gate_positions: Array = []
 var water_rects: Array = []
 var water_polygons: Array[PackedVector2Array] = []
 var bridge_rects: Array = []
@@ -69,6 +70,7 @@ func setup_minimap(config: Dictionary) -> void:
 		fence_polylines = config["fence_polylines"]
 	if config.has("village_gate_pos"):
 		village_gate_pos = config["village_gate_pos"]
+	village_gate_positions = config.get("village_gate_positions", [])
 	if config.has("water_rects"):
 		water_rects = config["water_rects"]
 	water_polygons.assign(config.get("water_polygons", []))
@@ -195,7 +197,12 @@ func _draw() -> void:
 				mpts.append(_to_mini(pt))
 			if mpts.size() >= 2:
 				draw_polyline(mpts, fence_col, 2.2)
-		if village_gate_pos != Vector2.ZERO:
+		if not village_gate_positions.is_empty():
+			var vg_col_m: Color = Color("#6be696") if GameManager.north_gate_unlocked else Color("#dfaa52")
+			for gp in village_gate_positions:
+				var vgp: Vector2 = _to_mini(gp)
+				draw_rect(Rect2(vgp - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), vg_col_m, true)
+		elif village_gate_pos != Vector2.ZERO:
 			var vg: Vector2 = _to_mini(village_gate_pos)
 			var vg_col: Color = Color("#6be696") if GameManager.north_gate_unlocked else Color("#dfaa52")
 			draw_rect(Rect2(vg - Vector2(4.0, 2.2), Vector2(8.0, 4.4)), vg_col, true)

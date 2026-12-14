@@ -1,7 +1,7 @@
 extends Node2D
 ## Stage04_AltarDurga — Stage 4: Altar Kuil Durga (Final Boss Fight Calon Arang — 3 Fase Perisai Teluh).
 ## Mengimplementasikan mekanik Boss Fight GDD Bagian 4.4 & 4.5:
-## - Wabah Meter mulai 20%, laju dasar +0.75%/detik (naik menjadi +0.90%/detik di Fase 3).
+## - Wabah Meter mulai 20%, laju dasar +0.375%/detik (naik menjadi +0.45%/detik di Fase 3; diperlambat 50%).
 ## - Calon Arang dilindungi Perisai Teluh kebal fisik; Mpu Bahula menghancurkan 2 Pilar Segel
 ##   untuk membuka celah perisai selama 25 detik (Vulnerable Window).
 ## - Tabib Wira meracik Penawar Suci sesuai gejala kutukan aktif tiap fase di Posko Mantra Suci
@@ -21,7 +21,7 @@ const BOSS_PHASES: Array = [
 		"name": "Kabut Amarah",
 		"symptoms": ["segel_durga", "batuk_kabut"],
 		"pillar_hp": 40,
-		"plague_rate": 0.75,
+		"plague_rate": 0.375,
 		"minion": "shadow",
 		"hint": "Fase 1 — Kabut Amarah: Hancurkan 2 Pilar Segel (HP 40) dengan Mpu Bahula, lalu racik Penawar Suci bertag [Penenang Jiwa, Penawar Suci, Pelega Napas] (mis. Kayu Cendana + Jahe Merah atau Daun Bidara + Kencur).",
 	},
@@ -30,7 +30,7 @@ const BOSS_PHASES: Array = [
 		"name": "Bisa Lipyakara",
 		"symptoms": ["kutukan_kabut", "nyeri_kepala", "luka_ruam"],
 		"pillar_hp": 55,
-		"plague_rate": 0.75,
+		"plague_rate": 0.375,
 		"minion": "murid",
 		"hint": "Fase 2 — Bisa Lipyakara: Waspadai lingkaran kabut beracun (1.5 dtk)! Hancurkan 2 Pilar Segel (HP 55) & racik tag [Detoks, suci_teluh, anti_nyeri, antiseptik] (mis. Daun Bidara + Brotowali atau Wijaya Kusuma + Cengkeh).",
 	},
@@ -39,7 +39,7 @@ const BOSS_PHASES: Array = [
 		"name": "Murka Walu Nateng Girah",
 		"symptoms": ["segel_durga", "racun_darah", "demam_panas"],
 		"pillar_hp": 70,
-		"plague_rate": 0.90,
+		"plague_rate": 0.45,
 		"minion": "roh",
 		"hint": "Fase 3 — Murka Walu Nateng Girah: Wabah makin cepat! Hancurkan 2 Pilar Segel (HP 70) & racik tag [penenang, suci_teluh, detoks, anti_demam] (mis. Wijaya Kusuma + Bunga Melati atau Kayu Cendana + Sambiloto).",
 	},
@@ -74,7 +74,7 @@ var _flame_time: float = 0.0
 
 
 func _ready() -> void:
-	GameManager.reset_for_stage(4, 20.0, 0.75, 0, 0)
+	GameManager.reset_for_stage(4, 20.0, 0.375, 0, 0)
 	GameManager.set_safe_zone_bounds(FOG_BARRIER_Y, false)
 	GameManager.register_players(player_tabib, player_bahula)
 

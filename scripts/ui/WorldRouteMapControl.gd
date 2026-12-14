@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func set_route_state(stage_num: int, won: bool) -> void:
-	current_stage = clampi(stage_num, 1, 4)
+	current_stage = clampi(stage_num, 0, 4)
 	is_victory = won
 	queue_redraw()
 

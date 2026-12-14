@@ -1,0 +1,18 @@
+{
+  "ortho_12pct": {
+    "ortho_y": 15.20930004119873,
+    "wira_px": 86
+  },
+  "ortho_15pct": {
+    "ortho_y": 12.111100196838379,
+    "wira_px": 108
+  },
+  "ortho_18pct": {
+    "ortho_y": 10.06149959564209,
+    "wira_px": 130
+  },
+  "persp28_15pct": {
+    "dist_m": 24.67,
+    "wira_px": 108
+  }
+}

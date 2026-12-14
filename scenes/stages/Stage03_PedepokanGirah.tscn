@@ -277,6 +277,14 @@ shape = SubResource("RectangleShape2D_gate_pillar")
 position = Vector2(1708, 4050)
 shape = SubResource("RectangleShape2D_gate_pillar")
 
+[node name="RavineCliffCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="CliffWestPoly" type="CollisionPolygon2D" parent="RavineCliffCollision"]
+polygon = PackedVector2Array(95, 110, 1340, 110, 1340, 210, 1130, 340, 1010, 560, 880, 770, 640, 960, 360, 1140, 145, 1340, 95, 1340)
+[node name="CliffEastPoly" type="CollisionPolygon2D" parent="RavineCliffCollision"]
+polygon = PackedVector2Array(1860, 110, 3105, 110, 3105, 1340, 3055, 1340, 2840, 1140, 2560, 960, 2320, 770, 2190, 560, 2070, 340, 1860, 210)
+
 [node name="PedepokanWallCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
@@ -491,8 +499,8 @@ position = Vector2(1280, 3365)
 [node name="NorthGate" parent="." instance=ExtResource("8_gate")]
 position = Vector2(1600, 225)
 target_stage_label = "STAGE 4"
-target_stage_name = "Setra Gandamayu & Altar Durga"
-current_region_name = "Inti Desa Girah & Pedepokan"
+target_stage_name = "Gua Altar Kuil Durga (Setra Gandamayu)"
+current_region_name = "Inti Desa Girah & Mulut Gua Gandamayu"
 
 [node name="Signposts" type="Node2D" parent="."]
 [node name="Sign01_IntiGirah" parent="Signposts" instance=ExtResource("9_sign")]
@@ -515,9 +523,9 @@ detail_text = "BARAT: Segel 1 (dijaga Murid Teluh). TENGAH UTARA: Segel 2 & Kayu
 
 [node name="Sign04_MenujuSetra" parent="Signposts" instance=ExtResource("9_sign")]
 position = Vector2(1455, 480)
-sign_title = "Papan Batas Setra Gandamayu"
-short_label = "↑ Altar Kuil Durga (S4)"
-detail_text = "Gapura utara mengarah langsung ke Setra Gandamayu — tempat persembunyian Calon Arang (Stage 4). Sembuhkan 6/6 warga dan nonaktifkan 3/3 Batu Segel untuk membuka gapura!"
+sign_title = "Papan Mulut Gua Gandamayu"
+short_label = "↑ Mulut Gua Altar Durga (S4)"
+detail_text = "Di hadapan Anda menganga Mulut Gua Kala Gandamayu — lorong batu menuju Gua Altar Kuil Dewi Durga tempat Calon Arang bersemayam (Stage 4). Sembuhkan 6/6 warga & padamkan 3/3 Batu Segel untuk memecah segel gua!"
 
 [node name="Patients" type="Node2D" parent="."]
 [node name="Patient01_Karto" parent="Patients" instance=ExtResource("4_villager")]
@@ -565,7 +573,7 @@ seal_name = "Segel 1 — Pelataran Barat"
 [node name="BatuSegel02" parent="Seals" instance=ExtResource("13_segel")]
 position = Vector2(1600, 940)
 seal_id = 2
-seal_name = "Segel 2 — Altar Pedepokan"
+seal_name = "Segel 2 — Ngarai Mulut Gua"
 
 [node name="BatuSegel03" parent="Seals" instance=ExtResource("13_segel")]
 position = Vector2(2520, 1580)

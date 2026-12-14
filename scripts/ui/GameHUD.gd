@@ -41,6 +41,9 @@ var _streak_label: Label
 var _streak_badge: PanelContainer
 var _seal_hud_btn: Button
 var _seal_mission_strip: PanelContainer
+var _seal_compact_pill: PanelContainer
+var _seal_compact_btn: Button
+var _seal_strip_expanded: bool = false
 var _seal_strip_badges: Array[PanelContainer] = []
 var _seal_strip_labels: Array[Label] = []
 var _seal_rate_label: Label
@@ -109,8 +112,8 @@ var _ratna_page_label: Label
 var _ratna_next_btn: Button
 var _ratna_page_idx: int = 0
 const RATNA_DIALOG_PAGES: Array[String] = [
-	"\"Bahula, Tabib Wira... tiga batu segel itu menjadi sumber kutukan yang menyelimuti pedepokan. Nonaktifkan segelnya dan gunakan herbal sakral untuk menyelamatkan warga.\"",
-	"\"Setiap Batu Segel Lipyakara yang kamu padamkan (ungu -> emas/hijau) akan memperlambat laju Wabah Meter secara permanen! Namun waspadai Murid Teluh Girah dengan proyektil kabut kembarnya serta Roh Penjaga Lipyakara yang menyala kuning sebelum menerjang lurus.\"",
+	"\"Bahula, Tabib Wira... tiga batu segel di pelataran batu utara itu menjadi sumber kutukan yang menyelimuti Desa Girah dan mengunci Mulut Gua Kala Gandamayu menuju Gua Altar Dewi Durga tempat ibuku bersemayam.\"",
+	"\"Setiap Batu Segel Lipyakara yang kamu padamkan (ungu -> emas/hijau) akan memperlambat laju Wabah Meter secara permanen! Namun waspadai Murid Teluh Girah dengan proyektil kabut kembarnya serta Roh Penjaga Lipyakara di ngarai mulut gua yang menyala kuning sebelum menerjang lurus.\"",
 	"\"Warga yang terbelenggu Kutukan Kabut membutuhkan gabungan [Penawar Racun / detoks] dan herbal sakral [Penawar Suci / suci_teluh] seperti Daun Bidara, Kayu Cendana, dan Bunga Kenanga — dibantu Temu Putih, Pasak Bumi, atau Kulit Pule. Hati-hati terhadap Biji Kecubung yang beracun!\""
 ]
 var _end_overlay: Control
@@ -123,11 +126,73 @@ var _end_secondary_btn: Button
 var _end_primary_action: String = "retry"
 var _end_secondary_action: String = "retry"
 
+# Elemen HUD minimalis & menu lipat (Stage 1 / mode lontar)
+var _stage3d_ctrl: Node = null
+var _mini_panel: PanelContainer = null
+var _diag_drawer: PanelContainer = null
+var _hamburger_drawer: PanelContainer = null
+var _diag_toggle_btn: Button = null
+var _map_toggle_btn: Button = null
+var _menu_toggle_btn: Button = null
+var _controls_sub_box: VBoxContainer = null
+var _controls_sub_btn: Button = null
+var _cam3d_sub_root: VBoxContainer = null
+var _cam3d_sub_box: VBoxContainer = null
+var _cam3d_sub_btn: Button = null
+var _cam_preset_btns: Array[Button] = []
+var _cam_wasd_btn: Button = null
+var _cam_persp_btn: Button = null
+var _cam_ink_btn: Button = null
+var _log_list_vbox: VBoxContainer = null
+var _recent_messages: Array[Dictionary] = []
+var _unread_messages: int = 0
+var _diag_drawer_open: bool = false
+var _hamburger_open: bool = false
+var _minimap_open: bool = true
+var _controls_expanded: bool = false
+var _cam3d_expanded: bool = false
+const UI_ART_DIR := "res://assets/stage1_3d/ui/"
+
 
 func _ready() -> void:
 	_build_hud()
 	_connect_signals()
 	_refresh_all()
+
+
+func attach_stage3d_controller(ctrl: Node) -> void:
+	_stage3d_ctrl = ctrl
+	if _cam3d_sub_root != null:
+		_cam3d_sub_root.visible = (_stage3d_ctrl != null)
+	_refresh_cam3d_menu_buttons()
+
+
+func set_drawers_state(menu_open: bool, diag_open: bool, map_open: bool, ctrl_exp: bool = false, cam_exp: bool = false) -> void:
+	_hamburger_open = menu_open
+	_diag_drawer_open = diag_open
+	_minimap_open = map_open
+	_controls_expanded = ctrl_exp
+	_cam3d_expanded = cam_exp
+	if _diag_drawer_open:
+		_unread_messages = 0
+	_sync_minimal_drawers()
+
+
+func _load_ui_tex(fname: String) -> Texture2D:
+	var p: String = UI_ART_DIR + fname
+	return load(p) as Texture2D if ResourceLoader.exists(p, "Texture2D") else null
+
+
+func _make_9slice(fname: String, margin: float, pad_h: float, pad_v: float, fallback_bg: Color, fallback_border: Color) -> StyleBox:
+	var tex: Texture2D = _load_ui_tex(fname)
+	if tex != null:
+		var sb := StyleBoxTexture.new()
+		sb.texture = tex
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			sb.set_texture_margin(side, margin)
+			sb.set_content_margin(side, pad_h if side in [SIDE_LEFT, SIDE_RIGHT] else pad_v)
+		return sb
+	return _make_box(fallback_bg, fallback_border, 2, 8)
 
 
 func setup_minimap(config: Dictionary) -> void:
@@ -228,6 +293,10 @@ func _build_hud() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	if use_lontar_style:
+		_build_minimal_lontar_hud(root)
+		return
 
 	# ===================== TOP BAR (Memberi ruang bagi Minimap di Pojok Kanan Atas) =====================
 	var top_hbox: HBoxContainer = HBoxContainer.new()
@@ -729,18 +798,827 @@ func _build_hud() -> void:
 	_build_end_overlay(root)
 
 
+func _build_minimal_lontar_hud(root: Control) -> void:
+	# ===================== 1. KIRI ATAS: KARTU TOKOH RINGKAS =====================
+	_char_panel = PanelContainer.new()
+	_char_panel.offset_left = 12.0
+	_char_panel.offset_top = 10.0
+	_char_panel.offset_right = 266.0
+	_char_panel.offset_bottom = 72.0
+	_char_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("sirih", 9, 6))
+	root.add_child(_char_panel)
+
+	var char_row := HBoxContainer.new()
+	char_row.add_theme_constant_override("separation", 8)
+	_char_panel.add_child(char_row)
+
+	_char_portrait = PortraitControlScript.new()
+	_char_portrait.use_lontar_portrait = true
+	_char_portrait.custom_minimum_size = Vector2(46, 46)
+	_char_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	char_row.add_child(_char_portrait)
+
+	var char_v := VBoxContainer.new()
+	char_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	char_v.add_theme_constant_override("separation", 4)
+	char_row.add_child(char_v)
+
+	var char_top := HBoxContainer.new()
+	char_top.add_theme_constant_override("separation", 6)
+	char_v.add_child(char_top)
+
+	_char_name_label = Label.new()
+	_char_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	LONTAR_STYLE.heading(_char_name_label, 16)
+	char_top.add_child(_char_name_label)
+
+	var switch_btn := Button.new()
+	switch_btn.text = "Tab"
+	switch_btn.tooltip_text = "Ganti tokoh aktif [Tab]"
+	switch_btn.focus_mode = Control.FOCUS_NONE
+	switch_btn.custom_minimum_size = Vector2(40, 22)
+	switch_btn.add_theme_font_size_override("font_size", 11)
+	_style_min_btn(switch_btn, Color("#3a2819"), Color("#523924"), Color("#d6b260"), Color("#fff3d4"))
+	switch_btn.pressed.connect(func() -> void: switch_button_pressed.emit())
+	char_top.add_child(switch_btn)
+
+	# Disembunyikan dari layar utama agar minim teks (panduan tombol ada di Menu ≡)
+	_char_controls_label = Label.new()
+	_char_controls_label.visible = false
+	char_v.add_child(_char_controls_label)
+
+	var hp_row := HBoxContainer.new()
+	hp_row.add_theme_constant_override("separation", 6)
+	char_v.add_child(hp_row)
+
+	_bahula_hp_bar = ProgressBar.new()
+	_bahula_hp_bar.custom_minimum_size = Vector2(96, 11)
+	_bahula_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_bahula_hp_bar.max_value = 100.0
+	_bahula_hp_bar.value = 100.0
+	_bahula_hp_bar.show_percentage = false
+	_bahula_hp_bar.add_theme_stylebox_override("background", _make_box(Color("#241010"), Color("#63332e"), 1, 4))
+	_bahula_hp_bar.add_theme_stylebox_override("fill", _make_box(Color("#d93c34"), Color("#ff8a75"), 0, 4))
+	hp_row.add_child(_bahula_hp_bar)
+
+	_bahula_hp_label = Label.new()
+	_bahula_hp_label.text = "100"
+	_bahula_hp_label.add_theme_font_size_override("font_size", 11)
+	_bahula_hp_label.add_theme_color_override("font_color", Color("#f7d5cc"))
+	hp_row.add_child(_bahula_hp_label)
+
+	_bahula_pouch_label = Label.new()
+	_bahula_pouch_label.visible = false
+	_bahula_pouch_label.add_theme_font_size_override("font_size", 11)
+	_bahula_pouch_label.add_theme_color_override("font_color", Color("#8ff5a5"))
+	hp_row.add_child(_bahula_pouch_label)
+
+	_dash_status_label = Label.new()
+	_dash_status_label.visible = false
+	_dash_status_label.add_theme_font_size_override("font_size", 10)
+	_dash_status_label.add_theme_color_override("font_color", Color("#f5d676"))
+	hp_row.add_child(_dash_status_label)
+
+	# ===================== 2. TENGAH ATAS: BILAH WABAH & WARGA RAMPING =====================
+	var center_panel := PanelContainer.new()
+	center_panel.anchor_left = 0.5
+	center_panel.anchor_right = 0.5
+	center_panel.offset_left = -152.0
+	center_panel.offset_right = 152.0
+	center_panel.offset_top = 10.0
+	center_panel.offset_bottom = 56.0
+	center_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 10, 6))
+	root.add_child(center_panel)
+
+	var center_v := VBoxContainer.new()
+	center_v.add_theme_constant_override("separation", 4)
+	center_panel.add_child(center_v)
+
+	var plague_top := HBoxContainer.new()
+	plague_top.add_theme_constant_override("separation", 6)
+	center_v.add_child(plague_top)
+
+	_plague_label = Label.new()
+	_plague_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plague_label.add_theme_font_size_override("font_size", 12)
+	_plague_label.add_theme_color_override("font_color", Color("#f7e7c0"))
+	plague_top.add_child(_plague_label)
+
+	_patient_counter_label = Label.new()
+	_patient_counter_label.add_theme_font_size_override("font_size", 12)
+	_patient_counter_label.add_theme_color_override("font_color", Color("#9ff0aa"))
+	plague_top.add_child(_patient_counter_label)
+
+	_seal_counter_label = Label.new()
+	_seal_counter_label.visible = false
+	_seal_counter_label.add_theme_font_size_override("font_size", 12)
+	_seal_counter_label.add_theme_color_override("font_color", Color("#dfa8ff"))
+	plague_top.add_child(_seal_counter_label)
+
+	_plague_bar = ProgressBar.new()
+	_plague_bar.custom_minimum_size = Vector2(0, 11)
+	_plague_bar.max_value = 100.0
+	_plague_bar.value = 10.0
+	_plague_bar.show_percentage = false
+	_plague_bar.add_theme_stylebox_override("background", _make_box(Color("#1d1221"), Color("#63496e"), 1, 4))
+	_plague_bar_fill_style = _make_box(Color("#38a65c"), Color("#86e0a0"), 0, 4)
+	_plague_bar.add_theme_stylebox_override("fill", _plague_bar_fill_style)
+	center_v.add_child(_plague_bar)
+
+	# ===================== 3. KANAN ATAS: SKOR + 3 TOMBOL LIPAT (CATATAN · PETA · MENU ≡) =====================
+	var top_right := PanelContainer.new()
+	top_right.anchor_left = 1.0
+	top_right.anchor_right = 1.0
+	top_right.offset_left = -258.0
+	top_right.offset_right = -12.0
+	top_right.offset_top = 10.0
+	top_right.offset_bottom = 52.0
+	top_right.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 9, 5))
+	root.add_child(top_right)
+
+	var tr_row := HBoxContainer.new()
+	tr_row.add_theme_constant_override("separation", 6)
+	tr_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	top_right.add_child(tr_row)
+
+	var score_box := HBoxContainer.new()
+	score_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_box.add_theme_constant_override("separation", 5)
+	tr_row.add_child(score_box)
+
+	_score_label = Label.new()
+	_score_label.text = "★ 0"
+	LONTAR_STYLE.heading(_score_label, 17, Color("#f7dd88"))
+	score_box.add_child(_score_label)
+
+	_streak_badge = PanelContainer.new()
+	_streak_badge.visible = false
+	_streak_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var st_sb := _make_box(Color("#3b2d12"), Color("#e3be58"), 1, 5)
+	st_sb.content_margin_left = 5
+	st_sb.content_margin_right = 5
+	st_sb.content_margin_top = 1
+	st_sb.content_margin_bottom = 1
+	_streak_badge.add_theme_stylebox_override("panel", st_sb)
+	score_box.add_child(_streak_badge)
+
+	_streak_label = Label.new()
+	_streak_label.text = "0x"
+	_streak_label.add_theme_font_size_override("font_size", 10)
+	_streak_label.add_theme_color_override("font_color", Color("#fff2b5"))
+	_streak_badge.add_child(_streak_label)
+
+	_diag_toggle_btn = Button.new()
+	_diag_toggle_btn.text = ""
+	_diag_toggle_btn.tooltip_text = "Buka/Tutup Catatan Diagnosis & Pesan"
+	_diag_toggle_btn.custom_minimum_size = Vector2(36, 28)
+	_diag_toggle_btn.focus_mode = Control.FOCUS_NONE
+	_diag_toggle_btn.add_theme_font_size_override("font_size", 11)
+	LONTAR_STYLE.button_icon(_diag_toggle_btn, LONTAR_STYLE.glyph("buku"), 16)
+	_diag_toggle_btn.pressed.connect(func() -> void:
+		_diag_drawer_open = not _diag_drawer_open
+		if _diag_drawer_open:
+			_hamburger_open = false
+			_unread_messages = 0
+		_sync_minimal_drawers()
+	)
+	tr_row.add_child(_diag_toggle_btn)
+
+	_map_toggle_btn = Button.new()
+	_map_toggle_btn.text = ""
+	_map_toggle_btn.tooltip_text = "Tampilkan/Sembunyikan Minimap"
+	_map_toggle_btn.custom_minimum_size = Vector2(34, 28)
+	_map_toggle_btn.focus_mode = Control.FOCUS_NONE
+	LONTAR_STYLE.button_icon(_map_toggle_btn, LONTAR_STYLE.glyph("utara"), 16)
+	_map_toggle_btn.pressed.connect(func() -> void:
+		_minimap_open = not _minimap_open
+		_sync_minimal_drawers()
+	)
+	tr_row.add_child(_map_toggle_btn)
+
+	_menu_toggle_btn = Button.new()
+	_menu_toggle_btn.text = "≡"
+	_menu_toggle_btn.tooltip_text = "Menu, Kontrol & Kamera"
+	_menu_toggle_btn.custom_minimum_size = Vector2(34, 28)
+	_menu_toggle_btn.focus_mode = Control.FOCUS_NONE
+	_menu_toggle_btn.add_theme_font_size_override("font_size", 18)
+	_menu_toggle_btn.pressed.connect(func() -> void:
+		_hamburger_open = not _hamburger_open
+		if _hamburger_open:
+			_diag_drawer_open = false
+		_sync_minimal_drawers()
+	)
+	tr_row.add_child(_menu_toggle_btn)
+
+	# ===================== 4. MINIMAP RINGKAS (BISA DILIPAT 1 KLIK) =====================
+	_mini_panel = PanelContainer.new()
+	_mini_panel.anchor_left = 1.0
+	_mini_panel.anchor_right = 1.0
+	_mini_panel.offset_left = -164.0
+	_mini_panel.offset_right = -12.0
+	_mini_panel.offset_top = 58.0
+	_mini_panel.offset_bottom = 244.0
+	_mini_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 7, 6))
+	root.add_child(_mini_panel)
+
+	var mini_v := VBoxContainer.new()
+	mini_v.add_theme_constant_override("separation", 0)
+	_mini_panel.add_child(mini_v)
+
+	_minimap_title_label = Label.new()
+	_minimap_title_label.visible = false
+	mini_v.add_child(_minimap_title_label)
+
+	_minimap_control = MinimapControlScript.new()
+	_minimap_control.use_lontar_style = true
+	_minimap_control.custom_minimum_size = Vector2(138, 174)
+	_minimap_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_minimap_control.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mini_v.add_child(_minimap_control)
+
+	_minimap_legend_label = Label.new()
+	_minimap_legend_label.visible = false
+	mini_v.add_child(_minimap_legend_label)
+
+	# ===================== 5. LACI LIPAT: CATATAN DIAGNOSIS & LOG PESAN =====================
+	_diag_drawer = PanelContainer.new()
+	_diag_drawer.anchor_left = 1.0
+	_diag_drawer.anchor_right = 1.0
+	_diag_drawer.offset_top = 58.0
+	_diag_drawer.offset_bottom = 398.0
+	_diag_drawer.visible = false
+	_diag_drawer.add_theme_stylebox_override(
+		"panel",
+		_make_9slice("panel_meja_ukir.png", 22.0, 14.0, 12.0, Color("#1f1510"), Color("#c99d4b"))
+	)
+	root.add_child(_diag_drawer)
+
+	var dd_v := VBoxContainer.new()
+	dd_v.add_theme_constant_override("separation", 7)
+	_diag_drawer.add_child(dd_v)
+
+	var dd_hdr := HBoxContainer.new()
+	dd_v.add_child(dd_hdr)
+	var dd_title := Label.new()
+	dd_title.text = "Catatan & Pesan"
+	dd_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	LONTAR_STYLE.heading(dd_title, 16, Color("#f4dc9e"))
+	dd_hdr.add_child(dd_title)
+	var dd_close := Button.new()
+	dd_close.text = "×"
+	dd_close.custom_minimum_size = Vector2(24, 24)
+	dd_close.focus_mode = Control.FOCUS_NONE
+	_style_min_btn(dd_close, Color("#4a201c"), Color("#6b2e28"), Color("#c77e63"), Color("#ffece3"))
+	dd_close.pressed.connect(func() -> void:
+		_diag_drawer_open = false
+		_sync_minimal_drawers()
+	)
+	dd_hdr.add_child(dd_close)
+
+	var dd_scroll := ScrollContainer.new()
+	dd_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dd_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dd_v.add_child(dd_scroll)
+
+	var dd_inner := VBoxContainer.new()
+	dd_inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dd_inner.add_theme_constant_override("separation", 8)
+	dd_scroll.add_child(dd_inner)
+
+	var d_sec1 := Label.new()
+	d_sec1.text = "DIAGNOSIS WARGA"
+	d_sec1.add_theme_font_size_override("font_size", 11)
+	d_sec1.add_theme_color_override("font_color", Color("#d6b97e"))
+	dd_inner.add_child(d_sec1)
+
+	_diag_list_vbox = VBoxContainer.new()
+	_diag_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_diag_list_vbox.add_theme_constant_override("separation", 5)
+	dd_inner.add_child(_diag_list_vbox)
+
+	var d_sep := HSeparator.new()
+	dd_inner.add_child(d_sep)
+
+	var d_sec2 := Label.new()
+	d_sec2.text = "PESAN TERAKHIR"
+	d_sec2.add_theme_font_size_override("font_size", 11)
+	d_sec2.add_theme_color_override("font_color", Color("#d6b97e"))
+	dd_inner.add_child(d_sec2)
+
+	_log_list_vbox = VBoxContainer.new()
+	_log_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_list_vbox.add_theme_constant_override("separation", 5)
+	dd_inner.add_child(_log_list_vbox)
+
+	# ===================== 6. LACI LIPAT: MENU HAMBURGER (≡) =====================
+	_hamburger_drawer = PanelContainer.new()
+	_hamburger_drawer.anchor_left = 1.0
+	_hamburger_drawer.anchor_right = 1.0
+	_hamburger_drawer.offset_top = 58.0
+	_hamburger_drawer.visible = false
+	_hamburger_drawer.add_theme_stylebox_override(
+		"panel",
+		_make_9slice("panel_meja_ukir.png", 22.0, 14.0, 12.0, Color("#1f1510"), Color("#c99d4b"))
+	)
+	root.add_child(_hamburger_drawer)
+
+	var hm_v := VBoxContainer.new()
+	hm_v.add_theme_constant_override("separation", 6)
+	_hamburger_drawer.add_child(hm_v)
+
+	var hm_hdr := HBoxContainer.new()
+	hm_v.add_child(hm_hdr)
+	var hm_title := Label.new()
+	hm_title.text = "Menu & Pengaturan"
+	hm_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	LONTAR_STYLE.heading(hm_title, 16, Color("#f4dc9e"))
+	hm_hdr.add_child(hm_title)
+	var hm_close := Button.new()
+	hm_close.text = "×"
+	hm_close.custom_minimum_size = Vector2(24, 24)
+	hm_close.focus_mode = Control.FOCUS_NONE
+	_style_min_btn(hm_close, Color("#4a201c"), Color("#6b2e28"), Color("#c77e63"), Color("#ffece3"))
+	hm_close.pressed.connect(func() -> void:
+		_hamburger_open = false
+		_sync_minimal_drawers()
+	)
+	hm_hdr.add_child(hm_close)
+
+	var inv_btn := _make_lontar_util_btn("Kantong Herbal [I]", Color("#213022"), Color("#7da868"), "imunitas")
+	inv_btn.pressed.connect(func() -> void:
+		_hamburger_open = false
+		_sync_minimal_drawers()
+		open_inventory_modal()
+	)
+	hm_v.add_child(inv_btn)
+
+	_seal_hud_btn = _make_lontar_util_btn("Misi Segel [M]", Color("#331d3b"), Color("#b87de0"), "segel_durga")
+	_seal_hud_btn.visible = false
+	_seal_hud_btn.pressed.connect(func() -> void:
+		_hamburger_open = false
+		_sync_minimal_drawers()
+		open_seal_detail_modal()
+	)
+	hm_v.add_child(_seal_hud_btn)
+
+	# Sub-menu lipat: Panduan Kontrol
+	_controls_sub_btn = _make_lontar_util_btn("▸ Panduan Kontrol", Color("#2e2116"), Color("#a6844b"))
+	_controls_sub_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_controls_sub_btn.pressed.connect(func() -> void:
+		_controls_expanded = not _controls_expanded
+		_sync_minimal_drawers()
+	)
+	hm_v.add_child(_controls_sub_btn)
+
+	_controls_sub_box = VBoxContainer.new()
+	_controls_sub_box.visible = false
+	_controls_sub_box.add_theme_constant_override("separation", 2)
+	var ctrl_panel := PanelContainer.new()
+	ctrl_panel.add_theme_stylebox_override("panel", _make_box(Color("#17110d"), Color("#695033"), 1, 6))
+	var ctrl_lbl := Label.new()
+	ctrl_lbl.text = "WASD : Gerak   ·   Shift : Lari\nTab  : Ganti Wira / Bahula\nE    : Periksa / Petik / Obati\nR    : Kuali   ·   L : Buku Lontar\nSpasi: Tebas   ·   RMB : Dash\nScroll / F1–F3 : Atur Zoom"
+	ctrl_lbl.add_theme_font_size_override("font_size", 11)
+	ctrl_lbl.add_theme_color_override("font_color", Color("#e3d6be"))
+	ctrl_panel.add_child(ctrl_lbl)
+	_controls_sub_box.add_child(ctrl_panel)
+	hm_v.add_child(_controls_sub_box)
+
+	# Sub-menu lipat: Pengaturan Kamera 3D (aktif otomatis saat di Stage 1 3D!)
+	_cam3d_sub_root = VBoxContainer.new()
+	_cam3d_sub_root.visible = (_stage3d_ctrl != null)
+	_cam3d_sub_root.add_theme_constant_override("separation", 5)
+	hm_v.add_child(_cam3d_sub_root)
+
+	_cam3d_sub_btn = _make_lontar_util_btn("▸ Kamera 3D", Color("#2e2116"), Color("#a6844b"))
+	_cam3d_sub_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_cam3d_sub_btn.pressed.connect(func() -> void:
+		_cam3d_expanded = not _cam3d_expanded
+		_sync_minimal_drawers()
+	)
+	_cam3d_sub_root.add_child(_cam3d_sub_btn)
+
+	_cam3d_sub_box = VBoxContainer.new()
+	_cam3d_sub_box.visible = false
+	_cam3d_sub_box.add_theme_constant_override("separation", 5)
+	_cam3d_sub_root.add_child(_cam3d_sub_box)
+
+	var zoom_row := HBoxContainer.new()
+	zoom_row.add_theme_constant_override("separation", 4)
+	_cam3d_sub_box.add_child(zoom_row)
+	_cam_preset_btns.clear()
+	for p_pair in [[1, "12%"], [2, "15%"], [3, "18%"]]:
+		var pid: int = int(p_pair[0])
+		var zb := Button.new()
+		zb.text = String(p_pair[1])
+		zb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		zb.focus_mode = Control.FOCUS_NONE
+		zb.add_theme_font_size_override("font_size", 11)
+		zb.pressed.connect(func() -> void:
+			if _stage3d_ctrl != null and _stage3d_ctrl.has_method("set_camera_preset"):
+				_stage3d_ctrl.call("set_camera_preset", pid)
+				_refresh_cam3d_menu_buttons()
+		)
+		zoom_row.add_child(zb)
+		_cam_preset_btns.append(zb)
+
+	_cam_wasd_btn = _make_lontar_util_btn("WASD: Ikuti Jalan [F7]", Color("#241b13"), Color("#876b43"))
+	_cam_wasd_btn.pressed.connect(func() -> void:
+		if _stage3d_ctrl != null and _stage3d_ctrl.has_method("toggle_wasd_mode"):
+			_stage3d_ctrl.call("toggle_wasd_mode")
+			_refresh_cam3d_menu_buttons()
+	)
+	_cam3d_sub_box.add_child(_cam_wasd_btn)
+
+	_cam_persp_btn = _make_lontar_util_btn("Proyeksi: Persp 28° [F4]", Color("#241b13"), Color("#876b43"))
+	_cam_persp_btn.pressed.connect(func() -> void:
+		if _stage3d_ctrl != null and _stage3d_ctrl.has_method("toggle_perspective"):
+			_stage3d_ctrl.call("toggle_perspective")
+			_refresh_cam3d_menu_buttons()
+	)
+	_cam3d_sub_box.add_child(_cam_persp_btn)
+
+	_cam_ink_btn = _make_lontar_util_btn("Garis Tinta: Aktif [F8]", Color("#241b13"), Color("#876b43"))
+	_cam_ink_btn.pressed.connect(func() -> void:
+		if _stage3d_ctrl != null and _stage3d_ctrl.has_method("toggle_outline"):
+			_stage3d_ctrl.call("toggle_outline")
+			_refresh_cam3d_menu_buttons()
+	)
+	_cam3d_sub_box.add_child(_cam_ink_btn)
+
+	var hm_sep := HSeparator.new()
+	hm_v.add_child(hm_sep)
+
+	var hm_foot := HBoxContainer.new()
+	hm_foot.add_theme_constant_override("separation", 6)
+	hm_v.add_child(hm_foot)
+
+	var pause_btn := _make_lontar_util_btn("Jeda [Esc]", Color("#45211c"), Color("#c47c5a"), "jeda")
+	pause_btn.pressed.connect(func() -> void:
+		_hamburger_open = false
+		_sync_minimal_drawers()
+		pause_button_pressed.emit()
+	)
+	hm_foot.add_child(pause_btn)
+
+	var menu_btn := _make_lontar_util_btn("Menu Utama", Color("#2a2219"), Color("#b89558"), "utara")
+	menu_btn.pressed.connect(func() -> void:
+		_hamburger_open = false
+		_sync_minimal_drawers()
+		GameManager.go_to_main_menu()
+	)
+	hm_foot.add_child(menu_btn)
+
+	# ===================== 7. NOTIFIKASI TOAST RAMPING (AUTO-FADE 4,2 DTK) =====================
+	_feedback_panel = PanelContainer.new()
+	_feedback_panel.anchor_left = 0.5
+	_feedback_panel.anchor_right = 0.5
+	_feedback_panel.offset_left = -245.0
+	_feedback_panel.offset_right = 245.0
+	_feedback_panel.offset_top = 62.0
+	_feedback_panel.offset_bottom = 114.0
+	_feedback_panel.visible = false
+	root.add_child(_feedback_panel)
+
+	var fb_h := HBoxContainer.new()
+	fb_h.add_theme_constant_override("separation", 8)
+	_feedback_panel.add_child(fb_h)
+
+	_feedback_icon = LONTAR_STYLE.icon("buku", 20.0)
+	_feedback_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fb_h.add_child(_feedback_icon)
+
+	var fb_v := VBoxContainer.new()
+	fb_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fb_v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fb_v.add_theme_constant_override("separation", 1)
+	fb_h.add_child(fb_v)
+
+	_feedback_title_label = Label.new()
+	_feedback_title_label.clip_text = true
+	LONTAR_STYLE.heading(_feedback_title_label, 13)
+	fb_v.add_child(_feedback_title_label)
+
+	_feedback_msg_label = Label.new()
+	_feedback_msg_label.clip_text = true
+	_feedback_msg_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_feedback_msg_label.add_theme_font_size_override("font_size", 11)
+	_feedback_msg_label.add_theme_color_override("font_color", Color("#ece2cf"))
+	fb_v.add_child(_feedback_msg_label)
+
+	var fb_open := Button.new()
+	fb_open.text = "Detail"
+	fb_open.focus_mode = Control.FOCUS_NONE
+	fb_open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fb_open.add_theme_font_size_override("font_size", 10)
+	_style_min_btn(fb_open, Color("#3a2a1a"), Color("#523b24"), Color("#c9a55b"), Color("#f7e8c4"))
+	fb_open.pressed.connect(func() -> void:
+		_feedback_panel.visible = false
+		_diag_drawer_open = true
+		_hamburger_open = false
+		_unread_messages = 0
+		_sync_minimal_drawers()
+	)
+	fb_h.add_child(fb_open)
+
+	var fb_close := Button.new()
+	fb_close.text = "×"
+	fb_close.custom_minimum_size = Vector2(22, 22)
+	fb_close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fb_close.focus_mode = Control.FOCUS_NONE
+	_style_min_btn(fb_close, Color("#3d1f1b"), Color("#5c2e28"), Color("#a66753"), Color("#fceae3"))
+	fb_close.pressed.connect(func() -> void: _feedback_panel.visible = false)
+	fb_h.add_child(fb_close)
+
+	# ===================== 8. PROMPT INTERAKSI RINGKAS =====================
+	_prompt_panel = PanelContainer.new()
+	_prompt_panel.anchor_left = 0.5
+	_prompt_panel.anchor_right = 0.5
+	_prompt_panel.anchor_top = 1.0
+	_prompt_panel.anchor_bottom = 1.0
+	_prompt_panel.offset_left = -240.0
+	_prompt_panel.offset_right = 240.0
+	_prompt_panel.offset_top = -104.0
+	_prompt_panel.offset_bottom = -70.0
+	_prompt_panel.visible = false
+	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 12, 5))
+	root.add_child(_prompt_panel)
+
+	_prompt_label = Label.new()
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label.add_theme_font_size_override("font_size", 13)
+	_prompt_label.add_theme_color_override("font_color", Color("#fff4d4"))
+	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.add_child(_prompt_label)
+
+	# ===================== 9. DOCK BAWAH TENGAH MENGAMBANG (RINGKAS & IKONIK) =====================
+	var dock_anchor := HBoxContainer.new()
+	dock_anchor.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	dock_anchor.offset_top = -62.0
+	dock_anchor.offset_bottom = -10.0
+	dock_anchor.alignment = BoxContainer.ALIGNMENT_CENTER
+	dock_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dock_anchor)
+
+	var dock_panel := PanelContainer.new()
+	dock_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 10, 6))
+	dock_anchor.add_child(dock_panel)
+
+	var dock_row := HBoxContainer.new()
+	dock_row.add_theme_constant_override("separation", 8)
+	dock_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	dock_panel.add_child(dock_row)
+
+	var lontar_btn := Button.new()
+	lontar_btn.text = "L"
+	lontar_btn.tooltip_text = "Buku Lontar Usada [L]"
+	lontar_btn.custom_minimum_size = Vector2(56, 36)
+	lontar_btn.focus_mode = Control.FOCUS_NONE
+	lontar_btn.add_theme_font_size_override("font_size", 13)
+	LONTAR_STYLE.button_icon(lontar_btn, LONTAR_STYLE.glyph("buku"), 20)
+	_style_min_btn(lontar_btn, Color("#4f3318"), Color("#6b4621"), Color("#e8c460"), Color("#fff3cf"))
+	lontar_btn.pressed.connect(func() -> void: lontar_button_pressed.emit())
+	dock_row.add_child(lontar_btn)
+
+	var kuali_btn := Button.new()
+	kuali_btn.text = "R"
+	kuali_btn.tooltip_text = "Kuali Portabel [R]"
+	kuali_btn.custom_minimum_size = Vector2(56, 36)
+	kuali_btn.focus_mode = Control.FOCUS_NONE
+	kuali_btn.add_theme_font_size_override("font_size", 13)
+	LONTAR_STYLE.button_icon(kuali_btn, LONTAR_STYLE.glyph("kuali"), 20)
+	_style_min_btn(kuali_btn, Color("#1d453d"), Color("#275c52"), Color("#6adbb8"), Color("#e3fff6"))
+	kuali_btn.pressed.connect(func() -> void: cauldron_button_pressed.emit())
+	dock_row.add_child(kuali_btn)
+
+	dock_row.add_child(_make_vsep())
+
+	_herbs_flow = HFlowContainer.new()
+	_herbs_flow.custom_minimum_size = Vector2(120, 32)
+	_herbs_flow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_herbs_flow.add_theme_constant_override("h_separation", 4)
+	_herbs_flow.add_theme_constant_override("v_separation", 2)
+	dock_row.add_child(_herbs_flow)
+
+	dock_row.add_child(_make_vsep())
+
+	_potions_hbox = HBoxContainer.new()
+	_potions_hbox.add_theme_constant_override("separation", 5)
+	_potions_hbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dock_row.add_child(_potions_hbox)
+
+	# Tetap bangun seluruh overlay modal Stage 1-4
+	_build_seal_mission_strip(root)
+	_build_boss_strip(root)
+	_build_seal_detail_overlay(root)
+	_build_inventory_overlay(root)
+	_build_ratna_dialog_overlay(root)
+	_build_bharada_dialog_overlay(root)
+	_build_epilog_overlay(root)
+	_build_pause_overlay(root)
+	_build_end_overlay(root)
+
+	_sync_minimal_drawers()
+
+
+func _make_vsep() -> ColorRect:
+	var sep := ColorRect.new()
+	sep.custom_minimum_size = Vector2(1, 28)
+	sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sep.color = Color(0.84, 0.70, 0.42, 0.35)
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sep
+
+
+func _style_min_btn(btn: Button, bg: Color, hov: Color, border: Color, font_col: Color) -> void:
+	var n_sb := _make_box(bg, border, 1, 6)
+	n_sb.content_margin_left = 6
+	n_sb.content_margin_right = 6
+	n_sb.content_margin_top = 3
+	n_sb.content_margin_bottom = 3
+	var h_sb := _make_box(hov, border.lightened(0.18), 1, 6)
+	h_sb.content_margin_left = 6
+	h_sb.content_margin_right = 6
+	h_sb.content_margin_top = 3
+	h_sb.content_margin_bottom = 3
+	btn.add_theme_stylebox_override("normal", n_sb)
+	btn.add_theme_stylebox_override("hover", h_sb)
+	btn.add_theme_stylebox_override("pressed", n_sb)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_color_override("font_color", font_col)
+	btn.add_theme_color_override("font_hover_color", font_col.lightened(0.08))
+
+
+func _sync_minimal_drawers() -> void:
+	if not use_lontar_style:
+		return
+	if (_diag_drawer_open or _hamburger_open) and _feedback_panel != null:
+		_feedback_panel.visible = false
+	if _mini_panel != null:
+		_mini_panel.visible = _minimap_open
+	var right_edge: float = -172.0 if _minimap_open else -12.0
+	if _diag_drawer != null:
+		_diag_drawer.visible = _diag_drawer_open
+		_diag_drawer.offset_right = right_edge
+		_diag_drawer.offset_left = right_edge - 274.0
+	if _hamburger_drawer != null:
+		_hamburger_drawer.visible = _hamburger_open
+		_hamburger_drawer.offset_right = right_edge
+		_hamburger_drawer.offset_left = right_edge - 246.0
+		_hamburger_drawer.reset_size()
+	if _controls_sub_box != null and _controls_sub_btn != null:
+		_controls_sub_box.visible = _controls_expanded
+		_controls_sub_btn.text = "▾ Panduan Kontrol" if _controls_expanded else "▸ Panduan Kontrol"
+	if _cam3d_sub_box != null and _cam3d_sub_btn != null:
+		_cam3d_sub_box.visible = _cam3d_expanded
+		_cam3d_sub_btn.text = "▾ Kamera 3D" if _cam3d_expanded else "▸ Kamera 3D"
+	_refresh_cam3d_menu_buttons()
+	_refresh_drawer_toggle_styles()
+
+
+func _refresh_drawer_toggle_styles() -> void:
+	if _diag_toggle_btn != null:
+		var active_cnt: int = 0
+		for pid in GameManager.diagnosed_patients.keys():
+			if not bool(GameManager.diagnosed_patients[pid].get("cured", false)):
+				active_cnt += 1
+		if active_cnt > 0:
+			_diag_toggle_btn.text = str(active_cnt)
+		elif _unread_messages > 0:
+			_diag_toggle_btn.text = "•"
+		else:
+			_diag_toggle_btn.text = ""
+		var has_alert: bool = (active_cnt > 0 or _unread_messages > 0)
+		_style_min_btn(
+			_diag_toggle_btn,
+			Color("#66441d") if _diag_drawer_open else (Color("#423017") if has_alert else Color("#241b13")),
+			Color("#7d5424"),
+			Color("#f2cf72") if (_diag_drawer_open or has_alert) else Color("#7a603c"),
+			Color("#fff6d4")
+		)
+	if _map_toggle_btn != null:
+		_style_min_btn(
+			_map_toggle_btn,
+			Color("#274734") if _minimap_open else Color("#241b13"),
+			Color("#345e45"),
+			Color("#80d19a") if _minimap_open else Color("#7a603c"),
+			Color("#e8ffef")
+		)
+	if _menu_toggle_btn != null:
+		_style_min_btn(
+			_menu_toggle_btn,
+			Color("#66441d") if _hamburger_open else Color("#241b13"),
+			Color("#7d5424"),
+			Color("#f2cf72") if _hamburger_open else Color("#7a603c"),
+			Color("#fff6d4")
+		)
+
+
+func _refresh_cam3d_menu_buttons() -> void:
+	if _stage3d_ctrl == null or not _stage3d_ctrl.has_method("get_camera_state"):
+		return
+	var st: Dictionary = _stage3d_ctrl.call("get_camera_state")
+	var pr: int = int(st.get("preset", 2))
+	for i in range(_cam_preset_btns.size()):
+		var is_cur: bool = (i + 1 == pr)
+		_style_min_btn(
+			_cam_preset_btns[i],
+			Color("#754d1f") if is_cur else Color("#241b13"),
+			Color("#8c5e27"),
+			Color("#f2cf72") if is_cur else Color("#6e5434"),
+			Color("#fff8db") if is_cur else Color("#d9c8ab")
+		)
+	if _cam_wasd_btn != null:
+		_cam_wasd_btn.text = "WASD: Ikuti Jalan [F7]" if bool(st.get("wasd_follow_road", true)) else "WASD: Ikuti Layar [F7]"
+	if _cam_persp_btn != null:
+		_cam_persp_btn.text = "Proyeksi: Persp 28° [F4]" if bool(st.get("perspective", true)) else "Proyeksi: Orto [F4]"
+	if _cam_ink_btn != null:
+		_cam_ink_btn.text = "Garis Tinta: Aktif [F8]" if bool(st.get("outline", true)) else "Garis Tinta: Mati [F8]"
+
+
+func _refresh_message_log() -> void:
+	if _log_list_vbox == null:
+		return
+	for c in _log_list_vbox.get_children():
+		c.queue_free()
+	if _recent_messages.is_empty():
+		var empty_l := Label.new()
+		empty_l.text = "Belum ada pesan."
+		empty_l.add_theme_font_size_override("font_size", 11)
+		empty_l.add_theme_color_override("font_color", Color("#9e8e75"))
+		_log_list_vbox.add_child(empty_l)
+		return
+	for i in range(_recent_messages.size() - 1, -1, -1):
+		var m: Dictionary = _recent_messages[i]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _make_box(Color("#1b130e"), Color("#6e5334"), 1, 6))
+		var mv := VBoxContainer.new()
+		mv.add_theme_constant_override("separation", 2)
+		card.add_child(mv)
+		var mt := Label.new()
+		mt.text = String(m.get("title", ""))
+		mt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mt.add_theme_font_size_override("font_size", 11)
+		mt.add_theme_color_override("font_color", Color("#f2d58b"))
+		mv.add_child(mt)
+		var mb := Label.new()
+		mb.text = String(m.get("message", ""))
+		mb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mb.add_theme_font_size_override("font_size", 11)
+		mb.add_theme_color_override("font_color", Color("#ddd0ba"))
+		mv.add_child(mb)
+		_log_list_vbox.add_child(card)
+
+
 func _build_seal_mission_strip(parent: Control) -> void:
 	_seal_mission_strip = PanelContainer.new()
 	_seal_mission_strip.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_seal_mission_strip.offset_left = 12.0
-	_seal_mission_strip.offset_top = 106.0
+	_seal_mission_strip.offset_top = 108.0
 	_seal_mission_strip.offset_right = -192.0
-	_seal_mission_strip.offset_bottom = 148.0
+	_seal_mission_strip.offset_bottom = 150.0
 	_seal_mission_strip.visible = false
 	_seal_mission_strip.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.11, 0.24, 0.94), Color(0.76, 0.46, 0.95), 2, 7))
 	if use_lontar_style:
 		_seal_mission_strip.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("teluh", 12, 6))
 	parent.add_child(_seal_mission_strip)
+
+	# Tombol lipat ringkas Stage 3 (rapi di kiri atas bawah kartu tokoh — bebas tabrakan dengan toast tengah atas!)
+	_seal_compact_pill = PanelContainer.new()
+	_seal_compact_pill.anchor_left = 0.0
+	_seal_compact_pill.anchor_right = 0.0
+	_seal_compact_pill.offset_left = 14.0
+	_seal_compact_pill.offset_top = 74.0
+	_seal_compact_pill.offset_right = 216.0
+	_seal_compact_pill.offset_bottom = 102.0
+	_seal_compact_pill.visible = false
+	_seal_compact_pill.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.09, 0.18, 0.88), Color(0.72, 0.46, 0.90, 0.85), 1, 6))
+	parent.add_child(_seal_compact_pill)
+
+	var cp_row := HBoxContainer.new()
+	cp_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	cp_row.add_theme_constant_override("separation", 6)
+	_seal_compact_pill.add_child(cp_row)
+
+	_seal_compact_btn = _make_lontar_util_btn("Segel 0/3 ▾", Color(0.28, 0.14, 0.38, 0.95), Color(0.80, 0.54, 0.96, 0.90))
+	_seal_compact_btn.custom_minimum_size = Vector2(0, 22)
+	_seal_compact_btn.pressed.connect(func() -> void:
+		_seal_strip_expanded = not _seal_strip_expanded
+		if _seal_mission_strip != null:
+			_seal_mission_strip.visible = _seal_strip_expanded
+		if not _seal_strip_expanded and _sim_bar != null:
+			_sim_bar.visible = false
+		if _seal_compact_btn != null:
+			_seal_compact_btn.text = "Segel %d/%d %s" % [GameManager.deactivated_seals, GameManager.total_seals, "▴" if _seal_strip_expanded else "▾"]
+	)
+	cp_row.add_child(_seal_compact_btn)
+
+	var cp_ratna_btn := _make_lontar_util_btn("Ratna", Color(0.16, 0.28, 0.30, 0.95), Color(0.68, 0.86, 0.84, 0.88))
+	cp_ratna_btn.custom_minimum_size = Vector2(0, 22)
+	cp_ratna_btn.pressed.connect(open_ratna_dialog)
+	cp_row.add_child(cp_ratna_btn)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -1469,6 +2347,13 @@ func _build_epilog_overlay(parent: Control) -> void:
 	_epilog_page_label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.6))
 	foot.add_child(_epilog_page_label)
 
+	var menu_ep_btn: Button = Button.new()
+	menu_ep_btn.text = "Menu Utama"
+	menu_ep_btn.focus_mode = Control.FOCUS_NONE
+	menu_ep_btn.add_theme_stylebox_override("normal", _make_box(Color(0.28, 0.22, 0.16), Color(0.84, 0.68, 0.36), 1, 6))
+	menu_ep_btn.pressed.connect(func() -> void: GameManager.go_to_main_menu())
+	foot.add_child(menu_ep_btn)
+
 	var stage1_btn: Button = Button.new()
 	stage1_btn.text = "Main dari Stage 1"
 	stage1_btn.focus_mode = Control.FOCUS_NONE
@@ -1508,17 +2393,17 @@ func _build_pause_overlay(parent: Control) -> void:
 	box.anchor_right = 0.5
 	box.anchor_top = 0.5
 	box.anchor_bottom = 0.5
-	box.offset_left = -240.0
-	box.offset_right = 240.0
-	box.offset_top = -245.0
-	box.offset_bottom = 245.0
+	box.offset_left = -245.0
+	box.offset_right = 245.0
+	box.offset_top = -278.0
+	box.offset_bottom = 278.0
 	box.add_theme_stylebox_override("panel", _make_box(Color(0.2, 0.13, 0.08, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
 	if use_lontar_style:
 		box.add_theme_stylebox_override("panel", LONTAR_STYLE.frame("kayu", 22, 14))
 	_pause_overlay.add_child(box)
 
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 7)
 	box.add_child(v)
 
 	var lbl: Label = Label.new()
@@ -1604,6 +2489,14 @@ func _build_pause_overlay(parent: Control) -> void:
 	_pause_stage4_btn.pressed.connect(func() -> void: GameManager.go_to_stage(4))
 	v.add_child(_pause_stage4_btn)
 
+	var btn_pause_menu: Button = Button.new()
+	btn_pause_menu.text = "Kembali ke Menu Utama"
+	btn_pause_menu.custom_minimum_size = Vector2(0, 36)
+	btn_pause_menu.focus_mode = Control.FOCUS_NONE
+	btn_pause_menu.add_theme_stylebox_override("normal", _make_box(Color(0.27, 0.20, 0.14), Color(0.86, 0.70, 0.36), 2, 6))
+	btn_pause_menu.pressed.connect(func() -> void: GameManager.go_to_main_menu())
+	v.add_child(btn_pause_menu)
+
 
 func _build_end_overlay(parent: Control) -> void:
 	_end_overlay = ColorRect.new()
@@ -1681,14 +2574,28 @@ func _build_end_overlay(parent: Control) -> void:
 	_end_primary_btn.pressed.connect(_on_end_primary_pressed)
 	v.add_child(_end_primary_btn)
 
+	var end_sec_row: HBoxContainer = HBoxContainer.new()
+	end_sec_row.add_theme_constant_override("separation", 8)
+	v.add_child(end_sec_row)
+
 	_end_secondary_btn = Button.new()
 	_end_secondary_btn.text = "Ulangi Stage"
+	_end_secondary_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_end_secondary_btn.custom_minimum_size = Vector2(0, 40)
 	_end_secondary_btn.focus_mode = Control.FOCUS_NONE
 	_end_secondary_btn.add_theme_font_size_override("font_size", 14)
 	_end_secondary_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.21, 0.13), Color(0.75, 0.56, 0.22), 2, 8))
 	_end_secondary_btn.pressed.connect(_on_end_secondary_pressed)
-	v.add_child(_end_secondary_btn)
+	end_sec_row.add_child(_end_secondary_btn)
+
+	var end_menu_btn: Button = Button.new()
+	end_menu_btn.text = "Menu Utama"
+	end_menu_btn.custom_minimum_size = Vector2(150, 40)
+	end_menu_btn.focus_mode = Control.FOCUS_NONE
+	end_menu_btn.add_theme_font_size_override("font_size", 14)
+	end_menu_btn.add_theme_stylebox_override("normal", _make_box(Color(0.24, 0.19, 0.14), Color(0.84, 0.68, 0.36), 2, 8))
+	end_menu_btn.pressed.connect(func() -> void: GameManager.go_to_main_menu())
+	end_sec_row.add_child(end_menu_btn)
 
 
 ## --- Signal Handlers ---
@@ -1759,9 +2666,9 @@ func _on_plague_updated(value: float, is_paused: bool) -> void:
 
 func _on_score_updated(total_score: int, _delta: int, streak: int, _reason: String) -> void:
 	if _score_label != null:
-		_score_label.text = _format_score_number(total_score)
+		_score_label.text = ("★ " if use_lontar_style else "") + _format_score_number(total_score)
 	if _streak_label != null:
-		_streak_label.text = "Streak %dx" % streak
+		_streak_label.text = ("%dx" % streak) if use_lontar_style else ("Streak %dx" % streak)
 		if streak >= 2:
 			_streak_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.56))
 		elif streak == 1:
@@ -1769,6 +2676,8 @@ func _on_score_updated(total_score: int, _delta: int, streak: int, _reason: Stri
 		else:
 			_streak_label.add_theme_color_override("font_color", Color(0.78, 0.75, 0.65))
 	if _streak_badge != null:
+		if use_lontar_style:
+			_streak_badge.visible = (streak >= 1)
 		var badge_sb: StyleBoxFlat
 		if streak >= 2:
 			badge_sb = _make_box(Color(0.28, 0.22, 0.08, 0.96), Color(0.95, 0.80, 0.34, 0.95), 1, 6)
@@ -1776,10 +2685,10 @@ func _on_score_updated(total_score: int, _delta: int, streak: int, _reason: Stri
 			badge_sb = _make_box(Color(0.15, 0.24, 0.16, 0.95), Color(0.56, 0.84, 0.58, 0.85), 1, 6)
 		else:
 			badge_sb = _make_box(Color(0.16, 0.14, 0.11, 0.92), Color(0.62, 0.54, 0.36, 0.65), 1, 6)
-		badge_sb.content_margin_left = 8
-		badge_sb.content_margin_right = 8
-		badge_sb.content_margin_top = 2
-		badge_sb.content_margin_bottom = 2
+		badge_sb.content_margin_left = 6
+		badge_sb.content_margin_right = 6
+		badge_sb.content_margin_top = 1
+		badge_sb.content_margin_bottom = 1
 		_streak_badge.add_theme_stylebox_override("panel", badge_sb)
 
 
@@ -1801,11 +2710,17 @@ func _on_bahula_hp_changed(current_hp: int, max_hp: int) -> void:
 		_bahula_hp_bar.max_value = float(max_hp)
 		_bahula_hp_bar.value = float(current_hp)
 	if _bahula_hp_label != null:
-		_bahula_hp_label.text = "HP Bahula: %d/%d" % [current_hp, max_hp]
+		_bahula_hp_label.text = ("%d" % current_hp) if use_lontar_style else ("HP Bahula: %d/%d" % [current_hp, max_hp])
 
 
 func _on_dash_cd_updated(remaining: float, _duration: float) -> void:
 	if _dash_status_label == null:
+		return
+	if use_lontar_style:
+		_dash_status_label.visible = (remaining > 0.02)
+		if remaining > 0.02:
+			_dash_status_label.text = "%.1fs" % remaining
+			_dash_status_label.add_theme_color_override("font_color", Color("#f2d074"))
 		return
 	if remaining <= 0.02:
 		_dash_status_label.text = "Shift: Sprint 1.5x"
@@ -1818,6 +2733,12 @@ func _on_dash_cd_updated(remaining: float, _duration: float) -> void:
 func _on_retreat_cd_updated(remaining: float) -> void:
 	if _dash_status_label == null:
 		return
+	if use_lontar_style:
+		_dash_status_label.visible = (remaining > 0.0)
+		if remaining > 0.0:
+			_dash_status_label.text = "Pulih %ds" % int(ceilf(remaining))
+			_dash_status_label.add_theme_color_override("font_color", Color("#ff887a"))
+		return
 	if remaining > 0.0:
 		_dash_status_label.text = "Pulih: %.0fs" % ceilf(remaining)
 		_dash_status_label.add_theme_color_override("font_color", Color(1.0, 0.48, 0.45))
@@ -1828,6 +2749,12 @@ func _on_retreat_cd_updated(remaining: float) -> void:
 
 func _on_bahula_pouch_changed(total_count: int, _pouch_dict: Dictionary) -> void:
 	if _bahula_pouch_label == null:
+		return
+	if use_lontar_style:
+		_bahula_pouch_label.visible = (total_count > 0)
+		if total_count > 0:
+			_bahula_pouch_label.text = "+%d" % total_count
+			_bahula_pouch_label.tooltip_text = "Kantong Bahula membawa %d herbal hutan (kembali ke desa untuk setor)" % total_count
 		return
 	if total_count > 0:
 		_bahula_pouch_label.text = "Kantong Bahula: %d bahan  (Kembali ke Desa/Tabib untuk setor!)" % total_count
@@ -1848,10 +2775,10 @@ func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) 
 			_patient_counter_label.text = "Fase Boss: %d/%d (%d Perisai Hancur)" % [GameManager.boss_phase, GameManager.boss_max_phases, broken]
 			_patient_counter_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42))
 		elif GameManager.north_gate_unlocked:
-			_patient_counter_label.text = "Warga: %d/%d ✓ → GERBANG UTARA!" % [cured_count, total_count]
+			_patient_counter_label.text = ("%d/%d ✓ → Utara" % [cured_count, total_count]) if use_lontar_style else ("Warga: %d/%d ✓ → GERBANG UTARA!" % [cured_count, total_count])
 			_patient_counter_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
 		else:
-			_patient_counter_label.text = "Warga Sembuh: %d / %d" % [cured_count, total_count]
+			_patient_counter_label.text = ("Warga %d/%d" % [cured_count, total_count]) if use_lontar_style else ("Warga Sembuh: %d / %d" % [cured_count, total_count])
 			_patient_counter_label.add_theme_color_override("font_color", Color(0.68, 0.96, 0.72))
 	_refresh_diagnosis_panel()
 
@@ -2003,9 +2930,14 @@ func _refresh_seal_hud() -> void:
 			)
 	if _seal_hud_btn != null:
 		_seal_hud_btn.visible = has_seals
+	if _seal_compact_pill != null:
+		_seal_compact_pill.visible = has_seals and use_lontar_style
+		if has_seals and _seal_compact_btn != null:
+			_seal_compact_btn.text = "Segel %d/%d %s" % [GameManager.deactivated_seals, GameManager.total_seals, "▴" if _seal_strip_expanded else "▾"]
 	if _seal_mission_strip != null:
-		_seal_mission_strip.visible = has_seals
+		_seal_mission_strip.visible = has_seals and ((not use_lontar_style) or _seal_strip_expanded)
 	if not has_seals:
+		_seal_strip_expanded = false
 		if _sim_bar != null:
 			_sim_bar.visible = false
 		return
@@ -2318,14 +3250,20 @@ func _on_feedback_requested(status: String, title: String, message: String) -> v
 				material = "bara"
 				glyph = "gagal"
 		_feedback_icon.texture = LONTAR_STYLE.glyph(glyph)
-		_feedback_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame(material, 10, 10))
-		_feedback_msg_label.get_parent().scroll_vertical = 0
+		_feedback_panel.add_theme_stylebox_override("panel", LONTAR_STYLE.frame(material, 10, 6))
+		_recent_messages.append({"status": status, "title": title, "message": message})
+		if _recent_messages.size() > 5:
+			_recent_messages.remove_at(0)
+		if not _diag_drawer_open:
+			_unread_messages += 1
+		_refresh_message_log()
+		_refresh_drawer_toggle_styles()
 	_feedback_title_label.text = title
 	_feedback_title_label.add_theme_color_override("font_color", title_col)
 	_feedback_msg_label.text = message
 	_feedback_msg_label.add_theme_color_override("font_color", Color(0.98, 0.96, 0.92))
 	_feedback_panel.visible = true
-	_feedback_timer = 7.5
+	_feedback_timer = 4.2 if use_lontar_style else 7.5
 
 
 func _refresh_inventory() -> void:
@@ -2337,15 +3275,29 @@ func _refresh_inventory() -> void:
 	var avail: Dictionary = GameManager.get_available_herbs()
 	if avail.is_empty():
 		var lbl: Label = Label.new()
-		lbl.text = "(Stok herbal habis — petik di kebun desa, tepi sungai, atau hutan kabut!)"
+		lbl.text = "0 bahan" if use_lontar_style else "(Stok herbal habis — petik di kebun desa, tepi sungai, atau hutan kabut!)"
 		lbl.add_theme_font_size_override("font_size", 11)
-		lbl.add_theme_color_override("font_color", Color(0.95, 0.7, 0.55))
+		lbl.add_theme_color_override("font_color", Color(0.86, 0.72, 0.58))
 		_herbs_flow.add_child(lbl)
 		return
 
 	var sorted_ids: Array = avail.keys()
 	sorted_ids.sort()
+	var shown_inline: int = 0
+	var max_inline: int = 6 if use_lontar_style else 999
 	for raw_id in sorted_ids:
+		if shown_inline >= max_inline:
+			var more_btn := Button.new()
+			more_btn.text = "+%d" % (sorted_ids.size() - shown_inline)
+			more_btn.tooltip_text = "Buka semua herbal di Kantong [I]"
+			more_btn.focus_mode = Control.FOCUS_NONE
+			more_btn.custom_minimum_size = Vector2(34, 28)
+			more_btn.add_theme_font_size_override("font_size", 11)
+			_style_min_btn(more_btn, Color("#362617"), Color("#4d3621"), Color("#c79f54"), Color("#fff0c4"))
+			more_btn.pressed.connect(open_inventory_modal)
+			_herbs_flow.add_child(more_btn)
+			break
+		shown_inline += 1
 		var hid: String = String(raw_id)
 		var count: int = int(avail[hid])
 		var herb: Dictionary = AlchemyDatabase.get_herb(hid)
@@ -2391,6 +3343,34 @@ func _refresh_potions() -> void:
 	for child in _potions_hbox.get_children():
 		child.queue_free()
 
+	if use_lontar_style:
+		var tex_full: Texture2D = _load_ui_tex("ikon_botol_penuh.png")
+		var tex_empty: Texture2D = _load_ui_tex("ikon_botol_kosong.png")
+		for i in range(GameManager.MAX_READY_POTIONS):
+			var has_p: bool = (i < GameManager.ready_potions.size())
+			var is_sel: bool = (has_p and i == GameManager.selected_potion_index)
+			var btn := Button.new()
+			btn.custom_minimum_size = Vector2(36, 36)
+			btn.focus_mode = Control.FOCUS_NONE
+			var tex_use: Texture2D = tex_full if has_p else tex_empty
+			if tex_use != null:
+				LONTAR_STYLE.button_icon(btn, tex_use, 24)
+			if has_p:
+				var p: Dictionary = GameManager.ready_potions[i]
+				btn.tooltip_text = "Ramuan #%d: %s\nTag: %s\nKlik pilih · Dekati warga lalu [E]" % [
+					i + 1,
+					String(p.get("label", "")),
+					AlchemyDatabase.format_tag_list(p.get("tags", []))
+				]
+				_style_min_btn(btn, Color("#245232") if is_sel else Color("#1f2e22"), Color("#2e693f"), Color("#f2cf68") if is_sel else Color("#6ea87a"), Color.WHITE)
+				btn.pressed.connect(GameManager.select_potion.bind(i))
+			else:
+				btn.tooltip_text = "Slot Ramuan kosong · Tekan [R] untuk meracik"
+				_style_min_btn(btn, Color("#1c1510"), Color("#261d16"), Color("#52402d"), Color.WHITE)
+				btn.pressed.connect(func() -> void: cauldron_button_pressed.emit())
+			_potions_hbox.add_child(btn)
+		return
+
 	if GameManager.ready_potions.is_empty():
 		var empty_lbl: Label = Label.new()
 		empty_lbl.text = "(Kosong — Tekan [R] buka Kuali Racik)"
@@ -2428,13 +3408,14 @@ func _refresh_diagnosis_panel() -> void:
 	if GameManager.diagnosed_patients.is_empty():
 		var hint: Label = Label.new()
 		if GameManager.is_boss_stage:
-			hint.text = "Gejala kutukan Calon Arang otomatis tercatat pada Kuali [R] & Rujukan ini."
+			hint.text = "Gejala kutukan Calon Arang otomatis tercatat di sini & Kuali [R]."
 		else:
-			hint.text = "Ikuti panah kuning & titik berkedip di Minimap untuk mendiagnosa warga sakit [E].\nTekan [R] kapan saja untuk meracik di Kuali Portabel!"
+			hint.text = "Belum ada warga diperiksa. Dekati warga berwarna ungu lalu tekan [E]."
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.add_theme_font_size_override("font_size", 11)
 		hint.add_theme_color_override("font_color", Color(0.84, 0.78, 0.68))
 		_diag_list_vbox.add_child(hint)
+		_refresh_drawer_toggle_styles()
 		return
 
 	for pid in GameManager.diagnosed_patients.keys():
@@ -2463,6 +3444,7 @@ func _refresh_diagnosis_panel() -> void:
 			]
 			lbl.add_theme_color_override("font_color", Color(0.98, 0.92, 0.8))
 		card.add_child(lbl)
+	_refresh_drawer_toggle_styles()
 
 
 func _on_stage_won(summary: Dictionary) -> void:
@@ -2638,10 +3620,10 @@ func _refresh_pause_buttons() -> void:
 		_pause_retry_btn.text = "Ulangi Stage %d dari Awal" % GameManager.current_stage
 	if _pause_stage1_btn != null:
 		_pause_stage1_btn.disabled = (GameManager.current_stage == 1)
-		_pause_stage1_btn.text = "Stage 1: Dukuh Wates (Perbatasan)" + (" (Aktif)" if GameManager.current_stage == 1 else "")
+		_pause_stage1_btn.text = "Stage 1: Dukuh Wates (3D)" + (" (Aktif)" if GameManager.current_stage == 1 else "")
 	if _pause_stage2_btn != null:
 		_pause_stage2_btn.disabled = (GameManager.current_stage == 2)
-		_pause_stage2_btn.text = "Stage 2: Hutan Bambu & Sendang Hulu" + (" (Aktif)" if GameManager.current_stage == 2 else "")
+		_pause_stage2_btn.text = "Stage 2: Pulau Sendang (3D)" + (" (Aktif)" if GameManager.current_stage == 2 else "")
 	if _pause_stage3_btn != null:
 		_pause_stage3_btn.disabled = (GameManager.current_stage == 3)
 		_pause_stage3_btn.text = "Stage 3: Inti Desa Girah & Pedepokan" + (" (Aktif)" if GameManager.current_stage == 3 else "")

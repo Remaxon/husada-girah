@@ -10,18 +10,20 @@ enum ActiveCharacter {
 const PERMANENT_LONTAR_ID: String = "buku_lontar_usada"
 const MAX_READY_POTIONS: int = 3
 
+const MAIN_MENU_SCENE: String = "res://scenes/ui/MainMenu.tscn"
+
 const STAGE_SCENES: Dictionary = {
-	1: "res://scenes/stages/Stage01_DesaGirah.tscn",
-	2: "res://scenes/stages/Stage02_HutanSendang.tscn",
-	3: "res://scenes/stages/Stage03_PedepokanGirah.tscn",
+	1: "res://scenes/stages/Stage01_DesaGirah3D.tscn",
+	2: "res://scenes/stages/Stage02_HutanSendang3D.tscn",
+	3: "res://scenes/stages/Stage03_PedepokanGirah3D.tscn",
 	4: "res://scenes/stages/Stage04_AltarDurga.tscn",
 }
 
 const STAGE_NAMES: Dictionary = {
 	1: "Dukuh Wates (Perbatasan Girah)",
 	2: "Hutan Bambu & Sendang Hulu",
-	3: "Inti Desa Girah & Pedepokan",
-	4: "Setra Gandamayu & Altar Kuil Durga",
+	3: "Inti Desa Girah & Mulut Gua Gandamayu",
+	4: "Gua Altar Kuil Durga (Setra Gandamayu)",
 }
 
 ## Batas Zona Aman default (Stage 1): Dukuh Wates (poligon pagar kayu)
@@ -75,9 +77,9 @@ var _carry_discovered: Dictionary = {}
 var _carry_potions: Array = []
 var last_load_was_carry_over: bool = false
 
-## Wabah Meter & jeda waktu (Stage 1 diperlambat 35%: 0.25 * 0.65 = 0.1625%/detik)
+## Wabah Meter & jeda waktu (diperlambat 50% di semua stage; default Stage 1: 0.1625 * 0.5 = 0.08125%/detik)
 var plague_meter: float = 10.0
-var plague_rate_per_sec: float = 0.1625
+var plague_rate_per_sec: float = 0.08125
 var plague_rate_multiplier: float = 1.0
 var seal_plague_factor: float = 1.0
 var plague_pause_sources: Array[String] = []
@@ -763,6 +765,22 @@ func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
 
 func prepare_retry_stage() -> void:
 	_next_load_mode = "retry"
+
+
+func enter_main_menu() -> void:
+	## Menghentikan laju Wabah Meter & membersihkan seluruh kunci modal ketika berada di Menu Utama.
+	stage_ended = true
+	is_switching_camera = false
+	plague_pause_sources.clear()
+	plague_slow_sources.clear()
+	modal_sources.clear()
+	tabib_node = null
+	bahula_node = null
+
+
+func go_to_main_menu() -> void:
+	enter_main_menu()
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 
 ## --- Manajemen Proxy Control & HP Mpu Bahula ---

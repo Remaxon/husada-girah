@@ -32,6 +32,8 @@ signal bahula_hp_changed(current_hp: int, max_hp: int)
 signal bahula_dash_cooldown_updated(remaining: float, duration: float)
 signal bahula_retreated(cooldown_sec: float)
 signal bahula_retreat_cooldown_updated(remaining: float)
+signal bahula_attack_performed(combo_step: int, is_moving: bool, facing_dir: Vector2, hit_positions: Array, hit_any: bool)
+signal bahula_dash_performed(dash_dir: Vector2)
 
 signal enemy_defeated(enemy_name: String)
 signal interaction_prompt_changed(prompt_text: String)

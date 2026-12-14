@@ -11,6 +11,7 @@ extends CharacterBody2D
 @export var patrol_distance: float = 95.0
 @export var contact_damage: int = 10
 @export var danger_zone_max_y: float = 2665.0
+@export var use_safe_zone_polygon_only: bool = false
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var body_visual: Polygon2D = $VisualRoot/CoilBody
@@ -23,6 +24,7 @@ var _spawn_pos: Vector2 = Vector2.ZERO
 var _patrol_angle: float = 0.0
 var _slither_time: float = 0.0
 var _attack_cd: float = 0.0
+var _hitstun_timer: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _bahula_ref: Node2D = null
 var _base_color: Color = Color(0.16, 0.44, 0.18)
@@ -62,6 +64,10 @@ func set_target_bahula(bahula_node: Node2D) -> void:
 	_bahula_ref = bahula_node
 
 
+func is_hitstunned() -> bool:
+	return _hitstun_timer > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if GameManager.is_gameplay_blocked():
 		velocity = Vector2.ZERO
@@ -78,6 +84,13 @@ func _physics_process(delta: float) -> void:
 	if _attack_cd > 0.0:
 		_attack_cd = maxf(0.0, _attack_cd - delta)
 
+	if _hitstun_timer > 0.0:
+		_hitstun_timer = maxf(0.0, _hitstun_timer - delta)
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 660.0 * delta)
+		velocity = _knockback_vel
+		move_and_slide()
+		return
+
 	_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 820.0 * delta)
 
 	var desired_vel: Vector2 = Vector2.ZERO
@@ -87,7 +100,7 @@ func _physics_process(delta: float) -> void:
 		_bahula_ref != null
 		and is_instance_valid(_bahula_ref)
 		and GameManager.active_character == GameManager.ActiveCharacter.BAHULA
-		and _bahula_ref.global_position.y < danger_zone_max_y
+		and (use_safe_zone_polygon_only or _bahula_ref.global_position.y < danger_zone_max_y)
 		and not GameManager.is_position_in_safe_zone(_bahula_ref.global_position)
 	):
 		var dist: float = global_position.distance_to(_bahula_ref.global_position)
@@ -117,6 +130,9 @@ func _physics_process(delta: float) -> void:
 		visual_root.scale.x = 1.0 if desired_vel.x >= 0.0 else -1.0
 		visual_root.rotation = sin(_slither_time * 10.0) * 0.1
 
+	if use_safe_zone_polygon_only and GameManager.is_position_in_safe_zone(global_position + desired_vel * maxf(delta, 0.02) * 3.5):
+		desired_vel = (_spawn_pos - global_position).normalized() * patrol_speed
+
 	velocity = desired_vel + _knockback_vel
 	move_and_slide()
 
@@ -129,10 +145,16 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: int, knockback_dir: Vector2) -> void:
+	take_combat_damage(amount, knockback_dir, 0.36, 310.0, false)
+
+
+func take_combat_damage(amount: int, knockback_dir: Vector2, hitstun_sec: float = 0.36, knockback_force: float = 310.0, _interrupt_heavy: bool = false) -> void:
 	if _dispersing:
 		return
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback_dir * 310.0
+	_knockback_vel = knockback_dir * maxf(knockback_force, 290.0)
+	_hitstun_timer = maxf(_hitstun_timer, hitstun_sec)
+	_attack_cd = maxf(_attack_cd, _hitstun_timer + 0.22)
 	_update_hp_bar()
 	_spawn_floating_text("-%d" % amount, Color(1.0, 0.92, 0.3))
 

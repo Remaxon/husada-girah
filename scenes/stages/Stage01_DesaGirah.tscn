@@ -877,6 +877,16 @@ respawn_time = 90.0
 min_respawn_player_distance = 450.0
 is_danger_zone = false
 
+[node name="Herb15_DaunSirihDesa" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(860, 3075)
+herb_id = "daun_sirih"
+ready_texture = ExtResource("herb_daun_sirih_siap")
+harvested_texture = ExtResource("herb_daun_sirih_dipanen")
+harvest_amount = 2
+respawn_time = 90.0
+min_respawn_player_distance = 450.0
+is_danger_zone = false
+
 [node name="Herb03_TemulawakSungai" parent="Herbs" instance=ExtResource("5_herb")]
 position = Vector2(2220, 1490)
 herb_id = "temulawak"

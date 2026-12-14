@@ -24,6 +24,9 @@ extends CharacterBody2D
 @export var bridge_north_y: float = 1580.0
 @export var bridge_south_y: float = 2110.0
 @export var village_gate_waypoint: Vector2 = Vector2.ZERO
+@export var village_gate_waypoints: Array[Vector2] = []
+@export var use_polygon_safe_zone: bool = false
+@export var safe_zone_center: Vector2 = Vector2(1520.0, 2440.0)
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var active_ring: Polygon2D = $ActiveRing
@@ -38,11 +41,18 @@ var home_position: Vector2 = Vector2.ZERO
 var facing_dir: Vector2 = Vector2.UP
 var is_sprinting: bool = false
 var fog_cleared: bool = false
+var combo_step: int = 0
+var last_attack_is_moving: bool = false
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
 var _dash_dir: Vector2 = Vector2.UP
 var _attack_cd_timer: float = 0.0
+var _attack_anim_timer: float = 0.0
+var _attack_buffer_timer: float = 0.0
+var _combo_reset_timer: float = 0.0
+var _lunge_timer: float = 0.0
+var _lunge_vel: Vector2 = Vector2.ZERO
 var _invuln_timer: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _safe_regen_accum: float = 0.0
@@ -70,12 +80,15 @@ func _ready() -> void:
 	_refresh_visual_state()
 
 
-func setup_companion(tabib: Node2D, barrier_y: float, river_bridges_enabled: bool = true, gate_pos: Vector2 = Vector2.ZERO) -> void:
+func setup_companion(tabib: Node2D, barrier_y: float, river_bridges_enabled: bool = true, gate_pos: Vector2 = Vector2.ZERO, extra_gates: Array[Vector2] = [], polygon_safe_mode: bool = false, zone_center: Vector2 = Vector2(1520.0, 2440.0)) -> void:
 	tabib_ref = tabib
 	safe_zone_y_threshold = barrier_y + 28.0
 	fog_stop_y = barrier_y + 46.0
 	use_river_bridges = river_bridges_enabled
 	village_gate_waypoint = gate_pos
+	village_gate_waypoints = extra_gates.duplicate()
+	use_polygon_safe_zone = polygon_safe_mode
+	safe_zone_center = zone_center
 
 
 func is_invulnerable() -> bool:
@@ -93,6 +106,16 @@ func _physics_process(delta: float) -> void:
 
 	if _attack_cd_timer > 0.0:
 		_attack_cd_timer = maxf(0.0, _attack_cd_timer - delta)
+	if _attack_anim_timer > 0.0:
+		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
+	if _attack_buffer_timer > 0.0:
+		_attack_buffer_timer = maxf(0.0, _attack_buffer_timer - delta)
+	if _combo_reset_timer > 0.0:
+		_combo_reset_timer = maxf(0.0, _combo_reset_timer - delta)
+		if _combo_reset_timer <= 0.0:
+			combo_step = 0
+	if _lunge_timer > 0.0:
+		_lunge_timer = maxf(0.0, _lunge_timer - delta)
 
 	if _dash_cd_timer > 0.0:
 		_dash_cd_timer = maxf(0.0, _dash_cd_timer - delta)
@@ -147,14 +170,29 @@ func _process_player_control(delta: float) -> void:
 		is_sprinting = now_sprint
 		_refresh_visual_state()
 
+	# Eksekusi input buffer Spasi begitu jeda serang selesai agar kombo 1->2->3 terasa mulus!
+	if _attack_buffer_timer > 0.0 and _attack_cd_timer <= 0.0 and _dash_timer <= 0.0:
+		_attack_buffer_timer = 0.0
+		_perform_attack()
+
 	if _dash_timer > 0.0:
 		_dash_timer = maxf(0.0, _dash_timer - delta)
 		velocity = _dash_dir * dash_speed
 		if _dash_timer <= 0.0 and body_visual != null:
 			body_visual.color = _base_body_color
+	elif _lunge_timer > 0.0:
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 900.0 * delta)
+		# Langkah dorong aman saat menyerang diam — berhenti otomatis bila sudah rapat dengan musuh!
+		var lunge_step := _lunge_vel
+		if _is_enemy_too_close_ahead(44.0):
+			lunge_step = Vector2.ZERO
+			_lunge_timer = 0.0
+		velocity = lunge_step + _knockback_vel
 	else:
 		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 900.0 * delta)
 		var eff_speed: float = move_speed * (sprint_multiplier if is_sprinting else 1.0)
+		if _attack_anim_timer > 0.0:
+			eff_speed *= (0.84 if last_attack_is_moving else 0.36)
 		velocity = input_vec * eff_speed + _knockback_vel
 
 	move_and_slide()
@@ -182,7 +220,10 @@ func _process_follow_companion(delta: float) -> void:
 	var corr_max_x: float = GameManager.safe_corridor_max_x - 26.0
 
 	# Jaga agar Mpu Bahula tetap di dalam Zona Aman saat mengikuti Tabib
-	if GameManager.use_safe_corridor and tabib_pos.y < GameManager.safe_village_min_y:
+	if use_polygon_safe_zone:
+		if not fog_cleared and GameManager.is_position_in_village(global_position) and not GameManager.is_position_in_village(desired_pos):
+			desired_pos = tabib_pos.lerp(safe_zone_center, 0.22)
+	elif GameManager.use_safe_corridor and tabib_pos.y < GameManager.safe_village_min_y:
 		# Stage 1: Tabib sedang berjalan di koridor jalan setapak utama -> Bahula ikut sepanjang koridor
 		desired_pos.x = clampf(desired_pos.x, corr_min_x, corr_max_x)
 	elif not fog_cleared and global_position.y >= fog_stop_y - 4.0:
@@ -251,7 +292,10 @@ func _process_follow_companion(delta: float) -> void:
 		speed = lerpf(115.0, base_follow, dist_nav / 50.0)
 
 	velocity = move_dir * speed
-	if not fog_cleared and tabib_pos.y >= GameManager.safe_village_min_y and (not GameManager.use_safe_corridor or global_position.x < corr_min_x or global_position.x > corr_max_x):
+	if use_polygon_safe_zone:
+		if not fog_cleared and GameManager.is_position_in_village(global_position) and not GameManager.is_position_in_village(global_position + velocity * delta * 2.0):
+			velocity = (safe_zone_center - global_position).normalized() * minf(speed, 140.0)
+	elif not fog_cleared and tabib_pos.y >= GameManager.safe_village_min_y and (not GameManager.use_safe_corridor or global_position.x < corr_min_x or global_position.x > corr_max_x):
 		if global_position.y >= fog_stop_y - 2.0 and velocity.y < 0.0 and global_position.y + velocity.y * delta < fog_stop_y:
 			velocity.y = 0.0
 
@@ -288,8 +332,36 @@ func _resolve_bridge_waypoint(target_pos: Vector2) -> Vector2:
 				return Vector2(river_x_left - 36.0, bridge_y_e)
 			return Vector2(river_x_right + 42.0, bridge_y_e)
 
-	# Jika Bahula berada di hutan dan menyusul Tabib di dalam desa (terpagar), arahkan lewat Gerbang Desa
-	if village_gate_waypoint != Vector2.ZERO:
+	# Jika Bahula berada di hutan dan menyusul Tabib di dalam desa/posko (terpagar), arahkan lewat Gerbang terdekat
+	if use_polygon_safe_zone and (village_gate_waypoint != Vector2.ZERO or not village_gate_waypoints.is_empty()):
+		if me_in_village != tgt_in_village and (tgt_in_village or fog_cleared):
+			var gates: Array[Vector2] = []
+			if village_gate_waypoint != Vector2.ZERO:
+				gates.append(village_gate_waypoint)
+			for g in village_gate_waypoints:
+				if g != Vector2.ZERO:
+					gates.append(g)
+			var best_gate: Vector2 = gates[0]
+			var best_cost: float = INF
+			for g in gates:
+				var c: float = global_position.distance_to(g) + target_pos.distance_to(g)
+				if c < best_cost:
+					best_cost = c
+					best_gate = g
+			var out_dir: Vector2 = (best_gate - safe_zone_center).normalized()
+			if out_dir.length_squared() < 0.01:
+				out_dir = Vector2.UP
+			var outside_pt: Vector2 = best_gate + out_dir * 72.0
+			var inside_pt: Vector2 = best_gate - out_dir * 72.0
+			if not me_in_village and tgt_in_village:
+				if global_position.distance_to(outside_pt) > 54.0 and global_position.distance_to(best_gate) > 64.0:
+					return outside_pt
+				return inside_pt
+			elif me_in_village and not tgt_in_village and fog_cleared:
+				if global_position.distance_to(inside_pt) > 54.0 and global_position.distance_to(best_gate) > 64.0:
+					return inside_pt
+				return outside_pt
+	elif village_gate_waypoint != Vector2.ZERO:
 		var near_gate_corridor: bool = absf(global_position.x - village_gate_waypoint.x) <= 85.0 and absf(global_position.y - village_gate_waypoint.y) <= 55.0
 		if (not me_in_village or near_gate_corridor) and tgt_in_village:
 			if absf(global_position.x - village_gate_waypoint.x) > 48.0 and global_position.y < village_gate_waypoint.y + 20.0:
@@ -324,7 +396,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("attack"):
-		_perform_attack()
+		if _attack_cd_timer <= 0.0 and _dash_timer <= 0.0:
+			_perform_attack()
+		else:
+			_attack_buffer_timer = 0.14
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("dash"):
 		_perform_dash()
@@ -348,8 +423,14 @@ func _perform_dash() -> void:
 		return
 	var input_vec: Vector2 = preload("res://scripts/components/ArahGerak.gd").baca(self)
 	_dash_dir = input_vec.normalized() if input_vec.length_squared() > 0.01 else facing_dir
+	facing_dir = _dash_dir
 	_dash_timer = dash_duration
+	_lunge_timer = 0.0
+	_attack_anim_timer = 0.0
+	combo_step = 0
+	_combo_reset_timer = 0.0
 	EventBus.audio_cue_requested.emit(&"dash")
+	EventBus.bahula_dash_performed.emit(_dash_dir)
 	_dash_cd_timer = dash_cooldown
 	_invuln_timer = maxf(_invuln_timer, dash_duration + 0.08)
 	if body_visual != null:
@@ -357,10 +438,89 @@ func _perform_dash() -> void:
 	EventBus.bahula_dash_cooldown_updated.emit(_dash_cd_timer, dash_cooldown)
 
 
-func _perform_attack() -> void:
+func _is_enemy_too_close_ahead(min_dist: float) -> bool:
+	var space := get_world_2d().direct_space_state
+	if space == null:
+		return false
+	var q := PhysicsShapeQueryParameters2D.new()
+	var cs := CircleShape2D.new()
+	cs.radius = min_dist
+	q.shape = cs
+	q.transform = Transform2D(0.0, global_position)
+	q.collision_mask = 16
+	q.collide_with_bodies = true
+	q.collide_with_areas = false
+	for hit in space.intersect_shape(q, 8):
+		var col: Node = hit.get("collider") as Node
+		if col is Node2D and col.has_method("take_combat_damage"):
+			var to_c: Vector2 = (col as Node2D).global_position - global_position
+			if to_c.length() <= min_dist and (to_c.length() < 16.0 or facing_dir.dot(to_c.normalized()) > 0.2):
+				return true
+	return false
+
+
+func _perform_attack(force_moving: int = -1) -> void:
 	if _attack_cd_timer > 0.0:
 		return
-	_attack_cd_timer = attack_cooldown
+
+	var input_vec: Vector2 = preload("res://scripts/components/ArahGerak.gd").baca(self)
+	if input_vec.length_squared() > 0.01:
+		facing_dir = input_vec.normalized()
+	var is_moving_atk: bool = (input_vec.length_squared() > 0.04) if force_moving < 0 else (force_moving > 0)
+	last_attack_is_moving = is_moving_atk
+
+	# Kombo 3 tahap berulang: 1 = Tebas Kiri, 2 = Tebas Kanan, 3 = Tusuk Depan
+	combo_step = (combo_step % 3) + 1
+	_combo_reset_timer = 0.95
+
+	var dmg: int = attack_damage
+	var cd_sec: float = 0.30
+	var anim_dur: float = 0.25
+	var reach_px: float = 78.0
+	var half_angle: float = deg_to_rad(72.0)
+	var kb_force: float = 285.0
+	var hitstun_sec: float = 0.36
+	var interrupt_heavy: bool = false
+	var lunge_spd: float = 115.0
+	var lunge_dur: float = 0.08
+	var hit_tag: String = "TEBAS KIRI!"
+	var hit_col: Color = Color(1.0, 0.90, 0.36)
+
+	if combo_step == 2:
+		dmg = attack_damage + 2
+		cd_sec = 0.30
+		anim_dur = 0.25
+		reach_px = 78.0
+		half_angle = deg_to_rad(72.0)
+		kb_force = 300.0
+		hitstun_sec = 0.38
+		lunge_spd = 120.0
+		lunge_dur = 0.08
+		hit_tag = "TEBAS KANAN!"
+		hit_col = Color(1.0, 0.78, 0.26)
+	elif combo_step == 3:
+		dmg = attack_damage + 8
+		cd_sec = 0.42
+		anim_dur = 0.31
+		reach_px = 102.0
+		half_angle = deg_to_rad(38.0)
+		kb_force = 380.0
+		hitstun_sec = 0.50
+		interrupt_heavy = true
+		lunge_spd = 185.0
+		lunge_dur = 0.10
+		hit_tag = "TUSUK!"
+		hit_col = Color(1.0, 0.96, 0.62)
+
+	_attack_cd_timer = cd_sec
+	_attack_anim_timer = anim_dur
+	if not is_moving_atk and not _is_enemy_too_close_ahead(44.0):
+		_lunge_timer = lunge_dur
+		_lunge_vel = facing_dir * lunge_spd
+	else:
+		_lunge_timer = 0.0
+		_lunge_vel = Vector2.ZERO
+
 	EventBus.audio_cue_requested.emit(&"tebas")
 
 	if attack_pivot != null:
@@ -372,26 +532,79 @@ func _perform_attack() -> void:
 
 	if slash_visual != null:
 		slash_visual.visible = true
-		slash_visual.modulate = Color(1.0, 0.88, 0.35, 0.95)
-		slash_visual.scale = Vector2(0.75, 0.75)
+		slash_visual.modulate = hit_col
+		slash_visual.scale = Vector2(1.15, 0.58) if combo_step == 3 else Vector2(0.78, -0.78 if combo_step == 2 else 0.78)
 		var tw: Tween = create_tween()
 		tw.set_parallel(true)
-		tw.tween_property(slash_visual, "scale", Vector2(1.25, 1.25), 0.14)
+		tw.tween_property(slash_visual, "scale", Vector2(1.55, 0.48) if combo_step == 3 else Vector2(1.25, -1.25 if combo_step == 2 else 1.25), 0.14)
 		tw.tween_property(slash_visual, "modulate:a", 0.0, 0.16)
 		tw.chain().tween_callback(func() -> void: slash_visual.visible = false)
 
-	var hit_any: bool = false
-	for body in attack_area.get_overlapping_bodies():
-		if body != null and body.has_method("take_damage"):
-			var kb_dir: Vector2 = (body.global_position - global_position).normalized()
-			if kb_dir.length_squared() < 0.01:
-				kb_dir = facing_dir
-			body.take_damage(attack_damage, kb_dir)
-			hit_any = true
+	# Kumpulkan sasaran akurat seketika (Direct Physics Query + kipas/tusuk -> bebas bug meleset 1 frame saat berbalik!)
+	var targets: Array[Node] = []
+	var space := get_world_2d().direct_space_state
+	if space != null:
+		var q := PhysicsShapeQueryParameters2D.new()
+		var cs := CircleShape2D.new()
+		cs.radius = reach_px + 22.0
+		q.shape = cs
+		q.transform = Transform2D(0.0, global_position)
+		q.collision_mask = 16
+		q.collide_with_bodies = true
+		q.collide_with_areas = false
+		for hit in space.intersect_shape(q, 20):
+			var col: Node = hit.get("collider") as Node
+			if col == null or targets.has(col):
+				continue
+			if not (col.has_method("take_combat_damage") or col.has_method("take_damage")):
+				continue
+			if col is Node2D:
+				var to_t: Vector2 = (col as Node2D).global_position - global_position
+				var dist_t: float = to_t.length()
+				if dist_t <= 36.0 or (dist_t <= reach_px + 22.0 and absf(facing_dir.angle_to(to_t.normalized())) <= half_angle):
+					targets.append(col)
+
+	if attack_area != null:
+		for body in attack_area.get_overlapping_bodies():
+			if body != null and not targets.has(body) and (body.has_method("take_combat_damage") or body.has_method("take_damage")):
+				targets.append(body)
+
+	var hit_positions: Array = []
+	# Bonus taktis: tebasan/tusukan Mpu Bahula juga dapat membelah proyektil kabut teluh musuh di udara!
+	var deflected_proj: bool = false
+	var parent_sim: Node = get_parent().get_parent() if get_parent() != null else null
+	if parent_sim != null:
+		for ch in parent_sim.get_children():
+			if ch is Area2D and is_instance_valid(ch) and ch.get_script() != null and String(ch.get_script().resource_path).contains("EnemyProjectile"):
+				var to_p: Vector2 = (ch as Node2D).global_position - global_position
+				var dist_p: float = to_p.length()
+				if dist_p <= reach_px + 26.0 and (dist_p <= 34.0 or absf(facing_dir.angle_to(to_p.normalized())) <= half_angle + 0.25):
+					hit_positions.append((ch as Node2D).global_position)
+					ch.queue_free()
+					deflected_proj = true
+	if deflected_proj:
+		_spawn_floating_text("TEBAS KABUT!", Color(0.86, 0.96, 1.0))
+
+	var hit_any: bool = deflected_proj
+	for body in targets:
+		if not is_instance_valid(body):
+			continue
+		var bpos: Vector2 = (body as Node2D).global_position if body is Node2D else (global_position + facing_dir * 42.0)
+		var kb_dir: Vector2 = (bpos - global_position).normalized()
+		if kb_dir.length_squared() < 0.01:
+			kb_dir = facing_dir
+		if body.has_method("take_combat_damage"):
+			body.take_combat_damage(dmg, kb_dir, hitstun_sec, kb_force, interrupt_heavy)
+		else:
+			body.take_damage(dmg, kb_dir)
+		hit_positions.append(bpos)
+		hit_any = true
+
+	EventBus.bahula_attack_performed.emit(combo_step, is_moving_atk, facing_dir, hit_positions, hit_any)
 
 	if hit_any:
 		EventBus.audio_cue_requested.emit(&"kena")
-		_spawn_floating_text("TEBAS!", Color(1.0, 0.88, 0.28))
+		_spawn_floating_text(hit_tag, hit_col)
 
 
 func take_damage(amount: int, from_pos: Vector2) -> void:

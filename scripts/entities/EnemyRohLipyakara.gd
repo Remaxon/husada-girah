@@ -22,6 +22,7 @@ enum State {
 @export var charge_duration: float = 0.42
 @export var cooldown_duration: float = 1.35
 @export var danger_zone_max_y: float = 695.0
+@export var use_safe_zone_polygon_only: bool = false
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var yellow_aura: Polygon2D = $YellowAuraGlow
@@ -39,6 +40,7 @@ var _patrol_dir: float = 1.0
 var _state_timer: float = 0.0
 var _charge_dir: Vector2 = Vector2.DOWN
 var _charge_dealt_hit: bool = false
+var _hitstun_timer: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _bahula_ref: Node2D = null
 var _base_color: Color = Color(0.18, 0.22, 0.42)
@@ -69,9 +71,28 @@ func set_target_bahula(bahula_node: Node2D) -> void:
 	_bahula_ref = bahula_node
 
 
+func get_state() -> int:
+	return _state
+
+
+func get_charge_dir() -> Vector2:
+	return _charge_dir
+
+
+func is_hitstunned() -> bool:
+	return _hitstun_timer > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if GameManager.is_gameplay_blocked():
 		velocity = Vector2.ZERO
+		return
+
+	if _hitstun_timer > 0.0:
+		_hitstun_timer = maxf(0.0, _hitstun_timer - delta)
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 600.0 * delta)
+		velocity = _knockback_vel
+		move_and_slide()
 		return
 
 	_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 720.0 * delta)
@@ -99,8 +120,10 @@ func _physics_process(delta: float) -> void:
 		State.CHARGING:
 			_state_timer -= delta
 			velocity = _charge_dir * charge_speed
-			if global_position.y >= danger_zone_max_y and velocity.y > 0.0:
+			if not use_safe_zone_polygon_only and global_position.y >= danger_zone_max_y and velocity.y > 0.0:
 				velocity.y = 0.0
+			elif GameManager.is_position_in_safe_zone(global_position + velocity * 0.08):
+				velocity = Vector2.ZERO
 			move_and_slide()
 			_check_charge_hit()
 			if _state_timer <= 0.0 or get_slide_collision_count() > 0:
@@ -124,7 +147,7 @@ func _physics_process(delta: float) -> void:
 				_bahula_ref != null
 				and is_instance_valid(_bahula_ref)
 				and GameManager.active_character == GameManager.ActiveCharacter.BAHULA
-				and _bahula_ref.global_position.y < danger_zone_max_y
+				and (use_safe_zone_polygon_only or _bahula_ref.global_position.y < danger_zone_max_y)
 				and not GameManager.is_position_in_safe_zone(_bahula_ref.global_position)
 			):
 				var to_bahula: Vector2 = _bahula_ref.global_position - global_position
@@ -204,8 +227,33 @@ func _finish_charge() -> void:
 
 
 func take_damage(amount: int, knockback_dir: Vector2) -> void:
+	take_combat_damage(amount, knockback_dir, 0.34, 260.0, false)
+
+
+func take_combat_damage(amount: int, knockback_dir: Vector2, hitstun_sec: float = 0.34, knockback_force: float = 260.0, interrupt_heavy: bool = false) -> void:
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback_dir * 210.0
+	if _state == State.TELEGRAPH:
+		if interrupt_heavy:
+			_finish_charge()
+			_state_timer = 0.80
+			_hitstun_timer = maxf(_hitstun_timer, hitstun_sec)
+			_knockback_vel = knockback_dir * (knockback_force * 0.90)
+			_spawn_floating_text("TERHENTI!", Color(1.0, 0.95, 0.45))
+		else:
+			_state_timer = minf(telegraph_duration + 0.35, _state_timer + 0.24)
+			_knockback_vel = knockback_dir * (knockback_force * 0.62)
+	elif _state == State.CHARGING:
+		if interrupt_heavy:
+			_finish_charge()
+			_state_timer = 0.85
+			_hitstun_timer = maxf(_hitstun_timer, hitstun_sec * 0.85)
+			_knockback_vel = knockback_dir * (knockback_force * 0.90)
+			_spawn_floating_text("TERHENTI!", Color(1.0, 0.95, 0.45))
+		else:
+			_knockback_vel = knockback_dir * (knockback_force * 0.45)
+	else:
+		_hitstun_timer = maxf(_hitstun_timer, hitstun_sec * 0.92)
+		_knockback_vel = knockback_dir * (knockback_force * 0.85)
 	_update_hp_bar()
 	_spawn_floating_text("-%d" % amount, Color(1.0, 0.9, 0.32))
 
