@@ -1,12 +1,11 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/Stage04_AltarDurga.gd" id="1_stage4"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerBahula.tscn" id="3_bahula"]
 [ext_resource type="PackedScene" path="res://scenes/entities/CalonArangBoss.tscn" id="4_boss"]
-[ext_resource type="PackedScene" path="res://scenes/components/PilarSegel.tscn" id="5_pilar"]
 [ext_resource type="PackedScene" path="res://scenes/components/SacredSanctuary.tscn" id="6_sacred"]
-[ext_resource type="PackedScene" path="res://scenes/entities/MpuBharada.tscn" id="7_bharada"]
+[ext_resource type="PackedScene" path="res://scenes/entities/RatnaManggali.tscn" id="7_ratna"]
 [ext_resource type="PackedScene" path="res://scenes/entities/HerbNode.tscn" id="8_herb"]
 [ext_resource type="PackedScene" path="res://scenes/components/AlchemyStation.tscn" id="9_station"]
 [ext_resource type="PackedScene" path="res://scenes/components/QuestPointer.tscn" id="10_ptr"]
@@ -112,7 +111,7 @@ theme_override_colors/font_color = Color(1, 0.88, 0.96, 0.96)
 theme_override_colors/font_outline_color = Color(0.08, 0.02, 0.1, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "ALTAR KUIL DEWI DURGA — MALAM PURNAMA  |  HANCURKAN 2 PILAR SEGEL -> LONTARKAN PENAWAR SUCI!"
+text = "GUA ALTAR DEWI DURGA — TEBAS AMARAH CALON ARANG (BAHULA) -> LEMPAR PENAWAR SUCI (WIRA)!"
 horizontal_alignment = 1
 
 [node name="PoskoSafeBg" type="ColorRect" parent="MapVisuals"]
@@ -145,7 +144,7 @@ theme_override_colors/font_color = Color(1, 0.95, 0.72, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.08, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
-text = "LINGKARAN MANTRA SUCI MPU BHARADA — ZONA AMAN TABIB WIRA & RAK PENAWAR"
+text = "SERAMBI MANTRA TITIPAN MPU BHARADA — RATNA MANGGALI & MEJA ALKIMIA TABIB WIRA"
 horizontal_alignment = 1
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="."]
@@ -212,7 +211,7 @@ theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.24, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
-text = "~~~~~  BATAS LINGKARAN MANTRA MPU BHARADA — Tekan [Tab] Mpu Bahula Menerjang Altar  ~~~~~"
+text = "~~~~~  BATAS KABUT AULA — Bahula Tebas Calon Arang Sampai Goyah agar Kabut Padam bagi Wira!  ~~~~~"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -232,25 +231,13 @@ position = Vector2(1100, 430)
 
 [node name="Pillars" type="Node2D" parent="."]
 
-[node name="PilarBarat" parent="Pillars" instance=ExtResource("5_pilar")]
-position = Vector2(700, 560)
-pillar_id = 1
-pillar_name = "Pilar Segel Barat"
-max_hp = 40
-
-[node name="PilarTimur" parent="Pillars" instance=ExtResource("5_pilar")]
-position = Vector2(1500, 560)
-pillar_id = 2
-pillar_name = "Pilar Segel Timur"
-max_hp = 40
-
 [node name="SacredSanctuary" parent="." instance=ExtResource("6_sacred")]
 position = Vector2(1100, 1215)
 
 [node name="AlchemyStation" parent="." instance=ExtResource("9_station")]
 position = Vector2(1100, 1345)
 
-[node name="MpuBharada" parent="." instance=ExtResource("7_bharada")]
+[node name="RatnaManggali" parent="." instance=ExtResource("7_ratna")]
 position = Vector2(885, 1280)
 
 [node name="Herbs" type="Node2D" parent="."]

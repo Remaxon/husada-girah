@@ -97,15 +97,17 @@ var diagnosed_patients: Dictionary = {}
 var last_diagnosed_patient_id: String = ""
 var stage_ended: bool = false
 
-## Status Boss Fight Stage 4 (Calon Arang — 3 Fase Perisai Teluh)
+## Status Boss Fight Stage 4 (Calon Arang — 3 Fase Duel & Pertaubatan Break & Purify)
 var is_boss_stage: bool = false
 var boss_phase: int = 0
 var boss_max_phases: int = 3
 var boss_phase_name: String = ""
 var boss_shields_remaining: int = 0
+var boss_resolve_hp: int = 0
+var boss_resolve_max: int = 180
 var boss_is_vulnerable: bool = false
 var boss_vulnerable_timer: float = 0.0
-var boss_vulnerable_duration: float = 25.0
+var boss_vulnerable_duration: float = 20.0
 var boss_active_symptoms: Array[String] = []
 var boss_pillars_alive: int = 0
 var boss_pillars_total: int = 0
@@ -182,6 +184,8 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	boss_max_phases = 3
 	boss_phase_name = "Kabut Amarah" if is_boss_stage else ""
 	boss_shields_remaining = 3 if is_boss_stage else 0
+	boss_resolve_hp = 180 if is_boss_stage else 0
+	boss_resolve_max = 180
 	boss_is_vulnerable = false
 	boss_vulnerable_timer = 0.0
 	boss_active_symptoms.clear()
@@ -726,6 +730,13 @@ func set_boss_shield_vulnerable(vulnerable: bool, remaining_sec: float, pillars_
 	boss_pillars_alive = pillars_alive
 	boss_pillars_total = pillars_total
 	EventBus.boss_shield_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer, boss_pillars_alive, boss_pillars_total)
+	EventBus.boss_stagger_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer)
+
+
+func set_boss_resolve(cur_hp: int, max_hp: int) -> void:
+	boss_resolve_max = maxi(1, max_hp)
+	boss_resolve_hp = clampi(cur_hp, 0, boss_resolve_max)
+	EventBus.boss_resolve_changed.emit(boss_resolve_hp, boss_resolve_max, boss_phase)
 
 
 func record_boss_phase_broken(phase_num: int, symptom_count: int, eval_status: String) -> void:
@@ -735,9 +746,10 @@ func record_boss_phase_broken(phase_num: int, symptom_count: int, eval_status: S
 	boss_vulnerable_timer = 0.0
 	boss_shields_remaining = maxi(0, boss_max_phases - phase_num)
 	update_patient_symptoms("boss_calon_arang", [], true)
-	add_plague(-12.0 if eval_status == "PERFECT" else -9.0)
+	add_plague(-18.0 if eval_status == "PERFECT" else -14.0)
 	ScoreManager.record_boss_phase_cleared(phase_num, symptom_count, eval_status == "PERFECT")
 	EventBus.boss_phase_broken.emit(phase_num, boss_shields_remaining)
+	EventBus.boss_stagger_state_changed.emit(false, 0.0)
 	if boss_shields_remaining <= 0:
 		north_gate_unlocked = true
 		EventBus.all_patients_cured.emit()

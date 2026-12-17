@@ -50,7 +50,7 @@ var minions_2d: Node2D
 var herbs_2d: Node2D
 var sacred_sanctuary_2d: Area2D
 var alchemy_station_2d: Area2D
-var bharada_2d: Area2D
+var ratna_2d: Area2D
 
 var wira_root: Node3D
 var wira_anim: AnimationPlayer
@@ -69,7 +69,7 @@ var altar_dais_3d: Dictionary = {}
 var oculus_beam_3d: Dictionary = {}
 var mantra_barrier_3d: Dictionary = {}
 var boss_3d: Dictionary = {}
-var bharada_3d: Dictionary = {}
+var ratna_3d: Dictionary = {}
 var sanctuary_3d: Dictionary = {}
 var alchemy_3d: Dictionary = {}
 var penawar_beam_3d: Dictionary = {}
@@ -87,7 +87,9 @@ var _beam_active: bool = false
 var _beam_t: float = 0.0
 var _beam_from: Vector3 = Vector3.ZERO
 var _beam_to: Vector3 = Vector3.ZERO
+var _beam_is_success: bool = true
 var _boss_shatter_flash: float = 0.0
+var _boss_resolve_trail: float = 1.0
 var _beam_events_seen: int = 0
 var _hazard_seen_count: int = 0
 var _last_boss_phase_seen: int = 1
@@ -101,7 +103,8 @@ var nameplate_layer: CanvasLayer
 var wira_np: Dictionary = {}
 var bahula_np: Dictionary = {}
 var boss_np: Dictionary = {}
-var bharada_np: Dictionary = {}
+var boss_resolve_bar_2d: Dictionary = {}
+var ratna_np: Dictionary = {}
 var sanctuary_np: Dictionary = {}
 var alchemy_np: Dictionary = {}
 
@@ -134,7 +137,7 @@ func _ready() -> void:
 	_sync_nameplates_2d()
 	_update_hint_label(false)
 
-	EventBus.boss_penawar_beam_launched.connect(_on_penawar_beam_launched)
+	EventBus.boss_potion_thrown.connect(_on_potion_thrown_3d)
 	EventBus.boss_phase_broken.connect(_on_boss_phase_broken_3d)
 
 	var args := OS.get_cmdline_user_args()
@@ -164,7 +167,7 @@ func _hook_simulation_2d() -> void:
 	herbs_2d = sim_2d.get_node("Herbs") as Node2D
 	sacred_sanctuary_2d = sim_2d.get_node("SacredSanctuary") as Area2D
 	alchemy_station_2d = sim_2d.get_node("AlchemyStation") as Area2D
-	bharada_2d = sim_2d.get_node("MpuBharada") as Area2D
+	ratna_2d = sim_2d.get_node("RatnaManggali") as Area2D
 
 	if proxy_cam_2d != null:
 		proxy_cam_2d.enabled = false
@@ -189,7 +192,7 @@ func _hook_simulation_2d() -> void:
 
 	for child_name in [
 		"Entities", "MapVisuals", "CalonArangBoss", "Pillars",
-		"SacredSanctuary", "AlchemyStation", "MpuBharada",
+		"SacredSanctuary", "AlchemyStation", "RatnaManggali",
 		"Herbs", "Minions", "FogBarrier", "QuestPointer"
 	]:
 		var n := sim_2d.get_node_or_null(child_name)
@@ -220,17 +223,15 @@ func _build_world_geometry_3d() -> void:
 	var cave_mesh: Node3D = builder.build_polygon_mesh_3d(cave_poly, -0.008, mat_cave, "LantaiGuaAltar3D")
 	world_3d.add_child(cave_mesh)
 
-	# 2b. Pelataran Ubin Batu Candi Bundar di bawah 2 Pilar Segel (Barat & Timur) & Altar Utara
+	# 2b. Pelataran Ubin Batu Candi Bundar di Altar Utara (arena tengah lega tanpa 2 pilar!)
 	var mat_plaza: ShaderMaterial = builder.make_textured_ground_mat("tex_batu_candi.png", Color("#74688E"), Vector2(0.085, 0.085))
-	for ppt in [Vector2(700, 560), Vector2(1500, 560), Vector2(1100, 430)]:
-		var rx: float = 285.0 if ppt.x == 1100.0 else 165.0
-		var ry: float = 220.0 if ppt.x == 1100.0 else 145.0
-		var pdisc := PackedVector2Array()
-		for k in range(16):
-			var a := TAU * float(k) / 16.0
-			pdisc.append(ppt + Vector2(cos(a) * rx, sin(a) * ry))
-		var pmesh: Node3D = builder.build_polygon_mesh_3d(pdisc, 0.002, mat_plaza, "PelataranPilar_%d" % int(ppt.x))
-		world_3d.add_child(pmesh)
+	var altar_pt := Vector2(1100, 440)
+	var pdisc := PackedVector2Array()
+	for k in range(18):
+		var a := TAU * float(k) / 18.0
+		pdisc.append(altar_pt + Vector2(cos(a) * 320.0, sin(a) * 245.0))
+	var pmesh: Node3D = builder.build_polygon_mesh_3d(pdisc, 0.002, mat_plaza, "PelataranAltarUtara")
+	world_3d.add_child(pmesh)
 
 	# 3. Lantai Posko Mantra Suci Mpu Bharada di Selatan (hangat lumut-batu suci — kontras jelas!)
 	var sanc_poly: PackedVector2Array = layout["sanctuary_poly"]
@@ -423,47 +424,20 @@ func _spawn_dynamic_entities_3d() -> void:
 	quest_arrow_3d.add_child(cone)
 	world_3d.add_child(quest_arrow_3d)
 
-	# 4. Final Boss: Calon Arang + Perisai Teluh 3D + Kitab Lipyakara (OmniLight #2!)
+	# 4. Final Boss: Calon Arang aktif + Bilah Amarah 2D + Zona Lempar & Pulse 3D!
 	boss_3d = builder.build_calon_arang_boss_3d()
-	(boss_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(boss_2d.global_position, 0.34)
+	(boss_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(boss_2d.global_position, 0.36)
 	world_3d.add_child(boss_3d["root"] as Node3D)
 	boss_np = _create_nameplate("Calon Arang — Fase 1/3", Color("#FF79B8"), 14)
+	boss_resolve_bar_2d = _create_enemy_hp_bar_2d(86.0, 8.0)
 
-	# 5. 2 Pilar Segel Kuil Durga (Barat & Timur — OmniLights #3 & #4!)
-	for p in pillars_2d.get_children():
-		if not (p is Node2D):
-			continue
-		var pn := p as Node2D
-		var pid: int = int(pn.get("pillar_id")) if "pillar_id" in pn else 1
-		var pname: String = String(pn.get("pillar_name")) if "pillar_name" in pn else ("Pilar Segel %d" % pid)
-		var pd: Dictionary = builder.build_pilar_segel_durga_3d(pid)
-		(pd["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(pn.global_position, 0.0)
-		world_3d.add_child(pd["root"] as Node3D)
-		var max_hp_i: int = int(pn.get("max_hp")) if "max_hp" in pn else 40
-		pillar_entries.append({
-			"node_2d": pn,
-			"root": pd["root"],
-			"core": pd["core"],
-			"core_base_y": float(pd.get("core_base_y", 0.0)),
-			"core_mats": pd.get("core_mats", []),
-			"shards": pd["shards"],
-			"ring": pd["ring"],
-			"ring_mat": pd["ring_mat"],
-			"light": pd["light"],
-			"pillar_id": pid,
-			"name": pname,
-			"np": _create_nameplate(pname, Color("#E194FF"), 12),
-			"hp_bar_2d": _create_enemy_hp_bar_2d(60.0, 7.0),
-			"prev_hp": max_hp_i,
-			"trail_ratio": 1.0,
-			"hit_flash": 0.0,
-		})
+	# 5. (2 Pilar Segel dihapus — aula tengah 100% lega untuk duel langsung Break & Purify!)
 
-	# 6. NPC Khusus: Mpu Bharada 3D
-	bharada_3d = builder.build_mpu_bharada_3d()
-	(bharada_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(bharada_2d.global_position, 0.0)
-	world_3d.add_child(bharada_3d["root"] as Node3D)
-	bharada_np = _create_nameplate("Mpu Bharada", Color("#FFE57A"), 13)
+	# 6. NPC Serambi Selatan: Ratna Manggali 3D (GLB 2 klip NLA: Diam & Sapa!)
+	ratna_3d = builder.build_ratna_manggali_3d()
+	(ratna_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(ratna_2d.global_position, 0.0)
+	world_3d.add_child(ratna_3d["root"] as Node3D)
+	ratna_np = _create_nameplate("Ratna Manggali", Color("#FFE57A"), 13)
 
 	# 7. 14 Tanaman Herbal Stage 4 (termasuk 2x Bunga Wijaya Kusuma bersinar emas!)
 	var h_idx := 0
@@ -501,7 +475,7 @@ func _spawn_dynamic_entities_3d() -> void:
 	world_3d.add_child(penawar_beam_3d["root"] as Node3D)
 
 	# 9. Nameplate landmark Posko Selatan
-	sanctuary_np = _create_nameplate("Lingkaran Penyalur [E]", Color("#FFE66E"), 12)
+	sanctuary_np = _create_nameplate("Prasasti Mantra Mpu Bharada", Color("#FFE66E"), 12)
 	alchemy_np = _create_nameplate("Meja Alkimia Posko", Color("#6EF2DC"), 12)
 
 
@@ -568,25 +542,25 @@ func _sync_characters_3d(delta: float) -> void:
 		wira_cur_anim = hero_fx.wira_cur_key
 		bahula_cur_anim = hero_fx.bahula_cur_key
 
-	# Mpu Bharada menghadap tokoh terdekat + putar klip NLA `Restu` saat Celah 25s terbuka / tokoh mendekat!
-	if bharada_3d.has("root"):
+	# Ratna Manggali menghadap tokoh terdekat + putar klip NLA `Sapa` saat tokoh dekat / boss goyah!
+	if ratna_3d.has("root") and ratna_2d != null:
 		var active_p := player_tabib if wira_active else player_bahula
-		var to_p := active_p.global_position - bharada_2d.global_position
-		var near_bh := to_p.length() < 210.0
-		if to_p.length() < 360.0:
-			var broot := bharada_3d["root"] as Node3D
-			broot.rotation.y = lerp_angle(broot.rotation.y, atan2(to_p.x, to_p.y), minf(1.0, delta * 5.0))
-		var b_anim := bharada_3d.get("anim", null) as AnimationPlayer
-		var b_map: Dictionary = bharada_3d.get("anim_map", {})
-		if b_anim != null:
-			var target_bh := "restu" if (GameManager.boss_is_vulnerable or near_bh) else "diam"
-			if target_bh != String(bharada_3d.get("cur_anim", "")) and b_map.has(target_bh):
-				b_anim.play(b_map[target_bh], 0.20)
-				bharada_3d["cur_anim"] = target_bh
-		var bring := bharada_3d["ring"] as MeshInstance3D
-		if bring != null:
+		var to_p := active_p.global_position - ratna_2d.global_position
+		var near_r := to_p.length() < 220.0
+		if to_p.length() < 420.0:
+			var rroot := ratna_3d["root"] as Node3D
+			rroot.rotation.y = lerp_angle(rroot.rotation.y, atan2(to_p.x, to_p.y), minf(1.0, delta * 5.0))
+		var r_anim := ratna_3d.get("anim", null) as AnimationPlayer
+		var r_map: Dictionary = ratna_3d.get("anim_map", {})
+		if r_anim != null:
+			var target_r := "sapa" if (GameManager.boss_is_vulnerable or near_r) else "diam"
+			if target_r != String(ratna_3d.get("cur_anim", "")) and r_map.has(target_r):
+				r_anim.play(r_map[target_r], 0.20)
+				ratna_3d["cur_anim"] = target_r
+		var rring := ratna_3d["ring"] as MeshInstance3D
+		if rring != null:
 			var rs := 0.96 + 0.06 * sin(_elapsed * 3.0)
-			bring.scale = Vector3(rs, 1.0, rs)
+			rring.scale = Vector3(rs, 1.0, rs)
 
 	# Panah Misi 3D
 	var active_2d := player_tabib if wira_active else player_bahula
@@ -605,114 +579,212 @@ func _sync_characters_3d(delta: float) -> void:
 
 
 func _pick_quest_target_2d(wira_active: bool) -> Vector2:
-	if GameManager.stage_ended:
+	if GameManager.stage_ended or boss_2d == null or not is_instance_valid(boss_2d):
 		return Vector2.ZERO
 	if wira_active:
-		if GameManager.boss_is_vulnerable and not GameManager.ready_potions.is_empty():
-			return sacred_sanctuary_2d.global_position
+		if GameManager.boss_is_vulnerable:
+			return boss_2d.global_position if not GameManager.ready_potions.is_empty() else alchemy_station_2d.global_position
 		return alchemy_station_2d.global_position
-	# Mpu Bahula -> arahkan ke Pilar Segel yang masih berdiri; jika kedua pilar hancur, arahkan ke Posko!
-	var best_p := Vector2.ZERO
-	var best_d := INF
-	for pe in pillar_entries:
-		if is_instance_valid(pe["node_2d"]):
-			var pn := pe["node_2d"] as Node2D
-			if not bool(pn.get("is_destroyed")):
-				var dd := player_bahula.global_position.distance_to(pn.global_position)
-				if dd < best_d:
-					best_d = dd
-					best_p = pn.global_position
-	if best_p != Vector2.ZERO:
-		return best_p
-	return sacred_sanctuary_2d.global_position
+	# Mpu Bahula -> arahkan langsung ke Calon Arang yang aktif bergerak!
+	return boss_2d.global_position
 
 
 func _sync_boss_and_atmosphere_3d(delta: float) -> void:
 	var phase: int = maxi(1, GameManager.boss_phase)
 	var vuln: bool = GameManager.boss_is_vulnerable
+	var repented: bool = bool(boss_2d.get("is_repented")) if (boss_2d != null and "is_repented" in boss_2d) else false
+	var hit_fl: float = float(boss_2d.get("hit_flash_timer")) if (boss_2d != null and "hit_flash_timer" in boss_2d) else 0.0
+	var blink_fl: float = float(boss_2d.get("blink_flash_timer")) if (boss_2d != null and "blink_flash_timer" in boss_2d) else 0.0
+	var pulse_ratio: float = float(boss_2d.get("pulse_windup_ratio")) if (boss_2d != null and "pulse_windup_ratio" in boss_2d) else 0.0
+	var b_state: String = String(boss_2d.get("boss_state")) if (boss_2d != null and "boss_state" in boss_2d) else "hover"
 	if _boss_shatter_flash > 0.0:
 		_boss_shatter_flash = maxf(0.0, _boss_shatter_flash - delta * 2.2)
 
-	# Calon Arang GLB — 4 klip NLA (Melayang, Rapal, Retak, Kalah) + Kubah Perisai Teluh 3D!
+	var resolve_ratio := clampf(float(GameManager.boss_resolve_hp) / float(maxi(1, GameManager.boss_resolve_max)), 0.0, 1.0)
+	_boss_resolve_trail = move_toward(_boss_resolve_trail, resolve_ratio, delta * 0.55)
+
+	# Calon Arang GLB — posisi dinamis (melayang -> tersungkur saat Stagger -> bersimpuh saat Bertobat!)
 	if _boss_rapal_timer > 0.0:
 		_boss_rapal_timer = maxf(0.0, _boss_rapal_timer - delta)
-	if boss_3d.has("body"):
-		var body := boss_3d["body"] as Node3D
+	if boss_3d.has("root") and boss_2d != null and is_instance_valid(boss_2d):
+		var broot := boss_3d["root"] as Node3D
+		var target_h: float = 0.0 if (vuln or repented) else 0.36
+		var target_pos3 := Stage01ToonBuilder3D.map_to_3d(boss_2d.global_position, target_h)
+		if blink_fl > 0.36:
+			broot.position = target_pos3
+		else:
+			broot.position = broot.position.lerp(target_pos3, minf(1.0, delta * 14.0))
+
+		var look_target_2d: Vector2 = player_tabib.global_position if (vuln or repented) else player_bahula.global_position
+		var face_v: Vector2 = look_target_2d - boss_2d.global_position
+		if face_v.length_squared() > 9.0:
+			var body := boss_3d["body"] as Node3D
+			body.rotation.y = lerp_angle(body.rotation.y, atan2(face_v.x, face_v.y), minf(1.0, delta * 7.5))
+
 		var ca_anim := boss_3d.get("anim", null) as AnimationPlayer
 		var ca_map: Dictionary = boss_3d.get("anim_map", {})
 		if ca_anim != null:
 			var target_ca := "melayang"
-			if GameManager.stage_ended and GameManager.boss_shields_remaining <= 0:
+			if repented or (GameManager.stage_ended and GameManager.boss_shields_remaining <= 0):
 				target_ca = "kalah"
 			elif vuln:
 				target_ca = "retak"
-			elif _boss_rapal_timer > 0.0:
+			elif b_state == "cast" or b_state == "pulse_windup" or _boss_rapal_timer > 0.0:
 				target_ca = "rapal"
 			if target_ca != String(boss_3d.get("cur_anim", "")) and ca_map.has(target_ca):
-				ca_anim.play(ca_map[target_ca], 0.18)
+				ca_anim.play(ca_map[target_ca], 0.16)
 				boss_3d["cur_anim"] = target_ca
-		else:
-			body.position.y = 0.14 * sin(_elapsed * (2.2 + float(phase) * 0.45))
+
 		var dome := boss_3d["shield_dome"] as MeshInstance3D
 		var s_mat := boss_3d["shield_mat"] as StandardMaterial3D
 		var ring := boss_3d["shield_ring"] as MeshInstance3D
 		var r_mat := boss_3d["ring_mat"] as StandardMaterial3D
 		var lgt := boss_3d["light"] as OmniLight3D
+		var prabha_mats: Array = boss_3d.get("prabha_mats", [])
+		var prabha_node := boss_3d.get("prabha_node", null) as Node3D
+		var kitab_nodes: Array = boss_3d.get("kitab_nodes", [])
 
-		ring.rotation.y -= delta * (2.6 if vuln else 1.2)
-		if vuln:
-			var fl := 0.22 + 0.18 * sin(_elapsed * 13.0)
-			s_mat.albedo_color = Color(1.0, 0.84, 0.24, fl)
-			var ds := 0.96 + 0.05 * sin(_elapsed * 11.0)
-			dome.scale = Vector3(ds, ds, ds)
-			r_mat.albedo_color = Color(1.0, 0.94, 0.42, 0.92)
-			lgt.light_color = Color("#FFE36E")
-			lgt.light_energy = 3.2 + 0.6 * sin(_elapsed * 10.0)
-		elif phase == 3:
-			var a3 := 0.30 + 0.12 * sin(_elapsed * 4.8)
-			s_mat.albedo_color = Color(0.84, 0.16, 0.52, a3).lerp(Color(1.0, 0.96, 0.72, 0.72), _boss_shatter_flash)
-			dome.scale = Vector3.ONE * (1.0 + 0.035 * sin(_elapsed * 4.8))
-			r_mat.albedo_color = Color(1.0, 0.34, 0.62, 0.92)
-			lgt.light_color = Color("#FF4C7C")
-			lgt.light_energy = 3.0 + _boss_shatter_flash * 2.5
-		else:
-			var a1 := 0.26 + 0.10 * sin(_elapsed * 3.4)
-			s_mat.albedo_color = Color(0.62, 0.18, 0.92, a1).lerp(Color(1.0, 0.96, 0.72, 0.72), _boss_shatter_flash)
-			dome.scale = Vector3.ONE * (0.98 + 0.03 * sin(_elapsed * 3.4))
-			r_mat.albedo_color = Color(0.86, 0.42, 1.0, 0.86)
-			lgt.light_color = Color("#C45EFF")
-			lgt.light_energy = 2.4 + _boss_shatter_flash * 2.5
-
-		if GameManager.stage_ended and GameManager.boss_shields_remaining <= 0:
+		ring.rotation.y -= delta * (2.8 if vuln else (1.5 + float(phase) * 0.45))
+		var flash_amt: float = maxf(_boss_shatter_flash, clampf(hit_fl * 4.0, 0.0, 1.0))
+		var prabha_col := Color("#D65BFF")
+		if repented or (GameManager.stage_ended and GameManager.boss_shields_remaining <= 0):
 			dome.visible = false
 			ring.visible = false
+			prabha_col = Color("#A8FF9A")
+			lgt.light_color = Color("#A8FF9A")
+			lgt.light_energy = 2.8
+			if prabha_node != null:
+				prabha_node.visible = false
+			for kn in kitab_nodes:
+				if is_instance_valid(kn):
+					(kn as Node3D).visible = false
+		elif vuln:
+			dome.visible = true
+			ring.visible = true
+			var fl := 0.16 + 0.14 * sin(_elapsed * 13.0)
+			s_mat.albedo_color = Color(1.0, 0.88, 0.26, fl)
+			dome.scale = Vector3.ONE * (0.96 + 0.05 * sin(_elapsed * 11.0))
+			r_mat.albedo_color = Color(1.0, 0.94, 0.42, 0.94)
+			prabha_col = Color("#FFE860")
+			lgt.light_color = Color("#FFE36E")
+			lgt.light_energy = 3.2 + 0.6 * sin(_elapsed * 10.0)
+			if prabha_node != null:
+				prabha_node.visible = true
+				prabha_node.scale = Vector3.ONE * (0.92 + 0.04 * sin(_elapsed * 14.0))
+		elif phase == 3:
+			dome.visible = true
+			ring.visible = true
+			var a3 := 0.18 + 0.09 * sin(_elapsed * 5.2)
+			s_mat.albedo_color = Color(0.92, 0.16, 0.46, a3).lerp(Color(1.0, 0.96, 0.72, 0.55), flash_amt)
+			dome.scale = Vector3.ONE * (1.04 + 0.04 * sin(_elapsed * 5.2))
+			r_mat.albedo_color = Color(1.0, 0.30, 0.56, 0.92)
+			prabha_col = Color("#FF345E").lerp(Color("#FFF5A8"), flash_amt * 0.7)
+			lgt.light_color = Color("#FF4674")
+			lgt.light_energy = 3.1 + flash_amt * 2.2
+			if prabha_node != null:
+				prabha_node.visible = true
+				var p3s := 1.10 + 0.06 * sin(_elapsed * 6.0)
+				prabha_node.scale = Vector3(p3s, p3s, p3s)
+		elif phase == 2:
+			dome.visible = true
+			ring.visible = true
+			var a2 := 0.15 + 0.08 * sin(_elapsed * 4.2)
+			s_mat.albedo_color = Color(0.78, 0.20, 0.86, a2).lerp(Color(1.0, 0.96, 0.72, 0.55), flash_amt)
+			dome.scale = Vector3.ONE * (1.0 + 0.035 * sin(_elapsed * 4.2))
+			r_mat.albedo_color = Color(0.95, 0.38, 0.96, 0.88)
+			prabha_col = Color("#EE48C4").lerp(Color("#FFF5A8"), flash_amt * 0.7)
+			lgt.light_color = Color("#E454D4")
+			lgt.light_energy = 2.7 + flash_amt * 2.2
+			if prabha_node != null:
+				prabha_node.visible = true
+				var p2s := 1.04 + 0.04 * sin(_elapsed * 4.5)
+				prabha_node.scale = Vector3(p2s, p2s, p2s)
+		else:
+			dome.visible = true
+			ring.visible = true
+			var a1 := 0.12 + 0.06 * sin(_elapsed * 3.4)
+			s_mat.albedo_color = Color(0.62, 0.18, 0.92, a1).lerp(Color(1.0, 0.96, 0.72, 0.55), flash_amt)
+			dome.scale = Vector3.ONE * (0.98 + 0.03 * sin(_elapsed * 3.4))
+			r_mat.albedo_color = Color(0.86, 0.42, 1.0, 0.84)
+			prabha_col = Color("#CE58FF").lerp(Color("#FFF5A8"), flash_amt * 0.7)
+			lgt.light_color = Color("#C45EFF")
+			lgt.light_energy = 2.4 + flash_amt * 2.2
+			if prabha_node != null:
+				prabha_node.visible = true
+				prabha_node.scale = Vector3.ONE
 
-	# Lingkaran Penyalur Emas SacredSanctuary menyala vertikal saat Celah 25 Detik terbuka!
+		for pm in prabha_mats:
+			if pm is ShaderMaterial:
+				(pm as ShaderMaterial).set_shader_parameter("lit_color", prabha_col)
+
+		# Telegrap Abyssal Pulse 3D
+		var p_ring := boss_3d.get("pulse_ring", null) as MeshInstance3D
+		var p_fill := boss_3d.get("pulse_fill", null) as MeshInstance3D
+		var p_fmat := boss_3d.get("pulse_fill_mat", null) as StandardMaterial3D
+		if p_ring != null and p_fill != null:
+			var show_pulse := (pulse_ratio > 0.01 and not vuln and not repented)
+			p_ring.visible = show_pulse
+			p_fill.visible = show_pulse
+			if show_pulse:
+				var psc := lerpf(0.18, 1.0, pulse_ratio)
+				p_fill.scale = Vector3(psc, 1.0, psc)
+				if p_fmat != null:
+					p_fmat.albedo_color = Color(0.95, 0.22, 0.78, 0.22 + 0.48 * pulse_ratio)
+
+		# Cincin jarak lempar Penawar Suci Tabib Wira (hanya tampil saat Calon Arang Stagger!)
+		var t_ring := boss_3d.get("throw_zone_ring", null) as MeshInstance3D
+		if t_ring != null:
+			t_ring.visible = vuln and not repented
+			if t_ring.visible:
+				var tsc := 0.98 + 0.025 * sin(_elapsed * 6.5)
+				t_ring.scale = Vector3(tsc, 1.0, tsc)
+
+		# Kilau cincin asap Shadow Blink
+		var b_burst := boss_3d.get("blink_burst", null) as MeshInstance3D
+		var b_mat := boss_3d.get("blink_mat", null) as StandardMaterial3D
+		if b_burst != null:
+			b_burst.visible = blink_fl > 0.02
+			if b_burst.visible:
+				var bu := 1.0 - clampf(blink_fl / 0.48, 0.0, 1.0)
+				var bsc := lerpf(0.65, 2.35, bu)
+				b_burst.scale = Vector3(bsc, 1.0, bsc)
+				if b_mat != null:
+					b_mat.albedo_color = Color(0.84, 0.40, 1.0, (1.0 - bu) * 0.85)
+
+	# Prasasti Mantra Titipan Mpu Bharada di Serambi Selatan
 	if sanctuary_3d.has("beacon_mat"):
 		var bmat := sanctuary_3d["beacon_mat"] as StandardMaterial3D
 		var slgt := sanctuary_3d["light"] as OmniLight3D
 		var oring := sanctuary_3d["outer_ring"] as MeshInstance3D
 		var iring := sanctuary_3d["inner_ring"] as MeshInstance3D
-		if vuln:
-			bmat.albedo_color = Color(1.0, 0.92, 0.40, 0.24 + 0.10 * sin(_elapsed * 7.5))
-			slgt.light_energy = 3.6 + 0.7 * sin(_elapsed * 7.5)
-			var os := 1.0 + 0.07 * sin(_elapsed * 6.0)
+		if vuln or repented:
+			bmat.albedo_color = Color(0.62, 1.0, 0.58, 0.20 + 0.08 * sin(_elapsed * 6.0))
+			slgt.light_energy = 3.2 + 0.5 * sin(_elapsed * 6.0)
+			var os := 1.0 + 0.06 * sin(_elapsed * 5.0)
 			oring.scale = Vector3(os, 1.0, os)
-			iring.scale = Vector3(1.08, 1.0, 1.08)
+			iring.scale = Vector3(1.06, 1.0, 1.06)
 		else:
 			bmat.albedo_color = Color(1.0, 0.92, 0.40, 0.0)
 			slgt.light_energy = 1.65 + 0.15 * sin(_elapsed * 2.5)
 			oring.scale = Vector3.ONE
 			iring.scale = Vector3.ONE
 
-	# Batas Mantra Suci + Rune Altar + Atmosfer Gua per Fase (Fase 1 Purnama -> Fase 2 Bisa -> Fase 3 Murka!)
-	if mantra_barrier_3d.has("curtain_mat"):
-		(mantra_barrier_3d["curtain_mat"] as StandardMaterial3D).albedo_color.a = 0.13 + 0.05 * sin(_elapsed * 3.2)
+	# Batas Kabut Aula: PADAM TERBUKA (hijau-emas lembut) saat Calon Arang Stagger / Bertobat!
+	if mantra_barrier_3d.has("curtain_mat") and mantra_barrier_3d.has("strip_mat"):
+		var c_mat := mantra_barrier_3d["curtain_mat"] as StandardMaterial3D
+		var st_mat := mantra_barrier_3d["strip_mat"] as StandardMaterial3D
+		if vuln or repented:
+			c_mat.albedo_color = Color(0.54, 1.0, 0.62, 0.02)
+			st_mat.albedo_color = Color(0.54, 1.0, 0.62, 0.48 + 0.20 * sin(_elapsed * 6.0))
+		else:
+			c_mat.albedo_color = Color(0.76, 0.34, 0.96, 0.22 + 0.07 * sin(_elapsed * 3.4))
+			st_mat.albedo_color = Color(0.98, 0.84, 0.34, 0.72)
+
 	if altar_dais_3d.has("rune_mat"):
-		var rcol := Color(1.0, 0.88, 0.34, 0.78) if vuln else (Color(1.0, 0.32, 0.56, 0.74) if phase == 3 else Color(0.84, 0.42, 1.0, 0.62))
+		var rcol := Color(0.56, 1.0, 0.62, 0.78) if repented else (Color(1.0, 0.88, 0.34, 0.78) if vuln else (Color(1.0, 0.32, 0.56, 0.74) if phase == 3 else Color(0.84, 0.42, 1.0, 0.62)))
 		(altar_dais_3d["rune_mat"] as StandardMaterial3D).albedo_color = rcol
 	if altar_niche_3d.has("halo_mats"):
-		var hcol := Color("#FFF080") if vuln else (Color("#FF78B4") if phase == 3 else Color("#D4C0FF"))
+		var hcol := Color("#AEFF9E") if repented else (Color("#FFF080") if vuln else (Color("#FF78B4") if phase == 3 else Color("#D4C0FF")))
 		for hm in (altar_niche_3d["halo_mats"] as Array):
 			if hm is ShaderMaterial:
 				(hm as ShaderMaterial).set_shader_parameter("lit_color", hcol)
@@ -720,7 +792,10 @@ func _sync_boss_and_atmosphere_3d(delta: float) -> void:
 	if world_env != null and world_env.environment != null:
 		var target_fog := Color(0.24, 0.17, 0.34)
 		var target_moon := Color(0.84, 0.86, 1.0)
-		if phase == 2:
+		if repented:
+			target_fog = Color(0.32, 0.34, 0.26)
+			target_moon = Color(1.0, 0.94, 0.74)
+		elif phase == 2:
 			target_fog = Color(0.28, 0.14, 0.38)
 			target_moon = Color(0.88, 0.78, 1.0)
 		elif phase == 3:
@@ -823,7 +898,7 @@ func _sync_minions_3d(delta: float) -> void:
 	var seen: Dictionary = {}
 	if minions_2d != null:
 		for ch in minions_2d.get_children():
-			if not (ch is Node2D):
+			if not (ch is Node2D) or (ch is Area2D) or ch.is_in_group("enemy_projectiles"):
 				continue
 			var en := ch as Node2D
 			en.visible = false
@@ -862,6 +937,7 @@ func _sync_minions_3d(delta: float) -> void:
 					"core_mats": ed.get("core_mats", []),
 					"beam_pivot": ed.get("beam_pivot", null),
 					"alert_ring": ed["alert_ring"],
+					"cast_orb": ed.get("cast_orb", null),
 					"shadow_disc": ed["shadow_disc"],
 					"mats": ed["mats"],
 					"max_hp": max_hp_i,
@@ -889,6 +965,8 @@ func _sync_minions_3d(delta: float) -> void:
 				d["fade_alpha"] = 1.0
 				d["hp_ratio"] = 0.0
 				(d["alert_ring"] as MeshInstance3D).visible = false
+				if d.get("cast_orb", null) != null:
+					(d["cast_orb"] as Node3D).visible = false
 				if d["beam_pivot"] != null:
 					(d["beam_pivot"] as Node3D).visible = false
 				var an := d["anim"] as AnimationPlayer
@@ -964,25 +1042,42 @@ func _sync_minions_3d(delta: float) -> void:
 				an_r.play(amap_r[target_roh], 0.14)
 				d["cur_anim"] = target_roh
 		elif etype == "murid":
-			if spd > 0.25:
+			if st_i == 1 and "_aim_dir" in e2:
+				var adir: Vector2 = e2.get("_aim_dir")
+				if adir.length_squared() > 0.01:
+					root.rotation.y = lerp_angle(root.rotation.y, atan2(adir.x, adir.y), minf(1.0, delta * 14.0))
+			elif spd > 0.25:
 				root.rotation.y = lerp_angle(root.rotation.y, atan2(vel3.x, vel3.z), minf(1.0, delta * 10.0))
 			elif is_instance_valid(player_bahula):
 				var to_b := player_bahula.global_position - e2.global_position
 				if to_b.length() < 460.0:
 					root.rotation.y = lerp_angle(root.rotation.y, atan2(to_b.x, to_b.y), minf(1.0, delta * 8.0))
 			var prev_st: int = int(d["prev_state"])
-			if prev_st == 1 and st_i == 2:
+			if prev_st == 1 and st_i == 0 and not is_stun:
 				d["cast_burst_timer"] = 0.42
 			d["prev_state"] = st_i
 			if float(d["cast_burst_timer"]) > 0.0:
 				d["cast_burst_timer"] = maxf(0.0, float(d["cast_burst_timer"]) - delta)
-			(d["alert_ring"] as MeshInstance3D).visible = (st_i == 1)
+			var ar_m := d["alert_ring"] as MeshInstance3D
+			ar_m.visible = (st_i == 1)
+			if st_i == 1:
+				var ars := 0.90 + 0.16 * sin(_elapsed * 16.0)
+				ar_m.scale = Vector3(ars, 1.0, ars)
+			var corb := d.get("cast_orb", null) as Node3D
+			if corb != null:
+				corb.visible = (st_i == 1)
+				if st_i == 1:
+					var c_rem: float = float(e2.get("_cast_timer")) if "_cast_timer" in e2 else 0.0
+					var c_tot: float = maxf(0.01, float(e2.get("cast_windup")) if "cast_windup" in e2 else 0.45)
+					var prog := clampf(1.0 - (c_rem / c_tot), 0.0, 1.0)
+					var cs := lerpf(0.45, 1.38, prog) + 0.08 * sin(_elapsed * 24.0)
+					corb.scale = Vector3(cs, cs, cs)
 			var an := d["anim"] as AnimationPlayer
 			var amap: Dictionary = d["anim_map"]
 			if an != null:
 				var target_m := "lontar" if float(d["cast_burst_timer"]) > 0.0 else ("rapal" if st_i == 1 else ("jalan" if spd > 0.3 else "diam"))
 				if target_m != String(d["cur_anim"]) and amap.has(target_m):
-					an.play(amap[target_m], 0.14)
+					an.play(amap[target_m], 0.12)
 					d["cur_anim"] = target_m
 		else:
 			# Bayangan Kabut GLB (4 klip NLA: Diam, Kejar, Serang, Tumbang!)
@@ -1081,16 +1176,29 @@ func _sync_projectiles_and_hazards_3d(_delta: float) -> void:
 				fill_mat.albedo_color = Color(0.78, 0.16, 0.88, 0.26 + 0.44 * prog)
 				outer_mat.albedo_color = Color(1.0, 0.42, 0.96, 0.65 + 0.35 * sin(prog * PI * 6.0))
 				plume.visible = false
-		elif spath.contains("Projectile") or ch.name.contains("Projectile") or ch.name.contains("Teluh"):
-			(ch as Area2D).visible = false
-			var iid := ch.get_instance_id()
-			seen_proj[iid] = true
-			if not projectile_map.has(iid):
-				var p3: Node3D = builder.build_teluh_projectile_3d()
-				world_3d.add_child(p3)
-				projectile_map[iid] = {"node_2d": ch, "root_3d": p3}
+	for n in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if not (n is Area2D):
+			continue
+		var pch := n as Area2D
+		pch.visible = false
+		var iid := pch.get_instance_id()
+		seen_proj[iid] = true
+		if not projectile_map.has(iid):
+			var p3: Node3D = builder.build_teluh_projectile_3d()
+			world_3d.add_child(p3)
+			projectile_map[iid] = {"node_2d": pch, "root_3d": p3}
+			if pch.get_parent() == sim_2d:
 				_boss_rapal_timer = 0.72
-			(projectile_map[iid]["root_3d"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d((ch as Node2D).global_position, 0.0)
+		var p3d := projectile_map[iid]["root_3d"] as Node3D
+		p3d.position = Stage01ToonBuilder3D.map_to_3d(pch.global_position, 0.0)
+		if pch.has_method("get_flight_dir"):
+			var fdir: Vector2 = pch.call("get_flight_dir")
+			if fdir.length_squared() > 0.001:
+				p3d.rotation.y = atan2(fdir.x, fdir.y)
+		var rmesh := p3d.get_node_or_null("RingMesh") as Node3D
+		if rmesh != null:
+			rmesh.rotation.y += 0.18
+			rmesh.rotation.z += 0.12
 
 	for iid in projectile_map.keys():
 		if not seen_proj.has(iid) or not is_instance_valid(projectile_map[iid]["node_2d"]):
@@ -1108,17 +1216,22 @@ func _sync_projectiles_and_hazards_3d(_delta: float) -> void:
 			hazard_map.erase(hid)
 
 
-func _on_penawar_beam_launched(from_pos: Vector2, to_pos: Vector2, _broken_phase: int) -> void:
+func _on_potion_thrown_3d(from_pos: Vector2, to_pos: Vector2, _phase: int, is_success: bool) -> void:
 	_beam_events_seen += 1
 	_beam_active = true
 	_beam_t = 0.0
-	_beam_from = Stage01ToonBuilder3D.map_to_3d(from_pos, 1.35)
-	_beam_to = Stage01ToonBuilder3D.map_to_3d(to_pos, 1.85)
+	_beam_is_success = is_success
+	_beam_from = Stage01ToonBuilder3D.map_to_3d(from_pos, 1.30)
+	_beam_to = Stage01ToonBuilder3D.map_to_3d(to_pos, 1.45)
+	if hero_fx != null:
+		hero_fx.trigger_wira_inspect(0.55)
 	if penawar_beam_3d.has("root"):
 		var broot := penawar_beam_3d["root"] as Node3D
 		broot.visible = true
 		broot.position = _beam_from
-		(penawar_beam_3d["orb"] as MeshInstance3D).visible = true
+		if penawar_beam_3d.has("bottle"):
+			(penawar_beam_3d["bottle"] as Node3D).visible = true
+		(penawar_beam_3d["orb_mat"] as StandardMaterial3D).albedo_color = Color(0.58, 1.0, 0.62, 0.96) if is_success else Color(1.0, 0.44, 0.36, 0.96)
 		(penawar_beam_3d["halo"] as MeshInstance3D).visible = true
 		if penawar_beam_3d.has("trail"):
 			(penawar_beam_3d["trail"] as MeshInstance3D).visible = true
@@ -1134,28 +1247,35 @@ func _sync_penawar_beam_3d(delta: float) -> void:
 		return
 	_beam_t += delta
 	var broot := penawar_beam_3d["root"] as Node3D
-	var orb := penawar_beam_3d["orb"] as MeshInstance3D
+	var bottle := penawar_beam_3d.get("bottle", null) as Node3D
 	var halo := penawar_beam_3d["halo"] as MeshInstance3D
 	var trail := penawar_beam_3d.get("trail", null) as MeshInstance3D
 	var shock := penawar_beam_3d["shock"] as MeshInstance3D
 	var shock_mat := penawar_beam_3d["shock_mat"] as StandardMaterial3D
 
-	if _beam_t <= 0.50:
-		var u := clampf(_beam_t / 0.50, 0.0, 1.0)
+	if _beam_t <= 0.44:
+		var u := clampf(_beam_t / 0.44, 0.0, 1.0)
 		var pos := _beam_from.lerp(_beam_to, u)
-		pos.y += sin(u * PI) * 2.55
+		pos.y += sin(u * PI) * 2.45
 		broot.position = pos
-		var sc := 0.96 + 0.42 * sin(u * PI)
-		orb.scale = Vector3(sc, sc, sc)
+		var flight_v := _beam_to - _beam_from
+		if flight_v.length_squared() > 0.01:
+			broot.rotation.y = atan2(flight_v.x, flight_v.z)
+		if bottle != null:
+			bottle.visible = true
+			bottle.rotation.x += delta * 12.5
+			var sc := 0.95 + 0.35 * sin(u * PI)
+			bottle.scale = Vector3(sc, sc, sc)
 		halo.rotation.y += delta * 12.0
 		halo.rotation.x += delta * 6.0
 		if trail != null:
 			trail.visible = true
 		shock.visible = false
-	elif _beam_t <= 1.08:
-		var v := clampf((_beam_t - 0.50) / 0.58, 0.0, 1.0)
+	elif _beam_t <= 1.05:
+		var v := clampf((_beam_t - 0.44) / 0.61, 0.0, 1.0)
 		broot.position = _beam_to
-		orb.visible = false
+		if bottle != null:
+			bottle.visible = false
 		halo.visible = false
 		if trail != null:
 			trail.visible = false
@@ -1163,7 +1283,10 @@ func _sync_penawar_beam_3d(delta: float) -> void:
 		shock.rotation = Vector3.ZERO
 		var s_sc := lerpf(0.85, 3.85, v)
 		shock.scale = Vector3(s_sc, 1.0, s_sc)
-		shock_mat.albedo_color = Color(1.0, 0.92, 0.42, (1.0 - v) * 0.92)
+		shock_mat.albedo_color = (
+			Color(0.68, 1.0, 0.56, (1.0 - v) * 0.94) if _beam_is_success
+			else Color(1.0, 0.42, 0.34, (1.0 - v) * 0.90)
+		)
 	else:
 		_beam_active = false
 		broot.visible = false
@@ -1331,14 +1454,25 @@ func _sync_nameplates_2d() -> void:
 	var wira_active := (GameManager.active_character == GameManager.ActiveCharacter.TABIB)
 	_place_nameplate(wira_np, wira_root.position + Vector3(0.0, 2.28, 0.0), "Tabib Wira", Color("#7CFF9E") if wira_active else Color("#75C8FF"), 1.0, 0.0, placed)
 	_place_nameplate(bahula_np, (bahula_3d["root"] as Node3D).position + Vector3(0.0, 2.38, 0.0), "Mpu Bahula", Color("#75C8FF") if wira_active else Color("#7CFF9E"), 1.0, 0.0, placed)
-	_place_nameplate(bharada_np, (bharada_3d["root"] as Node3D).position + Vector3(0.0, 2.24, 0.0), "Mpu Bharada", Color("#FFE57A"), 1.0, 26.0, placed)
+	if ratna_3d.has("root"):
+		_place_nameplate(ratna_np, (ratna_3d["root"] as Node3D).position + Vector3(0.0, 2.18, 0.0), "Ratna Manggali", Color("#FFE57A"), 1.0, 26.0, placed)
 
-	# Calon Arang Boss nameplate
+	# Calon Arang Boss nameplate + Bilah Amarah 2D
 	if boss_3d.has("root"):
 		var bpos := (boss_3d["root"] as Node3D).position
-		var b_txt := "Calon Arang — CELAH RETAK!" if GameManager.boss_is_vulnerable else ("Calon Arang — Fase %d/3" % maxi(1, GameManager.boss_phase))
-		var b_col := Color("#FFE866") if GameManager.boss_is_vulnerable else Color("#FF79B8")
-		_place_nameplate(boss_np, bpos + Vector3(0.0, 3.42, 0.0), b_txt, b_col, 1.0, 34.0, placed)
+		var repented: bool = bool(boss_2d.get("is_repented")) if (boss_2d != null and "is_repented" in boss_2d) else false
+		var hit_fl: float = float(boss_2d.get("hit_flash_timer")) if (boss_2d != null and "hit_flash_timer" in boss_2d) else 0.0
+		var b_txt := "Calon Arang — BERTOBAT ✓" if repented else (
+			"GOYAH %.0fs! [Tab] Wira → Lempar [E]" % ceilf(GameManager.boss_vulnerable_timer) if GameManager.boss_is_vulnerable
+			else ("Calon Arang — Fase %d/3" % maxi(1, GameManager.boss_phase))
+		)
+		var b_col := Color("#9CFF9A") if repented else (Color("#FFE866") if GameManager.boss_is_vulnerable else Color("#FF79B8"))
+		if not repented and not GameManager.boss_is_vulnerable:
+			var res_ratio := clampf(float(GameManager.boss_resolve_hp) / float(maxi(1, GameManager.boss_resolve_max)), 0.0, 1.0)
+			_place_hp_bar_2d(boss_resolve_bar_2d, bpos + Vector3(0.0, 3.05, 0.0), res_ratio, _boss_resolve_trail, hit_fl * 3.5, 1.0, 34.0, Color("#D654FF"))
+		elif boss_resolve_bar_2d.has("bg"):
+			(boss_resolve_bar_2d["bg"] as ColorRect).visible = false
+		_place_nameplate(boss_np, bpos + Vector3(0.0, 3.45 if not GameManager.boss_is_vulnerable else 2.85, 0.0), b_txt, b_col, 1.0, 34.0, placed)
 
 	# 2 Pilar Segel + HP bar 2D
 	for pe in pillar_entries:
@@ -1381,8 +1515,8 @@ func _sync_nameplates_2d() -> void:
 			var hpos := (he["h3d"]["root"] as Node3D).position
 			_place_nameplate(he["np"] as Dictionary, hpos + Vector3(0.0, 1.25, 0.0), "⚠ KABUT %.1fs" % maxf(0.0, timer_v), Color("#FF79E6"), 0.96, 26.0, placed)
 
-	var sanc_txt := "★ LONTARKAN PENAWAR [E] ★" if GameManager.boss_is_vulnerable else "Lingkaran Penyalur [E]"
-	_place_nameplate(sanctuary_np, Stage01ToonBuilder3D.map_to_3d(sacred_sanctuary_2d.global_position, 1.85), sanc_txt, Color("#FFF278") if GameManager.boss_is_vulnerable else Color("#FFE66E"), 1.0, 24.0, placed)
+	var sanc_txt := "KABUT TERBUKA! Wira Maju ke Aula!" if GameManager.boss_is_vulnerable else "Prasasti Mantra Mpu Bharada"
+	_place_nameplate(sanctuary_np, Stage01ToonBuilder3D.map_to_3d(sacred_sanctuary_2d.global_position, 1.95), sanc_txt, Color("#9EFF9A") if GameManager.boss_is_vulnerable else Color("#FFE66E"), 1.0, 24.0, placed)
 	_place_nameplate(alchemy_np, Stage01ToonBuilder3D.map_to_3d(alchemy_station_2d.global_position, 1.78), "Meja Alkimia Posko", Color("#6EF2DC"), 0.96, 18.0, placed)
 
 	for d in herb_entries:
@@ -1483,90 +1617,55 @@ func _step_auto_shots(delta: float) -> void:
 	set_meta(&"shot_t", t)
 
 	if ph == 0 and t >= 0.16:
-		_save_shot(out_dir.path_join("00_dialog_potret_bharada_3d.png"))
+		_save_shot(out_dir.path_join("00_dialog_ratna_manggali_stage4.png"))
 		_dismiss_bharada_modal()
 		active_preset = 2
 		zoom_mult = 1.05
 		player_tabib.global_position = Vector2(1060, 1385)
 		player_bahula.global_position = Vector2(980, 1405)
 		proxy_cam_2d._active_target = player_tabib
-		proxy_cam_2d.global_position = Vector2(1065, 1340)
+		proxy_cam_2d.global_position = Vector2(1045, 1315)
 		set_meta(&"shot_phase", 1)
 		set_meta(&"shot_t", 0.0)
 	elif ph == 1 and t >= 0.28:
-		# 1. Posko Mantra Suci Selatan: Mpu Bharada, Wira, Bahula, Meja Alkimia, Lingkaran Penyalur, Lorong Masuk Gua Selatan!
-		_save_shot(out_dir.path_join("01_posko_bharada_mulut_gua.png"))
-		# 2. Altar Kuil Dewi Durga + Calon Arang Fase 1 + 2 Pilar Segel + Relung Arca Durga + Bayangan Kabut!
-		active_preset = 1
-		zoom_mult = 1.06
+		# 1. Serambi Selatan: Ratna Manggali GLB + Batu Prasasti Mantra Titipan Mpu Bharada + Meja Alkimia!
+		_save_shot(out_dir.path_join("01_serambi_ratna_prasasti_bharada.png"))
+		# 2. Duel Langsung Mpu Bahula vs Calon Arang (tanpa 2 pilar! + Bilah Amarah 2D!)
+		active_preset = 2
+		zoom_mult = 1.05
 		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
 		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
-		player_bahula.global_position = Vector2(1100, 860)
+		boss_2d.global_position = Vector2(1100, 620)
+		player_bahula.global_position = Vector2(1025, 640)
+		player_bahula.facing_dir = Vector2.RIGHT
 		proxy_cam_2d._active_target = player_bahula
-		proxy_cam_2d.global_position = Vector2(1100, 520)
-		set_meta(&"shot_phase", 2)
-		set_meta(&"shot_t", 0.0)
-	elif ph == 2 and t >= 0.30:
-		_save_shot(out_dir.path_join("02_altar_durga_calon_arang_fase1.png"))
-		# 3. Mpu Bahula tebas Pilar Barat di samping Bunga Wijaya Kusuma bersinar emas!
-		active_preset = 2
-		zoom_mult = 0.96
-		player_bahula.global_position = Vector2(615, 585)
-		player_bahula.facing_dir = Vector2(0.95, -0.30).normalized()
-		proxy_cam_2d.global_position = Vector2(585, 610)
+		proxy_cam_2d.global_position = Vector2(1070, 610)
 		player_bahula.set("_attack_cd_timer", 0.0)
 		player_bahula.call("_perform_attack", 0)
-		set_meta(&"shot_phase", 3)
+		set_meta(&"shot_phase", 2)
 		set_meta(&"shot_t", 0.0)
-	elif ph == 3 and t >= 0.14:
-		_save_shot(out_dir.path_join("03_bahula_kombo_pilar_wijayakusuma.png"))
-		# 4. Kedua Pilar Hancur -> Perisai Retak Emas + Sinar Emas Penawar Suci 3D melesat ke Calon Arang!
+	elif ph == 2 and t >= 0.18:
+		_save_shot(out_dir.path_join("02_duel_langsung_bahula_calon_arang.png"))
+		# 3. Calon Arang Tersungkur (Stagger — Retak) + Kabut Pemisah Padam + Tabib Wira berlari masuk aula!
 		active_preset = 1
-		zoom_mult = 1.16
+		zoom_mult = 1.08
 		sim_2d.call("simulate_break_pillars")
 		GameManager.active_character = GameManager.ActiveCharacter.TABIB
 		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.TABIB)
-		player_tabib.global_position = Vector2(1100, 1235)
+		player_tabib.global_position = Vector2(1070, 860)
 		proxy_cam_2d._active_target = player_tabib
-		proxy_cam_2d.global_position = Vector2(1100, 825)
-		_on_penawar_beam_launched(sacred_sanctuary_2d.global_position, boss_2d.global_position, 1)
+		proxy_cam_2d.global_position = Vector2(1090, 740)
+		set_meta(&"shot_phase", 3)
+		set_meta(&"shot_t", 0.0)
+	elif ph == 3 and t >= 0.25:
+		_save_shot(out_dir.path_join("03_stagger_kabut_padam_wira_masuk.png"))
+		# 4. Tabib Wira melempar Botol Penawar Suci 3D melengkung langsung ke Calon Arang!
+		_on_potion_thrown_3d(player_tabib.global_position, boss_2d.global_position, 1, true)
 		set_meta(&"shot_phase", 4)
 		set_meta(&"shot_t", 0.0)
 	elif ph == 4 and t >= 0.20:
-		_save_shot(out_dir.path_join("04_perisai_retak_sinar_penawar_emas.png"))
-		# 5. Masuk Fase 2: HazardCircle 3D di lantai gua + Murid Teluh Altar GLB!
-		player_tabib.global_position = Vector2(1060, 1385)
-		sim_2d.call("simulate_break_boss_phase")
-		_beam_active = false
-		if penawar_beam_3d.has("root"):
-			(penawar_beam_3d["root"] as Node3D).visible = false
-		active_preset = 2
-		zoom_mult = 1.02
-		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
-		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
-		player_bahula.global_position = Vector2(960, 740)
-		proxy_cam_2d._active_target = player_bahula
-		proxy_cam_2d.global_position = Vector2(1040, 680)
-		if boss_2d != null and boss_2d.has_method("_spawn_hazard_circle"):
-			boss_2d.call("_spawn_hazard_circle")
-		set_meta(&"shot_phase", 5)
-		set_meta(&"shot_t", 0.0)
-	elif ph == 5 and t >= 0.45:
-		_save_shot(out_dir.path_join("05_fase2_hazard_circle_murid.png"))
-		# 6. Fase 3 Murka Walu Nateng Girah (atmosfer gua merah-ungu + Roh Penjaga Lipyakara + zoom-out Minimap!)
-		sim_2d.call("simulate_break_boss_phase")
-		_beam_active = false
-		if penawar_beam_3d.has("root"):
-			(penawar_beam_3d["root"] as Node3D).visible = false
-		active_preset = 1
-		zoom_mult = 1.24
-		player_bahula.global_position = Vector2(1100, 920)
-		proxy_cam_2d.global_position = Vector2(1100, 700)
-		set_meta(&"shot_phase", 6)
-		set_meta(&"shot_t", 0.0)
-	elif ph == 6 and t >= 0.50:
-		_save_shot(out_dir.path_join("06_fase3_murka_roh_zoomout.png"))
-		print("STAGE4_3D_SHOTS_DONE | pillars=%d herbs=%d hazards_seen=%d beams=%d phase=%d" % [
+		_save_shot(out_dir.path_join("04_lempar_botol_penawar_suci_3d.png"))
+		print("STAGE4_3D_SHOTS_DONE | pillars=%d herbs=%d hazards_seen=%d throws=%d phase=%d" % [
 			pillar_entries.size(), herb_entries.size(), _hazard_seen_count, _beam_events_seen, GameManager.boss_phase
 		])
 		get_tree().quit(0)
@@ -1579,7 +1678,7 @@ func _step_auto_boss(delta: float) -> void:
 
 	if ph == 0 and t >= 0.12:
 		_dismiss_bharada_modal()
-		# QG-1: Wira walk check
+		# QG-1: Wira berjalan + 0 Pilar Segel + Ratna Manggali GLB hadir di serambi!
 		Input.action_press("move_right")
 		set_meta(&"boss_phase_test", 1)
 		set_meta(&"boss_t", 0.0)
@@ -1587,123 +1686,104 @@ func _step_auto_boss(delta: float) -> void:
 		var st_w: Dictionary = hero_fx.get_debug_state()
 		set_meta(&"qg1_wira", String(st_w.get("wira_key", "")))
 		Input.action_release("move_right")
-		# QG-2: Switch ke Bahula & duel waktu-nyata Bayangan Kabut Fase 1 (target: mati & HP Bahula == 100!)
+		# QG-2: Mpu Bahula duel langsung menebas Calon Arang sampai Bilah Amarah == 0 -> STAGGER!
 		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
 		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
 		GameManager.bahula_hp = 100
 		proxy_cam_2d._active_target = player_bahula
-		for ch in minions_2d.get_children():
-			if ch is Node2D:
-				set_meta(&"qg2_shadow_ref", ch)
-				set_meta(&"qg2_shadow_max_y", float(ch.get("danger_zone_max_y")))
-				player_bahula.global_position = (ch as Node2D).global_position + Vector2(-58.0, 0.0)
-				player_bahula.facing_dir = Vector2.RIGHT
-				proxy_cam_2d.global_position = (ch as Node2D).global_position
-				break
+		boss_2d.global_position = Vector2(1100, 620)
+		player_bahula.global_position = boss_2d.global_position + Vector2(-58.0, 0.0)
+		player_bahula.facing_dir = Vector2.RIGHT
 		player_bahula.set("combo_step", 0)
 		player_bahula.set("_attack_cd_timer", 0.0)
+		set_meta(&"qg2_start_resolve", GameManager.boss_resolve_hp)
 		set_meta(&"boss_phase_test", 2)
 		set_meta(&"boss_t", 0.0)
 	elif ph == 2:
-		var s_ref: Variant = get_meta(&"qg2_shadow_ref", null)
-		if is_instance_valid(s_ref):
-			var s2 := s_ref as Node2D
-			if player_bahula.global_position.distance_to(s2.global_position) > 72.0:
-				player_bahula.global_position = s2.global_position + (player_bahula.global_position - s2.global_position).normalized() * 58.0
-			player_bahula.facing_dir = (s2.global_position - player_bahula.global_position).normalized()
+		if not GameManager.boss_is_vulnerable:
+			player_bahula.global_position = boss_2d.global_position + Vector2(-58.0, 0.0)
+			player_bahula.facing_dir = Vector2.RIGHT
+			proxy_cam_2d.global_position = boss_2d.global_position
 			if float(player_bahula.get("_attack_cd_timer")) <= 0.0:
 				player_bahula.call("_perform_attack", 0)
-		if (not is_instance_valid(s_ref)) or t >= 2.2:
-			set_meta(&"qg2_shadow_dead", not is_instance_valid(s_ref))
-			set_meta(&"qg2_bahula_hp", GameManager.bahula_hp)
-			# QG-3: Tebas Pilar Barat & Pilar Timur sampai runtuh (cek kombo 1->2->3 & boss_is_vulnerable!)
-			var pb := pillars_2d.get_node("PilarBarat") as Node2D
-			player_bahula.global_position = pb.global_position + Vector2(-60.0, 0.0)
-			player_bahula.facing_dir = Vector2.RIGHT
-			player_bahula.set("combo_step", 0)
-			player_bahula.set("_attack_cd_timer", 0.0)
-			set_meta(&"qg3_hits", [])
-			set_meta(&"boss_phase_test", 3)
-			set_meta(&"boss_t", 0.0)
-	elif ph == 3:
-		var pb := pillars_2d.get_node("PilarBarat") as Node2D
-		var pt := pillars_2d.get_node("PilarTimur") as Node2D
-		var target_pil: Node2D = pb if not bool(pb.get("is_destroyed")) else (pt if not bool(pt.get("is_destroyed")) else null)
-		if target_pil != null:
-			player_bahula.global_position = target_pil.global_position + Vector2(-60.0, 0.0)
-			player_bahula.facing_dir = Vector2.RIGHT
-			proxy_cam_2d.global_position = target_pil.global_position
-			if float(player_bahula.get("_attack_cd_timer")) <= 0.0:
-				player_bahula.call("_perform_attack", 0)
-				var hits: Array = get_meta(&"qg3_hits", [])
-				var st_b: Dictionary = hero_fx.get_debug_state()
-				if hits.size() < 4:
-					hits.append(String(st_b.get("bahula_key", "")))
-					set_meta(&"qg3_hits", hits)
-		if GameManager.boss_is_vulnerable or t >= 3.5:
-			set_meta(&"qg3_vulnerable", GameManager.boss_is_vulnerable)
-			# QG-4: Racik Penawar Suci Fase 1 (kayu_cendana + jahe_merah) & lontarkan dari Posko!
+		if GameManager.boss_is_vulnerable or t >= 8.5:
+			var fog_b := sim_2d.get_node_or_null("FogBarrier") as StaticBody2D
+			set_meta(&"qg2_staggered", GameManager.boss_is_vulnerable)
+			set_meta(&"qg2_fog_open", fog_b != null and fog_b.collision_layer == 0)
+			# QG-3: Tabib Wira racik Penawar Suci Fase 1, berlari masuk aula (y < 1120, dist <= 340), & interact [E] langsung ke Calon Arang!
 			GameManager.add_herb("kayu_cendana", 2, false)
 			GameManager.add_herb("jahe_merah", 2, false)
 			var brew_res: Dictionary = GameManager.brew_potion_into_pouch(["kayu_cendana", "jahe_merah"])
-			set_meta(&"qg4_brew_ok", bool(brew_res.get("ok", false)))
+			set_meta(&"qg3_brew_ok", bool(brew_res.get("ok", false)))
 			GameManager.active_character = GameManager.ActiveCharacter.TABIB
 			EventBus.active_character_changed.emit(GameManager.ActiveCharacter.TABIB)
-			player_tabib.global_position = sacred_sanctuary_2d.global_position + Vector2(0.0, 26.0)
+			player_tabib.global_position = boss_2d.global_position + Vector2(0.0, 210.0)
 			proxy_cam_2d._active_target = player_tabib
-			proxy_cam_2d.global_position = Vector2(1100, 820)
-			sim_2d.call("attempt_launch_penawar_suci")
-			set_meta(&"boss_phase_test", 4)
+			proxy_cam_2d.global_position = boss_2d.global_position
+			set_meta(&"qg3_can_interact", bool(boss_2d.call("can_interact", player_tabib)))
+			boss_2d.call("interact", player_tabib)
+			set_meta(&"boss_phase_test", 3)
 			set_meta(&"boss_t", 0.0)
-	elif ph == 4 and t >= 0.45:
-		set_meta(&"qg4_phase_after_p1", GameManager.boss_phase)
-		set_meta(&"qg4_beams_seen", _beam_events_seen)
-		# Cek HazardCircle 3D di Fase 2
-		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
-		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
-		player_bahula.global_position = Vector2(1020, 740)
-		if boss_2d != null and boss_2d.has_method("_spawn_hazard_circle"):
-			boss_2d.call("_spawn_hazard_circle")
+	elif ph == 3 and t >= 0.50:
+		# Cek Safe Auto-Retreat Wira setelah lemparan Fase 1 + FogBarrier kembali aktif (layer 2)!
+		var fog_b := sim_2d.get_node_or_null("FogBarrier") as StaticBody2D
+		set_meta(&"qg3_phase_after", GameManager.boss_phase)
+		set_meta(&"qg3_wira_retreat_y", player_tabib.global_position.y)
+		set_meta(&"qg3_fog_reclosed", fog_b != null and fog_b.collision_layer == 2)
+		set_meta(&"qg3_throws", _beam_events_seen)
+		# QG-4: Uji kasus Timer Stagger habis saat Wira berada di dalam aula (y = 820) -> WAJIB Safe Auto-Retreat!
+		sim_2d.call("simulate_break_pillars")
+		player_tabib.global_position = Vector2(1100, 820)
+		GameManager.boss_vulnerable_timer = 0.05
+		set_meta(&"boss_phase_test", 4)
+		set_meta(&"boss_t", 0.0)
+	elif ph == 4 and t >= 0.55:
+		var fog_b := sim_2d.get_node_or_null("FogBarrier") as StaticBody2D
+		set_meta(&"qg4_timeout_wira_y", player_tabib.global_position.y)
+		set_meta(&"qg4_timeout_fog_closed", fog_b != null and fog_b.collision_layer == 2)
+		set_meta(&"qg4_resolve_recovered", GameManager.boss_resolve_hp > 0)
+		# QG-5: Tuntaskan Fase 2 & Fase 3 -> Calon Arang BERTOBAT (is_repented == true) & Stage 4 Menang!
+		sim_2d.call("simulate_break_boss_phase")
 		set_meta(&"boss_phase_test", 5)
 		set_meta(&"boss_t", 0.0)
-	elif ph == 5 and t >= 0.25:
-		set_meta(&"qg5_hazards", _hazard_seen_count)
-		# QG-5: Pecahkan Fase 2 & Fase 3 -> Stage 4 MENANG!
+	elif ph == 5 and t >= 0.20:
+		var p3_seen := (GameManager.boss_phase == 3)
 		sim_2d.call("simulate_break_boss_phase")
-		set_meta(&"boss_phase_test", 6)
-		set_meta(&"boss_t", 0.0)
-	elif ph == 6 and t >= 0.25:
-		var phase3_seen := (GameManager.boss_phase == 3)
-		sim_2d.call("simulate_break_boss_phase")
-		var qg1: bool = String(get_meta(&"qg1_wira", "")) == "jalan"
-		var qg2: bool = bool(get_meta(&"qg2_shadow_dead", false)) and int(get_meta(&"qg2_bahula_hp", 0)) == 100 and float(get_meta(&"qg2_shadow_max_y", 0.0)) >= 1100.0
-		var qg3_hits: Array = get_meta(&"qg3_hits", [])
-		var qg3: bool = bool(get_meta(&"qg3_vulnerable", false)) and qg3_hits.size() >= 3 and qg3_hits[0] == "tebaskiri_diam" and qg3_hits[1] == "tebaskanan_diam" and qg3_hits[2] == "tusuk_diam"
-		var qg4: bool = bool(get_meta(&"qg4_brew_ok", false)) and int(get_meta(&"qg4_phase_after_p1", 0)) == 2 and int(get_meta(&"qg4_beams_seen", 0)) >= 1
-		var qg5: bool = int(get_meta(&"qg5_hazards", 0)) >= 1 and phase3_seen and GameManager.stage_ended and GameManager.boss_shields_remaining == 0
+		var repented_ok: bool = bool(boss_2d.get("is_repented")) if "is_repented" in boss_2d else false
+		var qg1: bool = String(get_meta(&"qg1_wira", "")) == "jalan" and pillar_entries.is_empty() and ratna_2d != null
+		var qg2: bool = bool(get_meta(&"qg2_staggered", false)) and bool(get_meta(&"qg2_fog_open", false))
+		var qg3: bool = (
+			bool(get_meta(&"qg3_brew_ok", false))
+			and bool(get_meta(&"qg3_can_interact", false))
+			and int(get_meta(&"qg3_phase_after", 0)) == 2
+			and float(get_meta(&"qg3_wira_retreat_y", 0.0)) >= 1180.0
+			and bool(get_meta(&"qg3_fog_reclosed", false))
+			and int(get_meta(&"qg3_throws", 0)) >= 1
+		)
+		var qg4: bool = (
+			float(get_meta(&"qg4_timeout_wira_y", 0.0)) >= 1180.0
+			and bool(get_meta(&"qg4_timeout_fog_closed", false))
+			and bool(get_meta(&"qg4_resolve_recovered", false))
+		)
+		var qg5: bool = p3_seen and repented_ok and GameManager.stage_ended and GameManager.boss_shields_remaining == 0
 		var ca_clips: int = (boss_3d.get("anim_map", {}) as Dictionary).size()
-		var bh_clips: int = (bharada_3d.get("anim_map", {}) as Dictionary).size()
-		var pil_glb: bool = pillar_entries.size() >= 2 and bool(pillar_entries[0]["node_2d"] != null)
+		var ratna_clips: int = (ratna_3d.get("anim_map", {}) as Dictionary).size()
 		var glb_ok: bool = (
 			bool(boss_3d.get("is_glb", false))
-			and bool(bharada_3d.get("is_glb", false))
 			and bool(altar_niche_3d.get("is_glb", false))
 			and _glb_wijaya_loaded
-			and _glb_bk_loaded
 			and ca_clips == 4
-			and bh_clips == 2
-			and _bk_clips_count == 4
-			and pil_glb
+			and ratna_clips == 2
 		)
 		var ok: bool = qg1 and qg2 and qg3 and qg4 and qg5 and glb_ok
-		print("UJI_STAGE4_BOSS_%s | GLB6(ok=%s ca=%d bh=%d bk=%d wk=%s durga=%s) | QG1(wira=%s)=%s | QG2(shadow=%s hp=%d maxY=%.0f)=%s | QG3(vuln=%s hits=%s)=%s | QG4(brew=%s p=%d beam=%d)=%s | QG5(haz=%d p3=%s won=%s)=%s" % [
+		print("UJI_STAGE4_BOSS_%s | GLB(ok=%s ca=%d ratna=%d wk=%s durga=%s) | QG1(wira=%s pil=%d)=%s | QG2(stag=%s fogOpen=%s)=%s | QG3(int=%s p=%d y=%.0f fogCls=%s thr=%d)=%s | QG4(toY=%.0f fogCls=%s rec=%s)=%s | QG5(p3=%s rep=%s won=%s)=%s" % [
 			"LOLOS" if ok else "GAGAL",
-			str(glb_ok), ca_clips, bh_clips, _bk_clips_count, str(_glb_wijaya_loaded), str(bool(altar_niche_3d.get("is_glb", false))),
-			String(get_meta(&"qg1_wira", "")), str(qg1),
-			str(get_meta(&"qg2_shadow_dead", false)), int(get_meta(&"qg2_bahula_hp", 0)), float(get_meta(&"qg2_shadow_max_y", 0.0)), str(qg2),
-			str(get_meta(&"qg3_vulnerable", false)), str(qg3_hits), str(qg3),
-			str(get_meta(&"qg4_brew_ok", false)), int(get_meta(&"qg4_phase_after_p1", 0)), int(get_meta(&"qg4_beams_seen", 0)), str(qg4),
-			int(get_meta(&"qg5_hazards", 0)), str(phase3_seen), str(GameManager.stage_ended), str(qg5),
+			str(glb_ok), ca_clips, ratna_clips, str(_glb_wijaya_loaded), str(bool(altar_niche_3d.get("is_glb", false))),
+			String(get_meta(&"qg1_wira", "")), pillar_entries.size(), str(qg1),
+			str(get_meta(&"qg2_staggered", false)), str(get_meta(&"qg2_fog_open", false)), str(qg2),
+			str(get_meta(&"qg3_can_interact", false)), int(get_meta(&"qg3_phase_after", 0)), float(get_meta(&"qg3_wira_retreat_y", 0.0)), str(get_meta(&"qg3_fog_reclosed", false)), int(get_meta(&"qg3_throws", 0)), str(qg3),
+			float(get_meta(&"qg4_timeout_wira_y", 0.0)), str(get_meta(&"qg4_timeout_fog_closed", false)), str(get_meta(&"qg4_resolve_recovered", false)), str(qg4),
+			str(p3_seen), str(repented_ok), str(GameManager.stage_ended), str(qg5),
 		])
 		get_tree().quit(0 if ok else 1)
 

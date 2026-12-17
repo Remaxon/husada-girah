@@ -52,6 +52,15 @@ const PALETTE_S3 := {
 }
 
 var _s3_mat_cache: Dictionary = {}
+var _s3_glb_cache: Dictionary = {}
+
+
+func _load_s3_glb(path: String) -> PackedScene:
+	if _s3_glb_cache.has(path):
+		return _s3_glb_cache[path] as PackedScene
+	var ps := load(path) as PackedScene
+	_s3_glb_cache[path] = ps
+	return ps
 
 
 func get_s3_mat(key: String) -> ShaderMaterial:
@@ -76,6 +85,13 @@ func get_s3_mat(key: String) -> ShaderMaterial:
 		"kamboja_daun_tex":
 			sm = _make_textured_toon_mat(_load_env_tex("tex_daun_kanopi.png"), false, Vector2.ONE, Vector2.ZERO, Color("#7C886A"), Color("#454E4F"), 0.22, false, 0.016, true)
 			sm.set_shader_parameter("rim_strength", 0.16)
+		"border_daun_senja":
+			sm = _make_textured_toon_mat(_load_env_tex("tex_daun_kanopi.png"), false, Vector2.ONE, Vector2.ZERO, Color("#5F7150"), Color("#2E3A36"), 0.22, false, 0.016, true)
+			sm.set_shader_parameter("rim_strength", 0.14)
+		"border_bambu_senja":
+			sm = _make_toon_mat(Color("#748358"), Color("#3B4736"), 0.22, false, 0.014, true)
+		"border_kayu_senja":
+			sm = _make_textured_toon_mat(_load_env_tex("tex_kayu_ukir.png"), false, Vector2.ONE, Vector2.ZERO, Color("#6A5342"), Color("#3A2B26"), 0.22, false, 0.014, true)
 		_:
 			sm = get_mat("batu")
 	_s3_mat_cache[key] = sm
@@ -551,3 +567,129 @@ func build_seal_conduit_3d(pts: PackedVector2Array) -> Dictionary:
 
 	var mi := build_river_ribbon_3d(left_pts, right_pts, 0.016, mat, "SaluranSegel3D", 0.0)
 	return {"mesh": mi, "mat": mat}
+
+
+func _set_shadow_recursive(node: Node, cast_sh: bool) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+	for child in node.get_children():
+		_set_shadow_recursive(child, cast_sh)
+
+
+func apply_s3_dusk_foliage_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			for s_idx in range(mi.mesh.get_surface_count()):
+				var orig := mi.get_active_material(s_idx)
+				var mname := orig.resource_name if orig != null else ""
+				var low := mname.to_lower()
+				if low.contains("bambu"):
+					mi.set_surface_override_material(s_idx, get_s3_mat("border_bambu_senja"))
+				elif low.contains("batang") or low.contains("kayu") or low.contains("trunk"):
+					mi.set_surface_override_material(s_idx, get_s3_mat("border_kayu_senja"))
+				elif low.contains("daun") or low.contains("kanopi") or low.contains("semak") or low.contains("pisang"):
+					mi.set_surface_override_material(s_idx, get_s3_mat("border_daun_senja"))
+				else:
+					mi.set_surface_override_material(s_idx, get_s3_mat("border_daun_senja"))
+	for child in node.get_children():
+		apply_s3_dusk_foliage_materials(child)
+
+
+func build_border_dusk_prop_3d(kind: String, cast_sh: bool = false) -> Node3D:
+	## Pembangun cepat pohon tropis, rumpun bambu, semak pisang, kamboja senja, tebing & reruntuhan untuk pembatas dunia Stage 3.
+	var root := Node3D.new()
+	var path := ""
+	var is_dusk_foliage := false
+	match kind:
+		"pohon":
+			path = "res://assets/stage1_3d/lingkungan/pohon_tropis_jawa.glb"
+			is_dusk_foliage = true
+		"bambu":
+			path = "res://assets/stage1_3d/lingkungan/rumpun_bambu_jawa.glb"
+			is_dusk_foliage = true
+		"semak":
+			path = "res://assets/stage1_3d/lingkungan/semak_pisang_jawa.glb"
+			is_dusk_foliage = true
+		"kamboja":
+			path = "res://assets/stage3_3d/lingkungan/pohon_kamboja_senja.glb"
+		"tebing":
+			path = "res://assets/stage3_3d/lingkungan/tebing_gua_vulkanik.glb"
+		"reruntuhan":
+			path = "res://assets/stage1_3d/lingkungan/reruntuhan_candi_jawa.glb"
+		"batu":
+			path = "res://assets/stage1_3d/lingkungan/batu_tepi_jalan.glb"
+		_:
+			path = "res://assets/stage1_3d/lingkungan/pohon_tropis_jawa.glb"
+			is_dusk_foliage = true
+
+	var packed := _load_s3_glb(path)
+	if packed != null:
+		var inst := packed.instantiate() as Node3D
+		root.add_child(inst)
+		if is_dusk_foliage:
+			apply_s3_dusk_foliage_materials(inst)
+		elif kind == "kamboja" or kind == "tebing":
+			apply_s3_env_materials(inst)
+		else:
+			apply_env_glb_materials(inst)
+		if not cast_sh:
+			_set_shadow_recursive(inst, false)
+	else:
+		_add_sphere(root, Vector3(0.0, 1.2, 0.0), 0.9, get_s3_mat("border_daun_senja"), Vector3.ONE, cast_sh)
+	return root
+
+
+func build_border_low_village_fence_3d(pts: PackedVector2Array) -> Node3D:
+	## Pagar kayu & bambu rendah desa senja (tinggi ~0.88 m — aman penuh untuk sudut kamera miring +40°).
+	var root := Node3D.new()
+	var m_post := get_s3_mat("border_kayu_senja")
+	var m_rail := get_s3_mat("border_bambu_senja")
+	for i in range(pts.size() - 1):
+		var a := Stage01ToonBuilder3D.map_to_3d(pts[i], 0.0)
+		var b := Stage01ToonBuilder3D.map_to_3d(pts[i + 1], 0.0)
+		var diff := b - a
+		var dist := diff.length()
+		if dist < 0.3:
+			continue
+		var ang := atan2(diff.x, diff.z)
+		var mid := (a + b) * 0.5
+		_add_box(root, Vector3(mid.x, 0.34, mid.z), Vector3(0.11, 0.09, dist), m_rail, ang, false)
+		_add_box(root, Vector3(mid.x, 0.68, mid.z), Vector3(0.11, 0.09, dist), m_rail, ang, false)
+		var steps := maxi(1, int(round(dist / 2.2)))
+		for s in range(steps + 1):
+			var p := a.lerp(b, float(s) / float(steps))
+			_add_box(root, Vector3(p.x, 0.44, p.z), Vector3(0.18, 0.88, 0.18), m_post, ang, false)
+	return root
+
+
+func build_border_ruined_perimeter_wall_3d(pts: PackedVector2Array, is_east_side: bool) -> Node3D:
+	## Tembok batu candi tua runtuh di perimeter Babak 2 (Pedepokan) — Barat gagah, Timur bertingkat rendah agar kamera lega!
+	var root := Node3D.new()
+	var m_wall := get_s3_mat("tembok_candi")
+	var m_cap := get_s3_mat("segel_batu_tex")
+	var h_mult: float = 0.62 if is_east_side else 1.0
+	for i in range(pts.size() - 1):
+		var a := Stage01ToonBuilder3D.map_to_3d(pts[i], 0.0)
+		var b := Stage01ToonBuilder3D.map_to_3d(pts[i + 1], 0.0)
+		var diff := b - a
+		var dist := diff.length()
+		if dist < 0.3:
+			continue
+		var ang := atan2(diff.x, diff.z)
+		var segs := maxi(2, int(round(dist / 3.4)))
+		for s in range(segs):
+			var p0 := a.lerp(b, float(s) / float(segs))
+			var p1 := a.lerp(b, float(s + 1) / float(segs))
+			var smid := (p0 + p1) * 0.5
+			var slen := p0.distance_to(p1)
+			var wave := 0.72 + 0.32 * absf(sin(float(i * 5 + s) * 1.37))
+			var wh := 1.48 * wave * h_mult
+			_add_box(root, Vector3(smid.x, wh * 0.5, smid.z), Vector3(0.76, wh, slen + 0.14), m_wall, ang, not is_east_side)
+			if s % 2 == 0:
+				var ph := (1.88 + 0.25 * sin(float(s) * 2.1)) * h_mult
+				_add_box(root, Vector3(p0.x, ph * 0.5, p0.z), Vector3(1.04, ph, 1.04), m_cap, ang, not is_east_side)
+	return root

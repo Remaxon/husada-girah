@@ -20,6 +20,7 @@ var patients_container: Node2D = null
 var seals_container: Node2D = null
 var north_gate_node: Node2D = null
 var sanctuary_node: Node2D = null
+var boss_target_node: Node2D = null
 var _pulse: float = 0.0
 
 
@@ -33,13 +34,14 @@ func _ready() -> void:
 		arrow_pivot.add_child(_illustrated_arrow)
 
 
-func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D, seals: Node2D = null, sanctuary: Node2D = null) -> void:
+func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D, seals: Node2D = null, sanctuary: Node2D = null, boss_node: Node2D = null) -> void:
 	tabib_node = tabib
 	bahula_node = bahula
 	patients_container = patients
 	north_gate_node = gate
 	seals_container = seals
 	sanctuary_node = sanctuary
+	boss_target_node = boss_node
 
 
 func _process(delta: float) -> void:
@@ -59,22 +61,33 @@ func _process(delta: float) -> void:
 	var is_seal_target: bool = false
 	var has_target: bool = false
 
-	if GameManager.is_boss_stage and sanctuary_node != null and is_instance_valid(sanctuary_node):
+	if GameManager.is_boss_stage and boss_target_node != null and is_instance_valid(boss_target_node):
 		if GameManager.boss_is_vulnerable:
-			target_pos = sanctuary_node.global_position
 			if GameManager.active_character == GameManager.ActiveCharacter.TABIB:
-				target_text = "★ Lontar Penawar Suci [E]" if not GameManager.ready_potions.is_empty() else "[R] Racik Penawar Suci!"
+				if not GameManager.ready_potions.is_empty():
+					target_pos = boss_target_node.global_position
+					target_text = "★ Lempar Penawar Suci [E]!"
+					is_gate_target = true
+					has_target = true
+				elif sanctuary_node != null and is_instance_valid(sanctuary_node):
+					target_pos = sanctuary_node.global_position
+					target_text = "[R] Racik Penawar Suci!"
+					is_gate_target = true
+					has_target = true
 			else:
-				target_text = "[Tab] Tabib → Lontar Penawar!"
-			is_gate_target = true
-			has_target = true
-		elif GameManager.active_character == GameManager.ActiveCharacter.BAHULA and seals_container != null:
-			var active_pillar: Node2D = _find_nearest_active_seal(active_actor.global_position)
-			if active_pillar != null:
-				target_pos = active_pillar.global_position
-				target_text = String(active_pillar.pillar_name) if "pillar_name" in active_pillar else "Pilar Segel"
-				is_seal_target = true
+				target_pos = boss_target_node.global_position
+				target_text = "[Tab] Wira → Lempar Penawar!"
+				is_gate_target = true
 				has_target = true
+		elif GameManager.active_character == GameManager.ActiveCharacter.BAHULA:
+			target_pos = boss_target_node.global_position
+			target_text = "Tebas Calon Arang (Amarah %d/%d)" % [GameManager.boss_resolve_hp, GameManager.boss_resolve_max]
+			is_seal_target = true
+			has_target = true
+		elif sanctuary_node != null and is_instance_valid(sanctuary_node):
+			target_pos = sanctuary_node.global_position
+			target_text = "[Tab] Bahula Duel / [R] Siapkan Penawar"
+			has_target = true
 	elif GameManager.north_gate_unlocked and north_gate_node != null and is_instance_valid(north_gate_node):
 		target_pos = north_gate_node.global_position
 		var gate_lbl: String = "★ Gerbang Stage %d" % (GameManager.current_stage + 1)

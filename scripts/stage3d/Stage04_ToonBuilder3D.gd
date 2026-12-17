@@ -11,16 +11,19 @@ class_name Stage04ToonBuilder3D
 ##   6. `herbal_wijaya_kusuma.glb` (Herbal ke-40 Bunga Wijaya Kusuma mekar purnama)
 
 const PALETTE_S4 := {
-	# Calon Arang (Final Boss)
-	"M_CA_Jubah": ["#851E44", "#3E0A20", 0.22, false, 0.017],
-	"M_CA_JubahGelap": ["#400F28", "#1C0512", 0.24, false, 0.016],
-	"M_CA_Selendang": ["#B62E60", "#5E1232", 0.18, false, 0.013],
-	"M_CA_Emas": ["#F2C85B", "#A67C22", 0.18, false, 0.010],
-	"M_CA_Kulit": ["#DEC7B8", "#9D8276", 0.18, false, 0.012],
-	"M_CA_Rambut": ["#251220", "#10060E", 0.24, false, 0.015],
-	"M_CA_Mata": ["#FF3B52", "#B81228", 0.10, true, 0.0],
-	"M_CA_Aura": ["#E478FF", "#9E32D6", 0.10, true, 0.0],
-	"M_CA_Kitab": ["#FFEA85", "#C99F30", 0.12, true, 0.008],
+	# Calon Arang V2 (Final Boss)
+	"M_CA_Jubah": ["#851A42", "#3E0A20", 0.22, false, 0.017],
+	"M_CA_JubahGelap": ["#320A1F", "#16030E", 0.24, false, 0.016],
+	"M_CA_Selendang": ["#C42E66", "#641234", 0.18, false, 0.013],
+	"M_CA_Emas": ["#F5CB5C", "#A87B22", 0.18, false, 0.010],
+	"M_CA_Kulit": ["#E2CBBF", "#A0857A", 0.18, false, 0.012],
+	"M_CA_Rambut": ["#1F0E1B", "#0D040B", 0.24, false, 0.015],
+	"M_CA_Cakar": ["#4D122C", "#240614", 0.22, false, 0.011],
+	"M_CA_Mata": ["#FF3854", "#B81228", 0.10, true, 0.0],
+	"M_CA_Aura": ["#E672FF", "#9E32D6", 0.10, true, 0.0],
+	"M_CA_Prabha": ["#D65BFF", "#8E2AC8", 0.10, true, 0.0],
+	"M_CA_Kitab": ["#FFE88A", "#C99F30", 0.12, true, 0.008],
+	"M_CA_KitabSampul": ["#5E1032", "#2C0618", 0.20, false, 0.010],
 	# Mpu Bharada
 	"M_Bh_Jubah": ["#F2EBDA", "#B6AA92", 0.18, false, 0.014],
 	"M_Bh_JubahLipat": ["#DBD0BA", "#9E927B", 0.20, false, 0.012],
@@ -404,7 +407,8 @@ func build_side_shrine_3d(pos: Vector3) -> Node3D:
 
 
 func build_calon_arang_boss_3d() -> Dictionary:
-	# Final Boss Calon Arang — GLB Blender 5.3 ber-rig (10 tulang, 4 klip NLA: Melayang, Rapal, Retak, Kalah!)
+	# Final Boss Calon Arang V2 — GLB Blender 5.3 ber-rig (11 tulang, 4 klip NLA: Melayang, Rapal, Retak, Kalah!)
+	# Tanpa kubah bola buram yang menutupi wajah: menggunakan Prabhamandala lidah api di belakang + cincin rune bawah!
 	var root := Node3D.new()
 	root.name = "CalonArangBoss3D"
 
@@ -413,13 +417,35 @@ func build_calon_arang_boss_3d() -> Dictionary:
 
 	var anim_p: AnimationPlayer = null
 	var anim_map: Dictionary = {}
+	var prabha_mats: Array[ShaderMaterial] = []
+	var kitab_nodes: Array[Node3D] = []
+	var prabha_node: Node3D = null
 	var loaded_glb := false
 	var packed := load("res://assets/stage4_3d/boss/calon_arang_p1.glb") as PackedScene
 	if packed != null:
 		var inst := packed.instantiate() as Node3D
-		inst.scale = Vector3(1.06, 1.06, 1.06)
+		inst.scale = Vector3(1.12, 1.12, 1.12)
 		body.add_child(inst)
 		apply_s4_character_materials(inst)
+		prabha_node = find_node_recursive(inst, "CA_PrabhamandalaApi")
+		if prabha_node is MeshInstance3D:
+			var pmi := prabha_node as MeshInstance3D
+			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var pm_uniq := _make_toon_mat(Color("#D65BFF"), Color("#8E2AC8"), 0.10, true, 0.0, false)
+			pmi.set_surface_override_material(0, pm_uniq)
+			prabha_mats.append(pm_uniq)
+		for aura_n in ["CA_BolaAura_L", "CA_BolaAura_R"]:
+			var an := find_node_recursive(inst, aura_n)
+			if an is MeshInstance3D:
+				var ami := an as MeshInstance3D
+				ami.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var am_uniq := _make_toon_mat(Color("#E672FF"), Color("#9E32D6"), 0.10, true, 0.0, false)
+				ami.set_surface_override_material(0, am_uniq)
+				prabha_mats.append(am_uniq)
+		for kn in ["CA_KitabLipyakara", "CA_KitabSampul"]:
+			var kobj := find_node_recursive(inst, kn)
+			if kobj != null:
+				kitab_nodes.append(kobj)
 		anim_p = _find_anim_player_s4(inst)
 		if anim_p != null:
 			for aname in anim_p.get_animation_list():
@@ -434,36 +460,80 @@ func build_calon_arang_boss_3d() -> Dictionary:
 				anim_p.play(anim_map["melayang"])
 		loaded_glb = true
 
-	# Kubah Perisai Teluh 3D + Cincin Rune berputar (Ungu Kebal <-> Emas Retak!)
+	# Kubah bola buram dinonaktifkan (hanya dipakai sejenak saat kilat hit/stagger tipis di bawah!)
 	var shield_dome := MeshInstance3D.new()
-	var sdm := SphereMesh.new()
-	sdm.radius = 1.72
-	sdm.height = 3.30
+	var sdm := CylinderMesh.new()
+	sdm.top_radius = 1.68
+	sdm.bottom_radius = 1.24
+	sdm.height = 0.55
 	sdm.radial_segments = 24
-	sdm.rings = 14
 	shield_dome.mesh = sdm
-	shield_dome.position = Vector3(0.0, 1.56, 0.0)
+	shield_dome.position = Vector3(0.0, 0.34, 0.0)
 	shield_dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var shield_mat := make_unshaded_alpha_mat(Color(0.62, 0.18, 0.90, 0.24))
+	var shield_mat := make_unshaded_alpha_mat(Color(0.68, 0.22, 0.96, 0.14))
 	shield_dome.material_override = shield_mat
 	root.add_child(shield_dome)
 
+	# Cincin Rune Miring Bawah (membingkai siluet kaki/rok tanpa pernah menutup wajah & mahkota!)
 	var shield_ring := MeshInstance3D.new()
 	var srm := TorusMesh.new()
-	srm.inner_radius = 1.66
-	srm.outer_radius = 1.84
-	srm.rings = 28
+	srm.inner_radius = 1.56
+	srm.outer_radius = 1.72
+	srm.rings = 30
 	srm.ring_segments = 6
 	shield_ring.mesh = srm
-	shield_ring.position = Vector3(0.0, 1.44, 0.0)
+	shield_ring.position = Vector3(0.0, 0.42, 0.0)
+	shield_ring.rotation.x = deg_to_rad(10.0)
 	shield_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ring_mat := make_unshaded_alpha_mat(Color(0.86, 0.42, 1.0, 0.85))
 	shield_ring.material_override = ring_mat
 	root.add_child(shield_ring)
 
-	var ground_ring := make_ground_ring(1.94, Color(0.82, 0.28, 0.96, 0.72))
+	var ground_ring := make_ground_ring(2.05, Color(0.82, 0.28, 0.96, 0.72))
 	root.add_child(ground_ring)
-	root.add_child(make_contact_shadow(1.16))
+	root.add_child(make_contact_shadow(1.24))
+
+	# Telegrap Gelombang Tolak Kabut (Abyssal Pulse — radius 205 px ~= 4.66 m)
+	var pulse_ring := make_ground_ring(4.66, Color(1.0, 0.36, 0.88, 0.88))
+	pulse_ring.position.y = 0.06
+	pulse_ring.visible = false
+	root.add_child(pulse_ring)
+
+	var pulse_fill := MeshInstance3D.new()
+	var pfm := CylinderMesh.new()
+	pfm.top_radius = 4.56
+	pfm.bottom_radius = 4.56
+	pfm.height = 0.05
+	pfm.radial_segments = 28
+	pulse_fill.mesh = pfm
+	pulse_fill.position = Vector3(0.0, 0.03, 0.0)
+	pulse_fill.scale = Vector3(0.15, 1.0, 0.15)
+	pulse_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pulse_fill_mat := make_unshaded_alpha_mat(Color(0.86, 0.18, 0.72, 0.36))
+	pulse_fill.material_override = pulse_fill_mat
+	pulse_fill.visible = false
+	root.add_child(pulse_fill)
+
+	# Cincin jarak lempar Penawar Suci Tabib Wira (radius 340 px ~= 7.72 m — hanya menyala saat Stagger!)
+	var throw_zone_ring := make_ground_ring(7.65, Color(0.56, 1.0, 0.56, 0.65))
+	throw_zone_ring.position.y = 0.05
+	throw_zone_ring.visible = false
+	root.add_child(throw_zone_ring)
+
+	# Efek kilau asap ungu saat Shadow Blink
+	var blink_burst := MeshInstance3D.new()
+	var bbm := TorusMesh.new()
+	bbm.inner_radius = 0.95
+	bbm.outer_radius = 1.65
+	bbm.rings = 24
+	bbm.ring_segments = 6
+	blink_burst.mesh = bbm
+	blink_burst.position = Vector3(0.0, 1.10, 0.0)
+	blink_burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var blink_mat := make_unshaded_alpha_mat(Color(0.82, 0.38, 1.0, 0.76))
+	blink_burst.material_override = blink_mat
+	blink_burst.visible = false
+	root.add_child(blink_burst)
 
 	var boss_light := OmniLight3D.new()
 	boss_light.light_color = Color("#C25BFF")
@@ -479,11 +549,20 @@ func build_calon_arang_boss_3d() -> Dictionary:
 		"anim_map": anim_map,
 		"cur_anim": "melayang",
 		"is_glb": loaded_glb,
+		"prabha_node": prabha_node,
+		"prabha_mats": prabha_mats,
+		"kitab_nodes": kitab_nodes,
 		"shield_dome": shield_dome,
 		"shield_mat": shield_mat,
 		"shield_ring": shield_ring,
 		"ring_mat": ring_mat,
 		"ground_ring": ground_ring,
+		"pulse_ring": pulse_ring,
+		"pulse_fill": pulse_fill,
+		"pulse_fill_mat": pulse_fill_mat,
+		"throw_zone_ring": throw_zone_ring,
+		"blink_burst": blink_burst,
+		"blink_mat": blink_mat,
 		"light": boss_light,
 	}
 
@@ -602,7 +681,45 @@ func build_sacred_sanctuary_3d(pos: Vector3) -> Dictionary:
 	inner_ring.position.y = 0.19
 	root.add_child(inner_ring)
 
-	# Pilar cahaya emas vertikal yang menyala terang saat Perisai Calon Arang RETAK (25 detik)!
+	# Batu Prasasti Mantra Pelindung Titipan Mpu Bharada di tengah lingkaran serambi!
+	var stele_base := MeshInstance3D.new()
+	var sbm := BoxMesh.new()
+	sbm.size = Vector3(0.76, 0.30, 0.56)
+	stele_base.mesh = sbm
+	stele_base.position = Vector3(0.0, 0.28, 0.0)
+	stele_base.material_override = get_s3_mat("kala_batu_tex")
+	root.add_child(stele_base)
+
+	var stele_slab := MeshInstance3D.new()
+	var slm := BoxMesh.new()
+	slm.size = Vector3(0.56, 1.08, 0.22)
+	stele_slab.mesh = slm
+	stele_slab.position = Vector3(0.0, 0.96, 0.0)
+	stele_slab.material_override = get_s3_mat("kala_batu_tex")
+	root.add_child(stele_slab)
+
+	var stele_crest := MeshInstance3D.new()
+	var scm := CylinderMesh.new()
+	scm.top_radius = 0.22
+	scm.bottom_radius = 0.28
+	scm.height = 0.22
+	scm.radial_segments = 12
+	stele_crest.mesh = scm
+	stele_crest.rotation.x = PI * 0.5
+	stele_crest.position = Vector3(0.0, 1.50, 0.0)
+	stele_crest.material_override = get_s3_mat("kala_batu_tex")
+	root.add_child(stele_crest)
+
+	var mantra_glyph := MeshInstance3D.new()
+	var mgm := BoxMesh.new()
+	mgm.size = Vector3(0.32, 0.66, 0.26)
+	mantra_glyph.mesh = mgm
+	mantra_glyph.position = Vector3(0.0, 0.98, 0.0)
+	mantra_glyph.material_override = get_s4_mat("emas_nyala")
+	mantra_glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mantra_glyph)
+
+	# Pilar cahaya emas lembut saat Kabut Pemisah Terbuka (Stagger)!
 	var beacon := MeshInstance3D.new()
 	var bcm := CylinderMesh.new()
 	bcm.top_radius = 0.75
@@ -761,62 +878,90 @@ func build_hazard_circle_3d() -> Dictionary:
 
 
 func build_penawar_beam_3d() -> Dictionary:
-	# Meteor & Jejak Sinar Emas Penawar Suci 3D melesat dari Posko Mpu Bharada ke Perisai Calon Arang!
+	# Botol / Labu Kaca Penawar Suci 3D yang dilempar melengkung langsung oleh Tabib Wira ke Calon Arang!
 	var root := Node3D.new()
 	root.visible = false
 
+	var bottle := Node3D.new()
+	bottle.name = "BotolPenawar3D"
+	root.add_child(bottle)
+
 	var orb := MeshInstance3D.new()
 	var om := SphereMesh.new()
-	om.radius = 0.54
-	om.height = 1.08
+	om.radius = 0.34
+	om.height = 0.68
 	orb.mesh = om
-	var orb_mat := make_unshaded_alpha_mat(Color(1.0, 0.97, 0.62, 0.98))
+	var orb_mat := make_unshaded_alpha_mat(Color(0.58, 1.0, 0.62, 0.96))
 	orb.material_override = orb_mat
 	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(orb)
+	bottle.add_child(orb)
+
+	var neck := MeshInstance3D.new()
+	var nm := CylinderMesh.new()
+	nm.top_radius = 0.12
+	nm.bottom_radius = 0.17
+	nm.height = 0.32
+	nm.radial_segments = 10
+	neck.mesh = nm
+	neck.position = Vector3(0.0, 0.38, 0.0)
+	neck.material_override = orb_mat
+	neck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bottle.add_child(neck)
+
+	var cork := MeshInstance3D.new()
+	var ckm := CylinderMesh.new()
+	ckm.top_radius = 0.13
+	ckm.bottom_radius = 0.11
+	ckm.height = 0.14
+	ckm.radial_segments = 10
+	cork.mesh = ckm
+	cork.position = Vector3(0.0, 0.56, 0.0)
+	cork.material_override = get_mat("kayu_cerah")
+	cork.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bottle.add_child(cork)
 
 	var halo := MeshInstance3D.new()
 	var hm := TorusMesh.new()
-	hm.inner_radius = 0.64
-	hm.outer_radius = 0.96
+	hm.inner_radius = 0.44
+	hm.outer_radius = 0.68
 	hm.rings = 22
 	hm.ring_segments = 6
 	halo.mesh = hm
-	var halo_mat := make_unshaded_alpha_mat(Color(1.0, 0.84, 0.24, 0.90))
+	var halo_mat := make_unshaded_alpha_mat(Color(1.0, 0.92, 0.36, 0.90))
 	halo.material_override = halo_mat
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(halo)
 
-	# Ekor berkas sinar emas melengkung di belakang meteor
 	var trail := MeshInstance3D.new()
 	var tm := CylinderMesh.new()
-	tm.top_radius = 0.34
-	tm.bottom_radius = 0.06
-	tm.height = 4.6
+	tm.top_radius = 0.24
+	tm.bottom_radius = 0.04
+	tm.height = 2.6
 	tm.radial_segments = 10
 	trail.mesh = tm
 	trail.rotation.x = PI * 0.5
-	trail.position = Vector3(0.0, 0.0, 2.3)
-	var trail_mat := make_unshaded_alpha_mat(Color(1.0, 0.88, 0.32, 0.68))
+	trail.position = Vector3(0.0, 0.0, 1.3)
+	var trail_mat := make_unshaded_alpha_mat(Color(0.68, 1.0, 0.58, 0.62))
 	trail.material_override = trail_mat
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(trail)
 
 	var shock := MeshInstance3D.new()
 	var sm := TorusMesh.new()
-	sm.inner_radius = 1.15
-	sm.outer_radius = 1.62
+	sm.inner_radius = 1.05
+	sm.outer_radius = 1.56
 	sm.rings = 28
 	sm.ring_segments = 6
 	shock.mesh = sm
 	shock.visible = false
-	var shock_mat := make_unshaded_alpha_mat(Color(1.0, 0.92, 0.42, 0.92))
+	var shock_mat := make_unshaded_alpha_mat(Color(0.66, 1.0, 0.54, 0.92))
 	shock.material_override = shock_mat
 	shock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(shock)
 
 	return {
 		"root": root,
+		"bottle": bottle,
 		"orb": orb,
 		"orb_mat": orb_mat,
 		"halo": halo,

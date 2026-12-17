@@ -526,6 +526,34 @@ func build_murid_teluh_3d() -> Dictionary:
 	alert_ring.visible = false
 	root.add_child(alert_ring)
 
+	# Bola rapal menyala di ujung tongkat saat Murid Teluh ancang-ancang (st_i == 1)!
+	var cast_orb := Node3D.new()
+	cast_orb.name = "CastOrb3D"
+	cast_orb.position = Vector3(0.0, 1.36, 0.82)
+	cast_orb.visible = false
+	var c_core := MeshInstance3D.new()
+	var ccm := SphereMesh.new()
+	ccm.radius = 0.16; ccm.height = 0.32
+	c_core.mesh = ccm
+	c_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cc_mat := StandardMaterial3D.new()
+	cc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cc_mat.albedo_color = Color("#FFE8FF")
+	c_core.material_override = cc_mat
+	cast_orb.add_child(c_core)
+	var c_halo := MeshInstance3D.new()
+	var chm := SphereMesh.new()
+	chm.radius = 0.30; chm.height = 0.60
+	c_halo.mesh = chm
+	c_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ch_mat := StandardMaterial3D.new()
+	ch_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ch_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ch_mat.albedo_color = Color(0.92, 0.28, 1.0, 0.56)
+	c_halo.material_override = ch_mat
+	cast_orb.add_child(c_halo)
+	root.add_child(cast_orb)
+
 	var lbl := Label3D.new()
 	lbl.visible = false
 	root.add_child(lbl)
@@ -539,6 +567,7 @@ func build_murid_teluh_3d() -> Dictionary:
 		"prev_state": 0,
 		"cast_burst_timer": 0.0,
 		"alert_ring": alert_ring,
+		"cast_orb": cast_orb,
 		"shadow_disc": shadow_disc,
 		"mats": collect_node_materials(vis),
 		"label": lbl,
@@ -546,19 +575,66 @@ func build_murid_teluh_3d() -> Dictionary:
 
 
 func build_teluh_projectile_3d() -> Node3D:
+	# Proyektil Kabut Teluh 3D berkontras tinggi: inti putih-magenta + aura + cincin rune berputar + ekor komet + bayangan lantai!
 	var root := Node3D.new()
-	_add_sphere(root, Vector3(0.0, 0.92, 0.0), 0.24, make_custom_toon_mat(Color("#EC86FF"), 0.10, 0.0))
+	root.name = "ProyektilTeluh3D"
+
+	var core := MeshInstance3D.new()
+	var cm := SphereMesh.new()
+	cm.radius = 0.20; cm.height = 0.40
+	core.mesh = cm
+	core.position = Vector3(0.0, 0.92, 0.0)
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.albedo_color = Color("#FFF0FF")
+	core.material_override = core_mat
+	root.add_child(core)
+
 	var aura := MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.38
-	sm.height = 0.76
+	sm.radius = 0.36; sm.height = 0.72
 	aura.mesh = sm
 	aura.position = Vector3(0.0, 0.92, 0.0)
 	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var amat := StandardMaterial3D.new()
 	amat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	amat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	amat.albedo_color = Color(0.68, 0.22, 0.94, 0.38)
+	amat.albedo_color = Color(0.88, 0.22, 1.0, 0.56)
 	aura.material_override = amat
 	root.add_child(aura)
+
+	var ring := MeshInstance3D.new()
+	ring.name = "RingMesh"
+	var rm := TorusMesh.new()
+	rm.inner_radius = 0.32; rm.outer_radius = 0.42; rm.rings = 18; rm.ring_segments = 6
+	ring.mesh = rm
+	ring.position = Vector3(0.0, 0.92, 0.0)
+	ring.rotation = Vector3(0.45, 0.0, 0.35)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rmat := StandardMaterial3D.new()
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rmat.albedo_color = Color(1.0, 0.62, 1.0, 0.88)
+	ring.material_override = rmat
+	root.add_child(ring)
+
+	# Ekor komet kabut ungu meruncing ke belakang (-Z, sejajar arah terbang +Z!)
+	var tail := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.24; tm.bottom_radius = 0.03; tm.height = 1.35; tm.radial_segments = 8
+	tail.mesh = tm
+	tail.rotation.x = PI * 0.5
+	tail.position = Vector3(0.0, 0.92, -0.72)
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tmat := StandardMaterial3D.new()
+	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tmat.albedo_color = Color(0.76, 0.18, 0.96, 0.50)
+	tail.material_override = tmat
+	root.add_child(tail)
+
+	# Lingkaran penanda lantai agar posisi tabrakan proyektil terbaca 100% akurat dari kamera 38°!
+	var gr := make_ground_ring(0.46, Color(0.96, 0.42, 1.0, 0.72))
+	root.add_child(gr)
 	return root

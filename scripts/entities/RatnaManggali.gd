@@ -17,8 +17,13 @@ func can_interact(_actor: Node) -> bool:
 
 
 func get_interaction_prompt(_actor: Node) -> String:
+	if GameManager.current_stage == 4:
+		return "[E] Bicara dengan Ratna Manggali (Misi Menyadarkan Calon Arang)"
 	return "[E] Bicara dengan Ratna Manggali (Petunjuk Segel Lipyakara)"
 
 
 func interact(_actor: Node) -> void:
+	if GameManager.current_stage == 4:
+		EventBus.stage4_ratna_briefing_requested.emit()
+		return
 	EventBus.ratna_dialog_requested.emit()

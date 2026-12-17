@@ -86,9 +86,9 @@ var _bharada_page_label: Label
 var _bharada_next_btn: Button
 var _bharada_page_idx: int = 0
 const BHARADA_DIALOG_PAGES: Array[String] = [
-	"\"Tabib Wira, Mpu Bahula... di hadapan kita berdiri Calon Arang di Altar Kuil Dewi Durga. Kitab Lipyakara menyelimutinya dengan Perisai Teluh yang kebal terhadap segala senjata fisik biasa!\"",
-	"\"Tugaskan Mpu Bahula [Tab] untuk menebas dan meruntuhkan kedua Pilar Segel (Barat & Timur) di altar. Saat kedua pilar hancur, Perisai Teluh Calon Arang akan retak terbuka selama 25 detik — jangan lupa memanen Wijaya Kusuma & Kayu Cendana di altar bila stok kurang!\"",
-	"\"Sementara itu di Lingkaran Mantra Selatan, Tabib Wira harus meracik Penawar Suci [R] sesuai Gejala Kutukan Fase Boss yang tampil di HUD (wajib mengandung tag Penawar Suci / suci_teluh). Tekan [E] di Lingkaran Penyalur saat celah terbuka untuk menghancurkan 1/3 Perisai Calon Arang!\""
+	"\"Tabib Wira, Mpu Bahula... aku menyusul dari Desa Girah dengan membawa Prasasti & Gulungan Mantra titipan Mpu Bharada dari Lemah Tulis. Lingkaran mantra di serambi selatan ini akan melindungi kalian saat meracik obat.\"",
+	"\"Aku mohon... jangan bunuh ibuku. Amarahnya kini dikuasai Kitab Lipyakara. Tugaskan Mpu Bahula [Tab] untuk berduel langsung menebas Calon Arang di aula gua hingga Bilah Amarahnya kosong dan ia tersungkur (Stagger)!\"",
+	"\"Begitu ibuku tersungkur, kabut pemisah aula akan PADAM selama 20 detik! Segera tekan [Tab] kembali ke Tabib Wira, berlari masuk ke aula mendekati ibuku, lalu tekan [E] untuk melempar Penawar Suci racikan [R] hingga kutukannya luruh dan ia sadar kembali!\""
 ]
 var _epilog_overlay: Control
 var _epilog_text_label: Label
@@ -96,8 +96,8 @@ var _epilog_page_label: Label
 var _epilog_next_btn: Button
 var _epilog_page_idx: int = 0
 const EPILOG_PAGES: Array[String] = [
-	"Fajar keemasan menyingsing di langit Kerajaan Kahuripan. Perisai Teluh Kitab Lipyakara runtuh oleh perpaduan ketangguhan Mpu Bahula dan Penawar Suci racikan Tabib Wira. Kabut kelam berangsur sirna dari Altar Kuil Durga hingga seluruh penjuru Desa Girah.",
-	"Di balai desa yang kembali tenang, Prabu Airlangga, Mpu Bharada, dan Ratna Manggali menyambut kepulihan rakyat Girah. Ilmu pengobatan Usada Nusantara—dari jamu empon-empon, penawar racun detoks penetral Kecubung, hingga Wijaya Kusuma—terjaga sebagai warisan luhur penyelamat kehidupan.",
+	"Fajar keemasan menyingsing di atas Gua Altar Dewi Durga. Penawar Suci yang dilemparkan Tabib Wira setelah duel tangguh Mpu Bahula meluruhkan amarah Kitab Lipyakara. Calon Arang bersimpuh sadar dan bertobat dalam pelukan Ratna Manggali — kabut kelam sirna dari seluruh penjuru Desa Girah.",
+	"Di balai desa yang kembali tenang, Prabu Airlangga dan Mpu Bharada menyambut kepulangan utusan mereka bersama Ratna Manggali. Kemenangan tanpa pertumpahan darah sia-sia ini menegaskan nilai Rwa Bhineda serta melestarikan ilmu Usada Nusantara—dari jamu empon-empon, detoks Kecubung, hingga Wijaya Kusuma—sebagai warisan luhur penyelamat kehidupan.",
 	"TAMAT — HUSADA GIRAH (Kisah Calon Arang, Abad ke-11 • Gurah, Kediri).\n\nSelamat! Seluruh 4 Stage telah dituntaskan. Terus lestarikan pengetahuan tanaman obat Nusantara dan kearifan budaya Indonesia!"
 ]
 var _seal_detail_overlay: Control
@@ -230,8 +230,10 @@ func _connect_signals() -> void:
 	EventBus.ratna_dialog_requested.connect(open_ratna_dialog)
 	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
 	EventBus.boss_shield_state_changed.connect(_on_boss_shield_state_changed)
+	EventBus.boss_resolve_changed.connect(_on_boss_resolve_changed)
 	EventBus.boss_phase_broken.connect(_on_boss_phase_broken)
-	EventBus.bharada_briefing_requested.connect(open_bharada_dialog)
+	EventBus.bharada_briefing_requested.connect(open_stage4_ratna_dialog)
+	EventBus.stage4_ratna_briefing_requested.connect(open_stage4_ratna_dialog)
 	EventBus.epilog_requested.connect(open_epilog_overlay)
 	EventBus.interaction_prompt_changed.connect(_on_prompt_changed)
 	EventBus.feedback_requested.connect(_on_feedback_requested)
@@ -2092,7 +2094,7 @@ func _build_boss_strip(parent: Control) -> void:
 	)
 	bp_row.add_child(_boss_compact_btn)
 
-	var bp_bharada_btn := _make_lontar_util_btn("Bharada", Color(0.20, 0.32, 0.22, 0.95), Color(0.76, 0.92, 0.64, 0.88))
+	var bp_bharada_btn := _make_lontar_util_btn("Ratna", Color(0.24, 0.18, 0.34, 0.95), Color(0.88, 0.78, 0.96, 0.92))
 	bp_bharada_btn.custom_minimum_size = Vector2(0, 22)
 	bp_bharada_btn.pressed.connect(open_bharada_dialog)
 	bp_row.add_child(bp_bharada_btn)
@@ -2125,7 +2127,7 @@ func _build_boss_strip(parent: Control) -> void:
 	row.add_child(_boss_tags_label)
 
 	var bharada_btn: Button = Button.new()
-	bharada_btn.text = "Arahan Bharada"
+	bharada_btn.text = "Arahan Ratna"
 	bharada_btn.focus_mode = Control.FOCUS_NONE
 	bharada_btn.add_theme_font_size_override("font_size", 11)
 	bharada_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.36, 0.24), Color(0.75, 0.92, 0.65), 1, 5))
@@ -2167,7 +2169,7 @@ func _build_boss_strip(parent: Control) -> void:
 	bs_row.add_child(bs_lbl)
 
 	var b_pil_btn: Button = Button.new()
-	b_pil_btn.text = "Hancurkan 2 Pilar"
+	b_pil_btn.text = "Buat Boss Goyah"
 	b_pil_btn.focus_mode = Control.FOCUS_NONE
 	b_pil_btn.add_theme_font_size_override("font_size", 11)
 	b_pil_btn.add_theme_stylebox_override("normal", _make_box(Color(0.36, 0.18, 0.48), Color(0.88, 0.64, 1.0), 1, 5))
@@ -2175,7 +2177,7 @@ func _build_boss_strip(parent: Control) -> void:
 	bs_row.add_child(b_pil_btn)
 
 	var b_ph_btn: Button = Button.new()
-	b_ph_btn.text = "+1 Fase Perisai Patah"
+	b_ph_btn.text = "+1 Fase Penawar Kena"
 	b_ph_btn.focus_mode = Control.FOCUS_NONE
 	b_ph_btn.add_theme_font_size_override("font_size", 11)
 	b_ph_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.46, 0.28), Color(0.55, 0.95, 0.65), 1, 5))
@@ -2216,6 +2218,7 @@ func _build_bharada_dialog_overlay(parent: Control) -> void:
 	moon_rect.offset_right = 460.0
 	moon_rect.offset_bottom = 124.0
 	moon_rect.color = Color(0.98, 0.94, 0.78, 0.25)
+	moon_rect.visible = not use_lontar_style
 	night_sky.add_child(moon_rect)
 
 	var hdr_lbl: Label = Label.new()
@@ -2223,7 +2226,7 @@ func _build_bharada_dialog_overlay(parent: Control) -> void:
 	hdr_lbl.offset_top = 18.0
 	hdr_lbl.offset_right = 820.0
 	hdr_lbl.offset_bottom = 50.0
-	hdr_lbl.text = "ALTAR KUIL DEWI DURGA — LINGKARAN MANTRA SUCI MPU BHARADA"
+	hdr_lbl.text = "GUA ALTAR DEWI DURGA — SERAMBI PRASASTI MANTRA TITIPAN MPU BHARADA"
 	hdr_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hdr_lbl.add_theme_font_size_override("font_size", 15)
 	hdr_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
@@ -2252,15 +2255,15 @@ func _build_bharada_dialog_overlay(parent: Control) -> void:
 	hbox.add_child(portrait_col)
 
 	var p_bharada: Control = PortraitControlScript.new()
-	p_bharada.portrait_id = "bharada"
+	p_bharada.portrait_id = "ratna"
 	p_bharada.custom_minimum_size = Vector2(124, 124)
 	portrait_col.add_child(p_bharada)
 
 	var badge: PanelContainer = PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", _make_box(Color(0.24, 0.28, 0.16), Color(0.94, 0.8, 0.28), 1, 6))
+	badge.add_theme_stylebox_override("panel", _make_box(Color(0.28, 0.18, 0.34), Color(0.94, 0.8, 0.28), 1, 6))
 	portrait_col.add_child(badge)
 	var bname: Label = Label.new()
-	bname.text = "MPU\nBHARADA"
+	bname.text = "RATNA\nMANGGALI"
 	bname.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bname.add_theme_font_size_override("font_size", 12)
 	bname.add_theme_color_override("font_color", Color(1.0, 0.96, 0.76))
@@ -2272,7 +2275,7 @@ func _build_bharada_dialog_overlay(parent: Control) -> void:
 	hbox.add_child(text_col)
 
 	var spk_hdr: Label = Label.new()
-	spk_hdr.text = "MPU BHARADA (Strategi Menghadapi Calon Arang)"
+	spk_hdr.text = "RATNA MANGGALI (Permohonan Menyadarkan Calon Arang)"
 	spk_hdr.add_theme_font_size_override("font_size", 16)
 	spk_hdr.add_theme_color_override("font_color", Color(0.98, 0.88, 0.48))
 	text_col.add_child(spk_hdr)
@@ -2847,6 +2850,10 @@ func _on_boss_phase_broken(_broken: int, _remaining: int) -> void:
 	_refresh_boss_hud()
 
 
+func _on_boss_resolve_changed(_cur_hp: int, _max_hp: int, _phase: int) -> void:
+	_refresh_boss_hud()
+
+
 func _refresh_boss_hud() -> void:
 	if _boss_strip == null:
 		return
@@ -2862,11 +2869,11 @@ func _refresh_boss_hud() -> void:
 	if _boss_compact_btn != null:
 		var arrow: String = "▴" if _boss_strip_expanded else "▾"
 		if GameManager.boss_is_vulnerable:
-			_boss_compact_btn.text = "CELAH %.0fs! %s" % [ceilf(GameManager.boss_vulnerable_timer), arrow]
+			_boss_compact_btn.text = "GOYAH %.0fs! Wira [E] %s" % [ceilf(GameManager.boss_vulnerable_timer), arrow]
 			_boss_compact_btn.add_theme_stylebox_override("normal", _make_box(Color(0.22, 0.44, 0.18, 0.98), Color(1.0, 0.88, 0.30, 0.98), 2, 5))
 			_boss_compact_btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.62))
 		else:
-			_boss_compact_btn.text = "Fase %d/%d · Pilar %d/%d %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_pillars_alive, GameManager.boss_pillars_total, arrow]
+			_boss_compact_btn.text = "Fase %d/%d · Amarah %d/%d %s" % [GameManager.boss_phase, GameManager.boss_max_phases, GameManager.boss_resolve_hp, GameManager.boss_resolve_max, arrow]
 			_boss_compact_btn.add_theme_stylebox_override("normal", _make_box(Color(0.32, 0.13, 0.34, 0.96), Color(0.94, 0.48, 0.78, 0.92), 1, 5))
 			_boss_compact_btn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.96))
 	if _boss_phase_label != null:
@@ -2874,15 +2881,19 @@ func _refresh_boss_hud() -> void:
 	if _boss_shield_badge != null and _boss_shield_label != null:
 		if GameManager.boss_is_vulnerable:
 			_boss_shield_badge.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.44, 0.24), Color(0.96, 0.85, 0.24), 2, 5))
-			_boss_shield_label.text = "CELAH RETAK: %.1fs (Lontar Penawar!)" % GameManager.boss_vulnerable_timer
+			_boss_shield_label.text = "GOYAH %.1fs • [Tab] Wira Maju & Lempar Penawar [E]!" % GameManager.boss_vulnerable_timer
 			_boss_shield_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.56))
 		else:
 			_boss_shield_badge.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.14, 0.48), Color(0.84, 0.45, 1.0), 2, 5))
-			_boss_shield_label.text = "Perisai KEBAL • Pilar: %d/%d" % [GameManager.boss_pillars_alive, GameManager.boss_pillars_total]
+			_boss_shield_label.text = "Amarah: %d/%d • Tebas Bahula!" % [GameManager.boss_resolve_hp, GameManager.boss_resolve_max]
 			_boss_shield_label.add_theme_color_override("font_color", Color(0.98, 0.86, 1.0))
 	if _boss_tags_label != null:
 		var req_tags: Array[String] = AlchemyDatabase.get_required_tags_for_symptoms(GameManager.boss_active_symptoms)
-		_boss_tags_label.text = "Butuh Tag: %s" % AlchemyDatabase.format_tag_list(req_tags)
+		_boss_tags_label.text = "Penawar Suci Butuh Tag: %s" % AlchemyDatabase.format_tag_list(req_tags)
+
+
+func open_stage4_ratna_dialog() -> void:
+	open_bharada_dialog()
 
 
 func open_bharada_dialog() -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/entities/CalonArangBoss.gd" id="1_boss"]
 
@@ -12,7 +12,10 @@ func take_damage(amount: int, kb_dir: Vector2) -> void:
 "
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
-radius = 44.0
+radius = 46.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_purify"]
+radius = 340.0
 
 [node name="CalonArangBoss" type="Node2D"]
 z_index = 6
@@ -76,6 +79,13 @@ script = SubResource("GDScript_boss_hit")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BossHitBody"]
 shape = SubResource("CircleShape2D_boss")
+
+[node name="PurifyThrowZone" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PurifyThrowZone"]
+shape = SubResource("CircleShape2D_purify")
 
 [node name="ShatterParticles" type="CPUParticles2D" parent="."]
 emitting = false

@@ -1155,8 +1155,21 @@ func _sync_enemies(delta: float) -> void:
 		elif etype == "murid":
 			var alert: MeshInstance3D = d["alert_ring"]
 			alert.visible = (st_i == 1)  # CASTING!
+			if st_i == 1:
+				var ars := 0.90 + 0.16 * sin(_elapsed * 16.0)
+				alert.scale = Vector3(ars, 1.0, ars)
+			var corb := d.get("cast_orb", null) as Node3D
+			if corb != null:
+				corb.visible = (st_i == 1)
+				if st_i == 1:
+					var c_rem: float = float(e2.get("_cast_timer")) if "_cast_timer" in e2 else 0.0
+					var c_tot: float = maxf(0.01, float(e2.get("cast_windup")) if "cast_windup" in e2 else 0.45)
+					var prog := clampf(1.0 - (c_rem / c_tot), 0.0, 1.0)
+					var cs := lerpf(0.45, 1.38, prog) + 0.08 * sin(_elapsed * 24.0)
+					corb.scale = Vector3(cs, cs, cs)
 			var prev_m: int = int(d.get("prev_state", 0))
-			if prev_m == 1 and st_i == 0:
+			var is_stun_m := e2.has_method("is_hitstunned") and bool(e2.call("is_hitstunned"))
+			if prev_m == 1 and st_i == 0 and not is_stun_m:
 				d["cast_burst_timer"] = 0.42
 			var cbt: float = maxf(0.0, float(d.get("cast_burst_timer", 0.0)) - delta)
 			d["cast_burst_timer"] = cbt
@@ -1200,6 +1213,8 @@ func _sync_enemies(delta: float) -> void:
 func _start_enemy_death_3d(d: Dictionary) -> void:
 	if d.has("alert_ring") and d["alert_ring"] != null:
 		(d["alert_ring"] as MeshInstance3D).visible = false
+	if d.get("cast_orb", null) != null:
+		(d["cast_orb"] as Node3D).visible = false
 	var e_anim: AnimationPlayer = d.get("anim", null)
 	var e_map: Dictionary = d.get("anim_map", {})
 	var has_clip := (e_anim != null and e_map.has("tumbang"))
@@ -1258,15 +1273,17 @@ func _sync_dying_enemies(delta: float) -> void:
 
 
 func _sync_projectiles() -> void:
-	# Deteksi proyektil kabut ungu baru milik Murid Teluh (anak Area2D dari Enemies!)
-	for child in enemies_2d.get_children():
-		if child is Area2D:
-			var cid := child.get_instance_id()
+	# Deteksi semua proyektil kabut ungu lewat grup "enemy_projectiles" (seragam Stage 2–4!)
+	for n in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if n is Area2D:
+			var ch := n as Area2D
+			ch.visible = false
+			var cid := ch.get_instance_id()
 			if not projectile_map.has(cid):
 				var p3d := builder.build_teluh_projectile_3d()
-				p3d.position = Stage01ToonBuilder3D.map_to_3d((child as Node2D).global_position, 0.0)
+				p3d.position = Stage01ToonBuilder3D.map_to_3d(ch.global_position, 0.0)
 				world_3d.add_child(p3d)
-				projectile_map[cid] = {"node_2d": child, "root_3d": p3d}
+				projectile_map[cid] = {"node_2d": ch, "root_3d": p3d}
 	var dead_ids: Array = []
 	for cid in projectile_map.keys():
 		var rec: Dictionary = projectile_map[cid]
@@ -1277,8 +1294,16 @@ func _sync_projectiles() -> void:
 				r3.queue_free()
 			dead_ids.append(cid)
 		else:
-			r3.position = Stage01ToonBuilder3D.map_to_3d((n2 as Node2D).global_position, 0.0)
-			r3.rotation.y += 0.14
+			var a2 := n2 as Area2D
+			r3.position = Stage01ToonBuilder3D.map_to_3d(a2.global_position, 0.0)
+			if a2.has_method("get_flight_dir"):
+				var fdir: Vector2 = a2.call("get_flight_dir")
+				if fdir.length_squared() > 0.001:
+					r3.rotation.y = atan2(fdir.x, fdir.y)
+			var rmesh := r3.get_node_or_null("RingMesh") as Node3D
+			if rmesh != null:
+				rmesh.rotation.y += 0.18
+				rmesh.rotation.z += 0.12
 	for cid in dead_ids:
 		projectile_map.erase(cid)
 

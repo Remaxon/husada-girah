@@ -92,6 +92,8 @@ var _auto_shot_mode: bool = false
 var _auto_segel_mode: bool = false
 var _auto_profile_mode: bool = false
 var _auto_combat_s3_mode: bool = false
+var _auto_proj_s3_mode: bool = false
+var _auto_border_s3_mode: bool = false
 var _auto_frame: int = 0
 var _prof_elapsed: float = 0.0
 var _prof_samples: Array[float] = []
@@ -138,6 +140,16 @@ func _ready() -> void:
 		var out_dir_c := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_tempur_stage3")
 		DirAccess.make_dir_recursive_absolute(out_dir_c)
 		print("UJI_TEMPUR_STAGE3_MULAI | seals=%d enemies=%d" % [seal_entries.size(), enemy_entries.size()])
+	elif args.has("--uji-proyektil-stage3"):
+		_auto_proj_s3_mode = true
+		var out_dir_p := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_proyektil_stage3")
+		DirAccess.make_dir_recursive_absolute(out_dir_p)
+		print("UJI_PROYEKTIL_STAGE3_MULAI | enemies=%d" % enemy_entries.size())
+	elif args.has("--uji-border-stage3"):
+		_auto_border_s3_mode = true
+		var out_dir_b := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_border_stage3")
+		DirAccess.make_dir_recursive_absolute(out_dir_b)
+		print("UJI_BORDER_STAGE3_MULAI")
 
 
 func _hook_simulation_2d() -> void:
@@ -293,8 +305,9 @@ func _build_world_geometry_3d() -> void:
 	# 7. Reruntuhan Candi, Batu Pedepokan & Anglo Kemenyan (kuota OmniLight dijaga <= 6!)
 	_build_ruins_rocks_and_anglo()
 
-	# 8. Pohon Kamboja Meranggas Senja & Semak Kering (bukan hutan hijau!)
+	# 8. Pohon Kamboja Meranggas Senja & Semak Kering di dalam peta + Pembatas Dunia Luar 3 Zona!
 	_populate_dusk_flora_3d(layout)
+	_build_outer_world_borders_3d(layout)
 
 	# 9. 4 Papan Petunjuk Kayu
 	var signs_node := sim_2d.get_node_or_null("Signposts")
@@ -446,6 +459,202 @@ func _populate_dusk_flora_3d(layout: Dictionary) -> void:
 		gmat.set_shader_parameter("tip_color", Color("#878C61"))
 		mmi.material_override = gmat
 		world_3d.add_child(mmi)
+
+
+func _build_outer_world_borders_3d(_layout: Dictionary) -> void:
+	## Pembatas Dunia Luar 3 Zona Bertahap (Keputusan Final /grill-me):
+	## - Zona 1 (Babak 1 — Desa Girah, Barat/Timur/Selatan): Pagar desa rendah + karpet tanah hutan senja +
+	##   sabuk hutan tropis & rumpun bambu berlapis (menyambung alami dari hutan Stage 2).
+	## - Zona 2 (Babak 2 — Pelataran Pedepokan, Barat/Timur): Tembok batu candi tua runtuh +
+	##   punggung tebing vulkanik & pohon kamboja gelap berkabut menyambung rapat ke Tebing Ngarai Babak 3.
+	## - Zona 3 (Belakang Tebing Ngarai Utara): Tebing lapis belakang & kamboja meranggas menutup sudut atas peta.
+	## Kamera-aman (+40° SE): Sisi Selatan & Timur berprofil bertingkat (pagar/semak/tembok rendah di bibir map,
+	## pohon & tebing tinggi mundur 4–16 m ke luar batas berjalan).
+	var borders_root := Node3D.new()
+	borders_root.name = "PembatasDunia3Zona3D"
+	world_3d.add_child(borders_root)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20260319
+
+	# 1. Karpet lantai hutan senja di luar perimeter Babak 1 (Barat, Timur, Selatan) agar menyambung dari hutan Stage 2
+	var mat_forest_floor := builder.make_textured_ground_mat("tex_jalan_hutan.png", Color("#4B5541"), Vector2(0.11, 0.11))
+	var forest_strips: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(-920, 2500), Vector2(160, 2525), Vector2(150, 4080), Vector2(-920, 4960)]),
+		PackedVector2Array([Vector2(3040, 2525), Vector2(4120, 2500), Vector2(4120, 4960), Vector2(3050, 4080)]),
+		PackedVector2Array([Vector2(-920, 4050), Vector2(4120, 4050), Vector2(4120, 4960), Vector2(-920, 4960)]),
+	]
+	for si in range(forest_strips.size()):
+		borders_root.add_child(builder.build_polygon_mesh_3d(forest_strips[si], -0.014, mat_forest_floor, "LantaiHutanTepi_%d" % si))
+
+	# 2. ZONA 1 (Babak 1 — Inti Desa Girah): Pagar kayu-bambu rendah & sabuk hutan-bambu senja
+	var fence_chains: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(138, 2548), Vector2(132, 3300), Vector2(132, 4056)]),
+		PackedVector2Array([Vector2(3062, 2548), Vector2(3068, 3300), Vector2(3068, 4056)]),
+		PackedVector2Array([Vector2(132, 4056), Vector2(780, 4056), Vector2(1432, 4056)]),
+		PackedVector2Array([Vector2(1768, 4056), Vector2(2420, 4056), Vector2(3068, 4056)]),
+	]
+	for fpts in fence_chains:
+		borders_root.add_child(builder.build_border_low_village_fence_3d(fpts))
+
+	# 2a. Sabuk Barat Babak 1 (tinggi penuh, latar belakang kaya kamera +40°)
+	var band_x_west := [64.0, -78.0, -245.0, -435.0, -645.0]
+	for bi in range(band_x_west.size()):
+		var bx: float = band_x_west[bi]
+		var step_y: float = 165.0 if bi < 2 else 210.0
+		var y_cur := 2530.0
+		while y_cur <= 4660.0:
+			var pt := Vector2(bx + rng.randf_range(-42.0, 42.0), y_cur + rng.randf_range(-46.0, 46.0))
+			var kind := "semak" if (bi == 0 and rng.randf() < 0.35) else ("bambu" if rng.randf() < 0.44 else "pohon")
+			var prop := builder.build_border_dusk_prop_3d(kind, bi == 0)
+			prop.position = Stage01ToonBuilder3D.map_to_3d(pt, 0.0)
+			prop.rotation.y = rng.randf_range(0.0, TAU)
+			var sc := rng.randf_range(0.95, 1.32) if bi == 0 else rng.randf_range(1.12, 1.54)
+			prop.scale = Vector3(sc, sc * rng.randf_range(0.94, 1.12), sc)
+			borders_root.add_child(prop)
+			y_cur += step_y
+
+	# 2b. Sabuk Timur Babak 1 (bertingkat rendah di bibir map -> pohon/bambu mundur agar 100% aman kamera +40°!)
+	var band_x_east := [3130.0, 3260.0, 3435.0, 3630.0, 3840.0]
+	for bi in range(band_x_east.size()):
+		var bx: float = band_x_east[bi]
+		var step_y: float = 165.0 if bi < 2 else 215.0
+		var y_cur := 2535.0
+		while y_cur <= 4680.0:
+			var pt := Vector2(bx + rng.randf_range(-38.0, 38.0), y_cur + rng.randf_range(-44.0, 44.0))
+			var kind := "semak"
+			var sc_h := 0.85
+			if bi == 0:
+				kind = "batu" if rng.randf() < 0.28 else "semak"
+				sc_h = rng.randf_range(0.68, 0.90)
+			elif bi == 1:
+				kind = "semak" if rng.randf() < 0.45 else "bambu"
+				sc_h = rng.randf_range(0.76, 0.96)
+			else:
+				kind = "bambu" if rng.randf() < 0.46 else "pohon"
+				sc_h = rng.randf_range(0.94, 1.32)
+			var prop := builder.build_border_dusk_prop_3d(kind, false)
+			prop.position = Stage01ToonBuilder3D.map_to_3d(pt, 0.0)
+			prop.rotation.y = rng.randf_range(0.0, TAU)
+			var sc_w := sc_h * rng.randf_range(0.96, 1.14)
+			prop.scale = Vector3(sc_w, sc_h, sc_w)
+			borders_root.add_child(prop)
+			y_cur += step_y
+
+	# 2c. Sabuk Selatan Babak 1 (menutup ruang bawah di luar Gapura Selatan, menyisakan lorong jalan x=1440..1760)
+	var band_y_south := [4130.0, 4265.0, 4440.0, 4640.0]
+	for bi in range(band_y_south.size()):
+		var by: float = band_y_south[bi]
+		var step_x: float = 175.0 if bi < 2 else 215.0
+		var x_cur := 120.0
+		while x_cur <= 3080.0:
+			# Celah jalan masuk dari Stage 2 (diapit pepohonan rimbun di kiri & kanan jalan)
+			if x_cur > 1430.0 and x_cur < 1770.0:
+				x_cur += step_x
+				continue
+			var pt := Vector2(x_cur + rng.randf_range(-40.0, 40.0), by + rng.randf_range(-34.0, 34.0))
+			var kind := "semak"
+			var sc_h := 0.85
+			if bi == 0:
+				kind = "batu" if rng.randf() < 0.25 else "semak"
+				sc_h = rng.randf_range(0.68, 0.90)
+			elif bi == 1:
+				kind = "bambu" if rng.randf() < 0.55 else "semak"
+				sc_h = rng.randf_range(0.80, 1.02)
+			else:
+				kind = "bambu" if rng.randf() < 0.44 else "pohon"
+				sc_h = rng.randf_range(0.96, 1.34)
+			var prop := builder.build_border_dusk_prop_3d(kind, false)
+			prop.position = Stage01ToonBuilder3D.map_to_3d(pt, 0.0)
+			prop.rotation.y = rng.randf_range(0.0, TAU)
+			var sc_w := sc_h * rng.randf_range(0.98, 1.15)
+			prop.scale = Vector3(sc_w, sc_h, sc_w)
+			borders_root.add_child(prop)
+			x_cur += step_x
+
+	# 3. ZONA 2 (Babak 2 — Pelataran Pedepokan, y = 1340..2535):
+	# Tembok batu candi tua runtuh menyambung dari ujung tembok desa ke pangkal Tebing Ngarai Utara!
+	var ped_wall_w := PackedVector2Array([
+		Vector2(142, 2534), Vector2(138, 2240), Vector2(138, 1920), Vector2(140, 1620), Vector2(145, 1340),
+	])
+	var ped_wall_e := PackedVector2Array([
+		Vector2(3058, 2538), Vector2(3062, 2240), Vector2(3062, 1920), Vector2(3060, 1620), Vector2(3055, 1340),
+	])
+	borders_root.add_child(builder.build_border_ruined_perimeter_wall_3d(ped_wall_w, false))
+	borders_root.add_child(builder.build_border_ruined_perimeter_wall_3d(ped_wall_e, true))
+
+	# Lapisan luar Barat Pedepokan: reruntuhan candi + punggung tebing batu + hutan kamboja gelap berkabut
+	var y_p2 := 1340.0
+	var idx_p2 := 0
+	while y_p2 <= 2460.0:
+		idx_p2 += 1
+		# Reruntuhan candi / batu tepat di balik tembok Barat
+		var ruin_w := builder.build_border_dusk_prop_3d("reruntuhan" if idx_p2 % 2 == 0 else "tebing", false)
+		ruin_w.position = Stage01ToonBuilder3D.map_to_3d(Vector2(-35.0 if idx_p2 % 2 == 0 else -135.0, y_p2), 0.0)
+		ruin_w.rotation.y = PI * 0.5 + rng.randf_range(-0.35, 0.35)
+		ruin_w.scale = Vector3(1.18, 0.86 if idx_p2 % 2 == 0 else 0.96, 1.12)
+		borders_root.add_child(ruin_w)
+
+		# Pohon kamboja gelap & tebing jauh di Barat
+		for dx in [-190.0, -395.0, -610.0]:
+			var k_kind := "tebing" if (dx < -450.0 and rng.randf() < 0.50) else "kamboja"
+			var kw := builder.build_border_dusk_prop_3d(k_kind, false)
+			kw.position = Stage01ToonBuilder3D.map_to_3d(Vector2(dx + rng.randf_range(-42.0, 42.0), y_p2 + rng.randf_range(-52.0, 52.0)), 0.0)
+			kw.rotation.y = rng.randf_range(0.0, TAU)
+			var ksc := rng.randf_range(0.95, 1.38) if k_kind == "kamboja" else rng.randf_range(0.88, 1.18)
+			kw.scale = Vector3(ksc, ksc * (0.95 if k_kind == "kamboja" else 0.88), ksc)
+			borders_root.add_child(kw)
+
+		# Sisi Timur Pedepokan (profil lebih rendah di depan, kamboja & tebing mundur -> aman kamera +40°)
+		var ruin_e := builder.build_border_dusk_prop_3d("reruntuhan" if idx_p2 % 2 == 1 else "batu", false)
+		ruin_e.position = Stage01ToonBuilder3D.map_to_3d(Vector2(3195.0, y_p2 + rng.randf_range(-30.0, 30.0)), 0.0)
+		ruin_e.rotation.y = -PI * 0.5 + rng.randf_range(-0.4, 0.4)
+		ruin_e.scale = Vector3(0.98, 0.72, 0.98)
+		borders_root.add_child(ruin_e)
+
+		for dx_e in [3355.0, 3570.0, 3790.0]:
+			var ke_kind := "tebing" if (dx_e > 3650.0 and rng.randf() < 0.45) else "kamboja"
+			var ke := builder.build_border_dusk_prop_3d(ke_kind, false)
+			ke.position = Stage01ToonBuilder3D.map_to_3d(Vector2(dx_e + rng.randf_range(-44.0, 44.0), y_p2 + rng.randf_range(-52.0, 52.0)), 0.0)
+			ke.rotation.y = rng.randf_range(0.0, TAU)
+			var kesc := rng.randf_range(0.84, 1.15) if ke_kind == "kamboja" else rng.randf_range(0.70, 0.92)
+			ke.scale = Vector3(kesc * 1.08, kesc * 0.82, kesc * 1.08)
+			borders_root.add_child(ke)
+
+		y_p2 += 220.0
+
+	# 4. ZONA 3 (Belakang Tebing Ngarai Utara, y = -180..1260):
+	# Tutup ruang luar di belakang tebing Barat, Timur, dan puncak Utara di belakang Mulut Gua Kala!
+	var y_n := 120.0
+	while y_n <= 1220.0:
+		var t_n := clampf((y_n - 210.0) / 1130.0, 0.0, 1.0)
+		var west_edge_x := lerpf(1180.0, 80.0, t_n)
+		var east_edge_x := lerpf(2020.0, 3120.0, t_n)
+		for step_k in [1, 2, 3]:
+			var wx := west_edge_x - float(step_k) * 245.0
+			var pw := builder.build_border_dusk_prop_3d("tebing" if step_k == 1 else ("kamboja" if step_k == 2 else "tebing"), false)
+			pw.position = Stage01ToonBuilder3D.map_to_3d(Vector2(wx + rng.randf_range(-38.0, 38.0), y_n + rng.randf_range(-40.0, 40.0)), 0.0)
+			pw.rotation.y = rng.randf_range(0.0, TAU)
+			var wsc := rng.randf_range(1.05, 1.42)
+			pw.scale = Vector3(wsc, wsc * 1.05, wsc)
+			borders_root.add_child(pw)
+
+			var ex := east_edge_x + float(step_k) * 245.0
+			var pe := builder.build_border_dusk_prop_3d("tebing" if step_k == 1 else "kamboja", false)
+			pe.position = Stage01ToonBuilder3D.map_to_3d(Vector2(ex + rng.randf_range(-38.0, 38.0), y_n + rng.randf_range(-40.0, 40.0)), 0.0)
+			pe.rotation.y = rng.randf_range(0.0, TAU)
+			var esc := rng.randf_range(0.82, 1.12)
+			pe.scale = Vector3(esc * 1.15, esc * 0.72, esc * 1.15)
+			borders_root.add_child(pe)
+		y_n += 230.0
+
+	# Tebing gunung di balik puncak Mulut Gua Kala Gandamayu (Utara y = -160..60)
+	for gx in [1020.0, 1300.0, 1600.0, 1900.0, 2180.0]:
+		var cap_cliff := builder.build_border_dusk_prop_3d("tebing", false)
+		cap_cliff.position = Stage01ToonBuilder3D.map_to_3d(Vector2(gx, -45.0), 0.0)
+		cap_cliff.rotation.y = 0.0
+		cap_cliff.scale = Vector3(1.55, 1.48, 1.35)
+		borders_root.add_child(cap_cliff)
 
 
 func _spawn_dynamic_entities_3d() -> void:
@@ -712,6 +921,7 @@ func _spawn_dynamic_entities_3d() -> void:
 			"beam_pivot": ed.get("beam_pivot", null),
 			"beam_mat": ed.get("beam_mat", null),
 			"alert_ring": ed["alert_ring"],
+			"cast_orb": ed.get("cast_orb", null),
 			"shadow_disc": ed["shadow_disc"],
 			"mats": ed["mats"],
 			"max_hp": max_hp_i,
@@ -758,6 +968,10 @@ func _process(delta: float) -> void:
 		_step_auto_profile(delta)
 	elif _auto_combat_s3_mode:
 		_step_auto_combat_s3(delta)
+	elif _auto_proj_s3_mode:
+		_step_auto_proj_s3(delta)
+	elif _auto_border_s3_mode:
+		_step_auto_border_s3()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -966,6 +1180,8 @@ func _sync_enemies_3d(delta: float) -> void:
 			d["fade_alpha"] = 1.0
 			d["hp_ratio"] = 0.0
 			(d["alert_ring"] as MeshInstance3D).visible = false
+			if d.get("cast_orb", null) != null:
+				(d["cast_orb"] as Node3D).visible = false
 			if d["beam_pivot"] != null:
 				(d["beam_pivot"] as Node3D).visible = false
 			var an := d["anim"] as AnimationPlayer
@@ -1047,8 +1263,12 @@ func _sync_enemies_3d(delta: float) -> void:
 				an_r.play(amap_r[target_roh], 0.14)
 				d["cur_anim"] = target_roh
 		else:
-			# Murid Teluh Awal (GLB 5 klip NLA: Diam, Jalan, Rapal, Lontar, Tumbang!)
-			if spd > 0.25:
+			# Murid Teluh Awal / Girah (GLB 5 klip NLA: Diam, Jalan, Rapal, Lontar, Tumbang + Bola Rapal 3D!)
+			if st_i == 1 and "_aim_dir" in e2:
+				var adir: Vector2 = e2.get("_aim_dir")
+				if adir.length_squared() > 0.01:
+					root.rotation.y = lerp_angle(root.rotation.y, atan2(adir.x, adir.y), minf(1.0, delta * 14.0))
+			elif spd > 0.25:
 				root.rotation.y = lerp_angle(root.rotation.y, atan2(vel3.x, vel3.z), minf(1.0, delta * 10.0))
 			elif is_instance_valid(player_bahula):
 				var to_b := player_bahula.global_position - e2.global_position
@@ -1056,19 +1276,32 @@ func _sync_enemies_3d(delta: float) -> void:
 					root.rotation.y = lerp_angle(root.rotation.y, atan2(to_b.x, to_b.y), minf(1.0, delta * 8.0))
 
 			var prev_st: int = int(d["prev_state"])
-			if prev_st == 1 and st_i == 2:
+			if prev_st == 1 and st_i == 0 and not is_stun:
 				d["cast_burst_timer"] = 0.42
 			d["prev_state"] = st_i
 			if float(d["cast_burst_timer"]) > 0.0:
 				d["cast_burst_timer"] = maxf(0.0, float(d["cast_burst_timer"]) - delta)
 
-			(d["alert_ring"] as MeshInstance3D).visible = (st_i == 1)
+			var ar_m := d["alert_ring"] as MeshInstance3D
+			ar_m.visible = (st_i == 1)
+			if st_i == 1:
+				var ars := 0.90 + 0.16 * sin(_elapsed * 16.0)
+				ar_m.scale = Vector3(ars, 1.0, ars)
+			var corb := d.get("cast_orb", null) as Node3D
+			if corb != null:
+				corb.visible = (st_i == 1)
+				if st_i == 1:
+					var c_rem: float = float(e2.get("_cast_timer")) if "_cast_timer" in e2 else 0.0
+					var c_tot: float = maxf(0.01, float(e2.get("cast_windup")) if "cast_windup" in e2 else 0.45)
+					var prog := clampf(1.0 - (c_rem / c_tot), 0.0, 1.0)
+					var cs := lerpf(0.45, 1.38, prog) + 0.08 * sin(_elapsed * 24.0)
+					corb.scale = Vector3(cs, cs, cs)
 			var an := d["anim"] as AnimationPlayer
 			var amap: Dictionary = d["anim_map"]
 			if an != null:
 				var target_m := "lontar" if float(d["cast_burst_timer"]) > 0.0 else ("rapal" if st_i == 1 else ("jalan" if spd > 0.3 else "diam"))
 				if target_m != String(d["cur_anim"]) and amap.has(target_m):
-					an.play(amap[target_m], 0.14)
+					an.play(amap[target_m], 0.12)
 					d["cur_anim"] = target_m
 
 	enemy_entries = kept
@@ -1107,16 +1340,29 @@ func _sync_dying_enemies(delta: float) -> void:
 
 
 func _sync_projectiles_3d() -> void:
+	# Deteksi SEMUA proyektil musuh lewat grup "enemy_projectiles" (baik anak Enemies maupun sim_2d!)
 	var seen: Dictionary = {}
-	for ch in sim_2d.get_children():
-		if ch is Area2D and (ch.name.contains("Projectile") or ch.name.contains("Teluh") or ch.get_script() != null and String(ch.get_script().resource_path).contains("TeluhProjectile")):
-			var iid := ch.get_instance_id()
-			seen[iid] = true
-			if not projectile_map.has(iid):
-				var p3 := builder.build_teluh_projectile_3d()
-				world_3d.add_child(p3)
-				projectile_map[iid] = {"node_2d": ch, "root_3d": p3}
-			(projectile_map[iid]["root_3d"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d((ch as Node2D).global_position, 0.0)
+	for n in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if not (n is Area2D):
+			continue
+		var ch := n as Area2D
+		ch.visible = false
+		var iid := ch.get_instance_id()
+		seen[iid] = true
+		if not projectile_map.has(iid):
+			var p3 := builder.build_teluh_projectile_3d()
+			world_3d.add_child(p3)
+			projectile_map[iid] = {"node_2d": ch, "root_3d": p3}
+		var p3d := projectile_map[iid]["root_3d"] as Node3D
+		p3d.position = Stage01ToonBuilder3D.map_to_3d(ch.global_position, 0.0)
+		if ch.has_method("get_flight_dir"):
+			var fdir: Vector2 = ch.call("get_flight_dir")
+			if fdir.length_squared() > 0.001:
+				p3d.rotation.y = atan2(fdir.x, fdir.y)
+		var rmesh := p3d.get_node_or_null("RingMesh") as Node3D
+		if rmesh != null:
+			rmesh.rotation.y += 0.18
+			rmesh.rotation.z += 0.12
 	for iid in projectile_map.keys():
 		if not seen.has(iid) or not is_instance_valid(projectile_map[iid]["node_2d"]):
 			var p3d := projectile_map[iid]["root_3d"] as Node3D
@@ -1875,3 +2121,123 @@ func _step_auto_combat_s3(delta: float) -> void:
 				str(seal_down)
 			])
 			get_tree().quit(0 if all_ok else 1)
+
+
+func _step_auto_proj_s3(delta: float) -> void:
+	var out_dir := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_proyektil_stage3")
+	var ph: int = int(get_meta(&"p3_phase", 0))
+	var t: float = float(get_meta(&"p3_timer", 0.0)) + delta
+	set_meta(&"p3_timer", t)
+
+	if ph == 0 and t >= 0.12:
+		_dismiss_intro_modal()
+		active_preset = 2
+		zoom_mult = 0.98
+		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
+		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
+		GameManager.bahula_hp = 100
+		proxy_cam_2d._active_target = player_bahula
+		for d in enemy_entries:
+			if d["type"] == "murid" and is_instance_valid(d["node_2d"]):
+				var m2 := d["node_2d"] as Node2D
+				set_meta(&"p3_murid_entry", d)
+				m2.set("_cooldown_timer", 0.05)
+				# Letakkan Bahula di pelataran batu terbuka (bebas pohon!) agar kombo & proyektil kembar terlihat 100% jelas!
+				player_bahula.global_position = m2.global_position + Vector2(-35.0, 240.0)
+				player_bahula.facing_dir = (m2.global_position - player_bahula.global_position).normalized()
+				proxy_cam_2d.global_position = m2.global_position.lerp(player_bahula.global_position, 0.45)
+				break
+		set_meta(&"p3_phase", 1)
+		set_meta(&"p3_timer", 0.0)
+	elif ph == 1:
+		var md: Dictionary = get_meta(&"p3_murid_entry", {})
+		var m2: Node2D = md.get("node_2d", null)
+		var corb: Node3D = md.get("cast_orb", null)
+		if is_instance_valid(m2) and int(m2.get("_state")) == 1 and corb != null and corb.visible and t >= 0.24:
+			set_meta(&"p3_cast_orb_ok", true)
+			set_meta(&"p3_cast_anim", String(md.get("cur_anim", "")))
+			_save_shot(out_dir.path_join("01_murid_rapal_bola_tongkat_3d.png"))
+			set_meta(&"p3_phase", 2)
+			set_meta(&"p3_timer", 0.0)
+		elif t >= 2.0:
+			set_meta(&"p3_phase", 2)
+			set_meta(&"p3_timer", 0.0)
+	elif ph == 2:
+		if projectile_map.size() >= 2:
+			var md: Dictionary = get_meta(&"p3_murid_entry", {})
+			set_meta(&"p3_lontar_anim", String(md.get("cur_anim", "")))
+			set_meta(&"p3_phase", 3)
+			set_meta(&"p3_timer", 0.0)
+		elif t >= 2.0:
+			set_meta(&"p3_phase", 3)
+			set_meta(&"p3_timer", 0.0)
+	elif ph == 3 and t >= 0.42:
+		# Biarkan kedua proyektil kembar melesat ~90 px di pelataran agar ekor komet & cincin 3D terbaca tegas!
+		set_meta(&"p3_proj_3d_count", projectile_map.size())
+		_save_shot(out_dir.path_join("02_proyektil_kabut_kembar_3d.png"))
+		# Tebas langsung proyektil kembar yang datang dengan sapuan Mpu Bahula (TEBAS KABUT!)
+		var avg_p := Vector2.ZERO
+		var cnt := 0
+		for iid in projectile_map.keys():
+			var p2 := projectile_map[iid]["node_2d"] as Node2D
+			if is_instance_valid(p2):
+				avg_p += p2.global_position
+				cnt += 1
+		if cnt > 0:
+			avg_p /= float(cnt)
+			player_bahula.global_position = avg_p + Vector2(0.0, 56.0)
+			player_bahula.facing_dir = Vector2.UP
+			player_bahula.set("_attack_cd_timer", 0.0)
+			player_bahula.call("_perform_attack", 0)
+		set_meta(&"p3_phase", 4)
+		set_meta(&"p3_timer", 0.0)
+	elif ph == 4 and t >= 0.08:
+		var cast_ok: bool = bool(get_meta(&"p3_cast_orb_ok", false))
+		var proj_cnt: int = int(get_meta(&"p3_proj_3d_count", 0))
+		var cleaved_ok: bool = projectile_map.size() < proj_cnt and GameManager.bahula_hp == 100
+		var ok: bool = cast_ok and proj_cnt >= 2 and cleaved_ok
+		print("UJI_PROYEKTIL_STAGE3_%s | cast_orb=%s(anim=%s) | proj3d=%d(lontar=%s) | after_cleave=%d | hp=%d" % [
+			"LOLOS" if ok else "GAGAL",
+			str(cast_ok), String(get_meta(&"p3_cast_anim", "")),
+			proj_cnt, String(get_meta(&"p3_lontar_anim", "")),
+			projectile_map.size(), GameManager.bahula_hp
+		])
+		get_tree().quit(0 if ok else 1)
+
+
+func _step_auto_border_s3() -> void:
+	_auto_frame += 1
+	var out_dir := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_border_stage3")
+	if _auto_frame == 4:
+		_dismiss_intro_modal()
+		active_preset = 1
+		zoom_mult = 1.12
+		# 1. Sudut Barat-Selatan Desa Girah (Babak 1 — pagar + sabuk hutan & bambu senja)
+		player_tabib.global_position = Vector2(360, 3860)
+		player_bahula.global_position = Vector2(440, 3880)
+		proxy_cam_2d.global_position = Vector2(360, 3860)
+	elif _auto_frame == 14:
+		_save_shot(out_dir.path_join("01_tepi_barat_selatan_desa.png"))
+		# 2. Sudut Timur-Selatan Desa Girah (uji profil bertingkat rendah agar tidak menutup kamera +40°!)
+		player_tabib.global_position = Vector2(2840, 3840)
+		player_bahula.global_position = Vector2(2760, 3860)
+		proxy_cam_2d.global_position = Vector2(2840, 3840)
+	elif _auto_frame == 24:
+		_save_shot(out_dir.path_join("02_tepi_timur_selatan_desa.png"))
+		# 3. Tepi Barat Babak 2 (Pedepokan: tembok candi runtuh + kamboja gelap berkabut)
+		GameManager.active_character = GameManager.ActiveCharacter.BAHULA
+		EventBus.active_character_changed.emit(GameManager.ActiveCharacter.BAHULA)
+		player_bahula.global_position = Vector2(360, 1880)
+		proxy_cam_2d._active_target = player_bahula
+		proxy_cam_2d.global_position = Vector2(360, 1880)
+	elif _auto_frame == 34:
+		_save_shot(out_dir.path_join("03_tepi_barat_pedepokan_babak2.png"))
+		# 4. Tepi Timur Babak 2 -> sambungan Tebing Ngarai Babak 3
+		player_bahula.global_position = Vector2(2820, 1520)
+		proxy_cam_2d.global_position = Vector2(2820, 1520)
+	elif _auto_frame == 44:
+		_save_shot(out_dir.path_join("04_tepi_timur_sambungan_ngarai.png"))
+		var b_root := world_3d.get_node_or_null("PembatasDunia3Zona3D")
+		var child_cnt: int = b_root.get_child_count() if b_root != null else 0
+		print("UJI_BORDER_STAGE3_LOLOS | border_nodes=%d" % child_cnt)
+		get_tree().quit(0 if child_cnt > 120 else 1)

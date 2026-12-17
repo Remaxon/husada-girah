@@ -570,18 +570,16 @@ func _perform_attack(force_moving: int = -1) -> void:
 				targets.append(body)
 
 	var hit_positions: Array = []
-	# Bonus taktis: tebasan/tusukan Mpu Bahula juga dapat membelah proyektil kabut teluh musuh di udara!
+	# Bonus taktis: tebasan/tusukan Mpu Bahula juga dapat membelah proyektil kabut teluh musuh di udara (Stage 2–4)!
 	var deflected_proj: bool = false
-	var parent_sim: Node = get_parent().get_parent() if get_parent() != null else null
-	if parent_sim != null:
-		for ch in parent_sim.get_children():
-			if ch is Area2D and is_instance_valid(ch) and ch.get_script() != null and String(ch.get_script().resource_path).contains("EnemyProjectile"):
-				var to_p: Vector2 = (ch as Node2D).global_position - global_position
-				var dist_p: float = to_p.length()
-				if dist_p <= reach_px + 26.0 and (dist_p <= 34.0 or absf(facing_dir.angle_to(to_p.normalized())) <= half_angle + 0.25):
-					hit_positions.append((ch as Node2D).global_position)
-					ch.queue_free()
-					deflected_proj = true
+	for ch in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if ch is Area2D and is_instance_valid(ch):
+			var to_p: Vector2 = (ch as Node2D).global_position - global_position
+			var dist_p: float = to_p.length()
+			if dist_p <= reach_px + 28.0 and (dist_p <= 38.0 or absf(facing_dir.angle_to(to_p.normalized())) <= half_angle + 0.30):
+				hit_positions.append((ch as Node2D).global_position)
+				ch.queue_free()
+				deflected_proj = true
 	if deflected_proj:
 		_spawn_floating_text("TEBAS KABUT!", Color(0.86, 0.96, 1.0))
 

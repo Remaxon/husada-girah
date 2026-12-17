@@ -718,11 +718,13 @@ harvested_texture = ExtResource("herb_biji_kecubung_dipanen")
 [node name="MuridTeluh01_Barat" parent="Enemies" instance=ExtResource("6_murid")] 
 position = Vector2(830, 1570)
 enemy_name = "Murid Teluh Barat"
+twin_projectiles = true
 danger_zone_max_y = 2410.0
 
 [node name="MuridTeluh02_Timur" parent="Enemies" instance=ExtResource("6_murid")] 
 position = Vector2(2370, 1570)
 enemy_name = "Murid Teluh Timur"
+twin_projectiles = true
 danger_zone_max_y = 2410.0
 
 [node name="RohLipyakara01_Altar" parent="Enemies" instance=ExtResource("7_roh")] 
