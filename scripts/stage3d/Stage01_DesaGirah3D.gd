@@ -1918,8 +1918,6 @@ func _step_auto_poles_3c(delta: float) -> void:
 				lontar_ui.call("select_tab", 1)
 			elif "_tab_container" in lontar_ui and lontar_ui.get("_tab_container") != null:
 				(lontar_ui.get("_tab_container") as TabContainer).current_tab = 1
-			lontar_ui.call("_populate_symptom_list")
-			lontar_ui.call("_show_symptom_detail", "batuk_kabut")
 		_poles3c_stage = 4
 	elif _poles3c_stage == 4 and _poles3c_timer >= 1.45:
 		_save_shot(base.path_join("04_buku_lontar_gejala.png"))

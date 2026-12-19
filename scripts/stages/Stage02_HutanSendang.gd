@@ -244,7 +244,7 @@ func _ready() -> void:
 	EventBus.stage_won.connect(_on_stage_ended)
 	EventBus.stage_lost.connect(_on_stage_ended)
 
-	alchemy_ui.open_lontar_requested.connect(func() -> void: lontar_ui.open_lontar(0))
+	alchemy_ui.open_lontar_requested.connect(func() -> void: lontar_ui.open_lontar(0, alchemy_ui.recipe_reference()))
 	game_hud.lontar_button_pressed.connect(func() -> void: lontar_ui.toggle_lontar())
 	game_hud.cauldron_button_pressed.connect(_on_cauldron_requested)
 	game_hud.switch_button_pressed.connect(func() -> void: GameManager.request_switch_character())
@@ -315,10 +315,10 @@ func _on_cauldron_requested() -> void:
 			"Peracikan dilakukan oleh Tabib Wira. Tekan [Tab] untuk kembali ke Tabib lalu tekan [R] atau dekati Meja Alkimia [E]."
 		)
 		return
-	if lontar_ui.visible:
-		lontar_ui.close_lontar()
 	game_hud.close_active_submodal()
 	alchemy_ui.open_alchemy()
+	if lontar_ui.visible:
+		lontar_ui.close_lontar()
 
 
 func _toggle_pause() -> void:
