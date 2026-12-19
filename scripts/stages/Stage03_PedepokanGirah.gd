@@ -276,7 +276,8 @@ func _ready() -> void:
 	game_hud.retry_stage_requested.connect(_on_retry_stage)
 	game_hud.simulate_patient_requested.connect(_on_simulate_next_patient)
 
-	call_deferred("_open_intro_ratna_dialog")
+	if not GameManager.is_restoring_progress():
+		call_deferred("_open_intro_ratna_dialog")
 
 
 func _open_intro_ratna_dialog() -> void:

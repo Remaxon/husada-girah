@@ -1,82 +1,104 @@
 extends Control
-## MainMenu — Menu Utama resmi Husada Girah bergaya Lontar Usada x Ravenswatch 3D.
-## Menjadi target tombol [F5] (project.godot) dan menghubungkan langsung ke Stage 1 3D (Stage01_DesaGirah3D.tscn),
-## Pilihan Stage 1–4, Buku Lontar Usada (40 Herbal), serta Panduan Singkat.
+## Menu Hutan Bambu. Semua koordinat mengikuti bidang acuan 16:9.
+const BambooMenu = preload("res://scripts/ui/BambooMenu.gd")
+const UsadaMist = preload("res://scripts/ui/UsadaMist.gd")
+const CreditRoll = preload("res://scripts/ui/CreditRoll.gd")
+const CREDIT_DURATION := UsadaMist.DIVE + UsadaMist.REVEAL
+const CREDIT_TRANSITION_SPEED := 1.5
+const PANEL_KEYS := {2:"guide", 3:"archive", 4:"settings"}
+const GOLD := Color("#ffe39b")
+const IVORY := Color("#f2e4ca")
+const MenuPreferences = preload("res://scripts/ui/MenuPreferences.gd")
+const SidePanel = preload("res://scripts/ui/MenuSidePanel.gd")
+const DESIGN := Vector2(1280, 720)
+const OPTIONS := ["Lanjutkan", "Permainan Baru", "Panduan Bermain", "Lontar Usada", "Pengaturan", "Kredit", "Keluar"]
 
-const LONTAR_STYLE = preload("res://scripts/ui/LontarStyle.gd")
-const RouteMapScript = preload("res://scripts/ui/WorldRouteMapControl.gd")
-const LontarUIScene = preload("res://scenes/ui/LontarUsadaUI.tscn")
-
-const UI_ART_DIR := "res://assets/stage1_3d/ui/"
-
-var _lontar_ui: CanvasLayer
-var _right_drawer: PanelContainer
-var _right_drawer_title: Label
+var _canvas := Control.new()
+var _background := BambooMenu.new()
+# Keep the packed scene ready, but build the village only once the mist is opaque.
+var _first_stage := load(GameManager.STAGE_SCENES[1]) as PackedScene
+var _navigation := Control.new()
+var _credits: CreditRoll
+var _curtain: UsadaMist
+var _credit_tween: Tween
+var _credit_time := 0.0
+var _closing_credits := false
+var _departing := false
+var _arriving := false
+var _font := SystemFont.new()
+var _menu: Array[Button] = []
+var _diamond := ColorRect.new()
+var _line := TextureRect.new()
+var _selection: int
+var _checkpoint: Dictionary
+var _preferences := MenuPreferences.new()
+var _side := SidePanel.new()
+var _click := AudioStreamPlayer.new()
+var _music := AudioStreamPlayer.new()
+var _right_drawer := ColorRect.new()
 var _right_drawer_body: VBoxContainer
-var _corner_badge: PanelContainer
-var _active_drawer_key: String = ""
-
-var _firefly_layer: Control
-var _fireflies: Array[Dictionary] = []
-var _elapsed: float = 0.0
-
-var _auto_test_mode: bool = false
-var _auto_transisi_mode: bool = false
-var _auto_frame: int = 0
-var _auto_out_dir: String = ""
+var _back: Button
+var _active_drawer_key := ""
+var _focus_tween: Tween
+var _auto_test_mode := false
+var _auto_transisi_mode := false
+var _auto_frame := 0
+var _auto_out_dir := ""
 
 
 func _ready() -> void:
 	GameManager.enter_main_menu()
-	_build_ui()
+	_arriving = GameManager.returning_to_menu
+	_checkpoint = GameManager.read_checkpoint()
+	_font.font_names = PackedStringArray(["Georgia", "Liberation Serif", "Times New Roman", "serif"])
+	_canvas.size = DESIGN
+	add_child(_canvas)
+	resized.connect(_fit_canvas)
+	_fit_canvas()
+	_canvas.add_child(_background)
+	add_child(_preferences)
+	_preferences.initialize(_background)
+	var loop := preload("res://assets/audio/stage01/desa_girah.ogg").duplicate() as AudioStreamOggVorbis
+	loop.loop = true
+	_music.stream = loop
+	_music.volume_db = -50 if _arriving else -7
+	_music.bus = &"BGM"
+	add_child(_music)
+	_music.play()
+	_click.stream = preload("res://assets/audio/stage01/klik.wav")
+	_click.bus = &"SFX"
+	_click.volume_db = -6
+	add_child(_click)
+	_build_menu()
+	_canvas.add_child(_side)
+	_side.setup(_preferences, _font)
+	_side.dismissed.connect(_sync_focus)
+	_side.clicked.connect(_click.play)
+	_build_drawer()
+	if _arriving:
+		_navigation.modulate.a = 0.0
+		_sync_focus()
+	else:
+		_menu[_selection].grab_focus()
 
 	var args := OS.get_cmdline_user_args()
 	if args.has("--uji-menu-utama"):
 		_auto_test_mode = true
-		_auto_out_dir = ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_menu_utama")
+		_auto_out_dir = ProjectSettings.globalize_path("res://.godot/uji_menu_bambu")
 		DirAccess.make_dir_recursive_absolute(_auto_out_dir)
 	elif args.has("--uji-menu-transisi"):
 		_auto_transisi_mode = true
-		_auto_out_dir = ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_menu_utama")
+		_auto_out_dir = ProjectSettings.globalize_path("res://.godot/uji_menu_bambu")
 		DirAccess.make_dir_recursive_absolute(_auto_out_dir)
 
 
-func _process(delta: float) -> void:
-	_elapsed += delta
-	if _firefly_layer != null:
-		_firefly_layer.queue_redraw()
-
+func _process(_delta: float) -> void:
+	if _arriving:
+		return
 	if _auto_test_mode:
 		_step_auto_menu_test()
 	elif _auto_transisi_mode:
 		_step_auto_transisi()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		if _lontar_ui != null and _lontar_ui.visible:
-			_lontar_ui.call("close_lontar")
-			get_viewport().set_input_as_handled()
-		elif _right_drawer != null and _right_drawer.visible:
-			_close_right_drawer()
-			get_viewport().set_input_as_handled()
-
-
-func _load_ui_tex(fname: String) -> Texture2D:
-	var p: String = UI_ART_DIR + fname
-	return load(p) as Texture2D if ResourceLoader.exists(p, "Texture2D") else null
-
-
-func _make_9slice(fname: String, margin: float, pad_h: float, pad_v: float, fallback_bg: Color, fallback_border: Color) -> StyleBox:
-	var tex: Texture2D = _load_ui_tex(fname)
-	if tex != null:
-		var sb := StyleBoxTexture.new()
-		sb.texture = tex
-		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			sb.set_texture_margin(side, margin)
-			sb.set_content_margin(side, pad_h if side in [SIDE_LEFT, SIDE_RIGHT] else pad_v)
-		return sb
-	return _make_box(fallback_bg, fallback_border, 2, 10, int(pad_h), int(pad_v))
 
 
 func _make_box(bg: Color, border: Color, bw: int = 2, radius: int = 8, pad_h: int = 12, pad_v: int = 8) -> StyleBoxFlat:
@@ -92,536 +114,361 @@ func _make_box(bg: Color, border: Color, bw: int = 2, radius: int = 8, pad_h: in
 	return sb
 
 
-func _build_ui() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+func _fit_canvas() -> void:
+	var factor := minf(size.x / DESIGN.x, size.y / DESIGN.y)
+	_canvas.scale = Vector2.ONE * factor
+	_canvas.position = (size - DESIGN * factor) * 0.5
 
-	# 1. Latar Panorama 3D Dukuh Wates
-	var bg := TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var bg_tex := _load_ui_tex("latar_menu_utama.png")
-	if bg_tex != null:
-		bg.texture = bg_tex
+
+func _build_menu() -> void:
+	_navigation.size = DESIGN
+	_navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_navigation)
+	_diamond.size = Vector2(12, 12)
+	_diamond.pivot_offset = Vector2(6, 6)
+	_diamond.rotation = PI / 4.0
+	_diamond.color = GOLD
+	_diamond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_navigation.add_child(_diamond)
+	var fade := GradientTexture1D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([GOLD, Color(GOLD, 0)])
+	_line.texture = fade
+	_line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_line.size = Vector2(110, 2)
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_navigation.add_child(_line)
+
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 48.0
+	for i in OPTIONS.size():
+		var btn := Button.new()
+		btn.text = OPTIONS[i]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.position = Vector2(64, 250 + 50 * i)
+		btn.size = Vector2(330, 50)
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.add_theme_font_override("font", _font)
+		btn.add_theme_font_size_override("font_size", 29)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			btn.add_theme_stylebox_override(state, empty)
+		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		btn.add_theme_color_override("font_disabled_color", Color("#988f7f"))
+		btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+		btn.focus_entered.connect(_select.bind(i))
+		btn.mouse_entered.connect(_hover.bind(btn))
+		btn.pressed.connect(_activate.bind(i))
+		_navigation.add_child(btn)
+		_menu.append(btn)
+	_menu[0].disabled = _checkpoint.is_empty()
+	if _menu[0].disabled:
+		_selection = 1
+		_menu[0].focus_mode = Control.FOCUS_NONE
+		_menu[0].mouse_default_cursor_shape = Control.CURSOR_ARROW
+		_menu[0].tooltip_text = "Tersedia setelah memulai perjalanan."
 	else:
-		var fallback := ColorRect.new()
-		fallback.set_anchors_preset(Control.PRESET_FULL_RECT)
-		fallback.color = Color(0.14, 0.11, 0.08, 1.0)
-		add_child(fallback)
-	add_child(bg)
+		_menu[0].tooltip_text = "Bab %d — %s" % [_checkpoint.stage, GameManager.STAGE_NAMES[_checkpoint.stage]]
+	_menu[_selection].focus_neighbor_top = _menu[-1].get_path()
+	_menu[-1].focus_neighbor_bottom = _menu[_selection].get_path()
 
-	# 2. Kunang-kunang & serbuk cahaya sore lembut pada sisi panorama 3D
-	_init_fireflies()
-	_firefly_layer = Control.new()
-	_firefly_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_firefly_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_firefly_layer.draw.connect(_draw_fireflies)
-	add_child(_firefly_layer)
 
-	# 3. Kolom Menu Utama di Sisi Kiri (Panel Kayu Ukir)
-	var menu_panel := PanelContainer.new()
-	menu_panel.anchor_left = 0.0
-	menu_panel.anchor_top = 0.0
-	menu_panel.anchor_right = 0.0
-	menu_panel.anchor_bottom = 1.0
-	menu_panel.offset_left = 36.0
-	menu_panel.offset_top = 28.0
-	menu_panel.offset_right = 468.0
-	menu_panel.offset_bottom = -28.0
-	menu_panel.add_theme_stylebox_override("panel", _make_9slice(
-		"panel_meja_ukir.png", 34.0, 26.0, 22.0,
-		Color(0.16, 0.11, 0.08, 0.94), Color(0.76, 0.60, 0.30)
-	))
-	add_child(menu_panel)
+func _hover(btn: Button) -> void:
+	if not btn.disabled and btn.focus_mode != Control.FOCUS_NONE:
+		btn.grab_focus()
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	menu_panel.add_child(col)
 
-	# Emblem atas
-	var era_lbl := Label.new()
-	era_lbl.text = "KERAJAAN KAHURIPAN  ·  ABAD XI"
-	era_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	era_lbl.add_theme_font_size_override("font_size", 11)
-	era_lbl.add_theme_color_override("font_color", Color("#d8b674"))
-	col.add_child(era_lbl)
+func _select(index: int) -> void:
+	_selection = index
+	for i in _menu.size():
+		var color := GOLD if i == index else IVORY
+		for state in ["font_color", "font_focus_color", "font_hover_color"]:
+			_menu[i].add_theme_color_override(state, color)
+	var btn := _menu[index]
+	var y := btn.position.y + btn.size.y * 0.5
+	var width := _font.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 29).x
+	_diamond.position = Vector2(77, y - 6)
+	_line.position = Vector2(124 + width, y)
+	if _focus_tween:
+		_focus_tween.kill()
+	_line.scale.x = 0.25
+	_focus_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_focus_tween.tween_property(_line, "scale:x", 1.0, 0.19)
 
-	# Judul Utama
-	var title_lbl := Label.new()
-	title_lbl.text = "HUSADA GIRAH"
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	LONTAR_STYLE.heading(title_lbl, 36, Color("#f6dfb0"))
-	title_lbl.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.04, 0.96))
-	title_lbl.add_theme_constant_override("outline_size", 5)
-	col.add_child(title_lbl)
 
-	var sub_lbl := Label.new()
-	sub_lbl.text = "Tabib Wira & Mpu Bahula Menumpas Wabah Teluh"
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_lbl.add_theme_font_size_override("font_size", 13)
-	sub_lbl.add_theme_color_override("font_color", Color("#e6d6b5"))
-	col.add_child(sub_lbl)
+func _activate(index: int) -> void:
+	if _departing or _arriving or _credits != null:
+		return
+	_select(index)
+	_click.play()
+	if PANEL_KEYS.has(index):
+		var key: String = PANEL_KEYS[index]
+		if _side.page == key or (key == "settings" and _side.page == "reset"):
+			_side.dismiss()
+		else:
+			_side.open(key)
+		return
+	_side.shut()
+	match index:
+		0:
+			var latest := GameManager.read_checkpoint()
+			if latest.is_empty():
+				_toggle_right_drawer("failed")
+			else:
+				_start_journey(latest)
+		1:
+			if _checkpoint.is_empty():
+				_start_journey()
+			else:
+				_toggle_right_drawer("replace")
+		5: _open_credits()
+		6: _toggle_right_drawer("exit")
 
-	# Pemisah tali lontar
-	col.add_child(_make_tali_divider())
 
-	# Strip Potret Duo Tokoh Utama
-	var duo_row := HBoxContainer.new()
-	duo_row.add_theme_constant_override("separation", 10)
-	duo_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_child(duo_row)
-	duo_row.add_child(_make_hero_badge("potret_wira_p1.png", "Tabib Wira", "Peracik Usada", Color("#7cff9e")))
-	duo_row.add_child(_make_hero_badge("potret_bahula_p1.png", "Mpu Bahula", "Lini Serang", Color("#75c8ff")))
-
-	# Spacer kecil
-	var sp_top := Control.new()
-	sp_top.custom_minimum_size = Vector2(0, 6)
-	col.add_child(sp_top)
-
-	# Tombol 1 — Mulai Petualangan (Stage 1 3D Utama)
-	var btn_play := _make_menu_btn(
-		"Mulai Petualangan",
-		"Stage 1: Dukuh Wates (3D)",
-		Color("#255a34"), Color("#e8c86a"), 54, "berhasil"
+func _open_credits() -> void:
+	_credits = CreditRoll.new()
+	_credits.motion = _background.is_processing()
+	_credits.hide()
+	_canvas.add_child(_credits)
+	_credits.close_requested.connect(_close_credits)
+	_sync_focus()
+	_curtain = UsadaMist.new()
+	add_child(_curtain)
+	_curtain.allow_menu_input()
+	_credit_tween = create_tween()
+	_credit_tween.tween_method(_credits_frame, 0.0, CREDIT_DURATION, CREDIT_DURATION / CREDIT_TRANSITION_SPEED)
+	_curtain.cue_suction(_credit_tween, UsadaMist.DIVE / CREDIT_TRANSITION_SPEED)
+	_credit_tween.tween_callback(func() -> void:
+		_curtain.hide()
+		_credits.begin()
 	)
-	btn_play.pressed.connect(_on_start_adventure)
-	col.add_child(btn_play)
 
-	# Tombol 2 — Pilih Stage (1–4)
-	var btn_stages := _make_menu_btn(
-		"Pilih Stage (1–4)",
-		"",
-		Color("#243f48"), Color("#8ac4cf"), 42, "utara"
+
+func _credits_frame(seconds: float) -> void:
+	_credit_time = seconds
+	_navigation.modulate.a = 1.0 - smoothstep(0.0, .35, seconds)
+	_background.visible = seconds < UsadaMist.DIVE
+	_credits.visible = not _background.visible
+	_curtain.credits_frame(seconds, _background)
+
+
+func _close_credits() -> void:
+	if _closing_credits or _credits == null:
+		return
+	_closing_credits = true
+	_credits.running = false
+	_credit_tween.kill()
+	_curtain.show()
+	_credit_tween = create_tween()
+	_credit_tween.tween_method(_credits_frame, _credit_time, 0.0, _credit_time / CREDIT_TRANSITION_SPEED)
+	_curtain.cue_suction(_credit_tween, (_credit_time - UsadaMist.DIVE) / CREDIT_TRANSITION_SPEED)
+	_credit_tween.tween_callback(func() -> void:
+		_credits.queue_free()
+		_credits = null
+		_curtain.queue_free()
+		_curtain = null
+		_closing_credits = false
+		_sync_focus()
 	)
-	btn_stages.pressed.connect(func() -> void: _toggle_right_drawer("stages"))
-	col.add_child(btn_stages)
 
-	# Tombol 3 — Buku Lontar Usada
-	var btn_lontar := _make_menu_btn(
-		"Buku Lontar Usada (40 Herbal)",
-		"",
-		Color("#4a3319"), Color("#d6aa55"), 42, "buku"
+
+func reveal_main_menu(mist: UsadaMist) -> void:
+	await mist.pull_back(_background, _music, _navigation)
+	_arriving = false
+	_sync_focus()
+
+
+func _start_journey(checkpoint: Dictionary = {}) -> void:
+	if _departing:
+		return
+	_departing = true
+	_right_drawer.hide()
+	_active_drawer_key = ""
+	_sync_focus()
+	create_tween().tween_property(_navigation, "modulate:a", 0.0, 0.34)
+	var transition := UsadaMist.new()
+	GameManager.add_child(transition)
+	transition.failed.connect(func() -> void:
+		_departing = false
+		_navigation.modulate.a = 1.0
+		_toggle_right_drawer("load_error")
 	)
-	btn_lontar.pressed.connect(_on_open_lontar)
-	col.add_child(btn_lontar)
+	transition.start(_background, _music, _first_stage, checkpoint)
 
-	# Tombol 4 — Panduan Singkat
-	var btn_guide := _make_menu_btn(
-		"Panduan Kontrol & Alur",
-		"",
-		Color("#342820"), Color("#a68c64"), 40, "kuali"
-	)
-	btn_guide.pressed.connect(func() -> void: _toggle_right_drawer("guide"))
-	col.add_child(btn_guide)
 
-	# Spacer fleksibel
-	var sp_flex := Control.new()
-	sp_flex.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(sp_flex)
+func _input(event: InputEvent) -> void:
+	if _side.page.is_empty():
+		return
+	if _side.page == "archive" and get_viewport().gui_get_focus_owner() in _side.rows and _side.archive.handle_key(event):
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
+		if get_viewport().gui_get_focus_owner() in _menu:
+			_side.refocus()
+		else:
+			_menu[PANEL_KEYS.find_key(_side.page) if _side.page != "reset" else 4].grab_focus()
+		get_viewport().set_input_as_handled()
 
-	# Tombol 5 — Keluar
-	var btn_quit := _make_menu_btn(
-		"Keluar Permainan",
-		"",
-		Color("#481d1c"), Color("#ba6c62"), 36, "gagal"
-	)
-	btn_quit.pressed.connect(func() -> void: get_tree().quit())
-	col.add_child(btn_quit)
 
-	var foot_lbl := Label.new()
-	foot_lbl.text = "Tampilan Utama 3D Miring  ·  Tekan [Esc] untuk tutup panel"
-	foot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	foot_lbl.add_theme_font_size_override("font_size", 11)
-	foot_lbl.add_theme_color_override("font_color", Color("#b8a484"))
-	col.add_child(foot_lbl)
+func _unhandled_input(event: InputEvent) -> void:
+	if _departing or _arriving:
+		return
+	if _credits != null:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			_close_credits()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		if not _side.page.is_empty():
+			_side.back()
+		elif _right_drawer.visible:
+			_close_right_drawer()
+		else:
+			_toggle_right_drawer("exit")
+	elif event.is_action_pressed("open_lontar") and not _right_drawer.visible:
+		_activate(3)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
-	# 4. Pil Keterangan Panorama 3D di Pojok Kanan Bawah
-	_corner_badge = PanelContainer.new()
-	_corner_badge.anchor_left = 1.0
-	_corner_badge.anchor_top = 1.0
-	_corner_badge.anchor_right = 1.0
-	_corner_badge.anchor_bottom = 1.0
-	_corner_badge.offset_left = -320.0
-	_corner_badge.offset_top = -54.0
-	_corner_badge.offset_right = -24.0
-	_corner_badge.offset_bottom = -20.0
-	_corner_badge.add_theme_stylebox_override("panel", _make_box(
-		Color(0.11, 0.08, 0.06, 0.78), Color(0.76, 0.60, 0.30, 0.80), 1, 8, 12, 5
-	))
-	add_child(_corner_badge)
 
-	var badge_lbl := Label.new()
-	badge_lbl.text = "Dukuh Wates — Perbatasan Girah (3D)"
-	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge_lbl.add_theme_font_size_override("font_size", 12)
-	badge_lbl.add_theme_color_override("font_color", Color("#f2e4c4"))
-	_corner_badge.add_child(badge_lbl)
+func _sync_focus() -> void:
+	var blocked := _departing or _arriving or _credits != null or _right_drawer.visible
+	for btn in _menu:
+		btn.focus_mode = Control.FOCUS_NONE if blocked or btn.disabled else Control.FOCUS_ALL
+		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE if blocked else Control.MOUSE_FILTER_STOP
+	if not blocked:
+		_menu[_selection].grab_focus()
 
-	# 5. Laci Kanan (Tersembunyi secara bawaan; terbuka saat klik Pilih Stage / Panduan)
-	_right_drawer = PanelContainer.new()
-	_right_drawer.anchor_left = 0.0
-	_right_drawer.anchor_top = 0.0
-	_right_drawer.anchor_right = 1.0
-	_right_drawer.anchor_bottom = 1.0
-	_right_drawer.offset_left = 500.0
-	_right_drawer.offset_top = 44.0
-	_right_drawer.offset_right = -36.0
-	_right_drawer.offset_bottom = -44.0
-	_right_drawer.visible = false
-	_right_drawer.add_theme_stylebox_override("panel", _make_9slice(
-		"panel_batu_gelap.png", 26.0, 24.0, 20.0,
-		Color(0.14, 0.11, 0.09, 0.95), Color(0.78, 0.62, 0.32)
-	))
-	add_child(_right_drawer)
 
-	var rv := VBoxContainer.new()
-	rv.add_theme_constant_override("separation", 12)
-	_right_drawer.add_child(rv)
-
-	var rh := HBoxContainer.new()
-	rh.add_theme_constant_override("separation", 8)
-	rv.add_child(rh)
-
-	_right_drawer_title = Label.new()
-	_right_drawer_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	LONTAR_STYLE.heading(_right_drawer_title, 24, Color("#f4ddb0"))
-	rh.add_child(_right_drawer_title)
-
-	var close_btn := Button.new()
-	close_btn.text = "Tutup [Esc]"
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.add_theme_font_size_override("font_size", 12)
-	close_btn.add_theme_color_override("font_color", Color("#f5e8cc"))
-	close_btn.add_theme_stylebox_override("normal", _make_box(Color("#47221f"), Color("#bf7b64"), 1, 6, 10, 5))
-	close_btn.add_theme_stylebox_override("hover", _make_box(Color("#5c2c28"), Color("#e0987c"), 1, 6, 10, 5))
-	close_btn.pressed.connect(_close_right_drawer)
-	rh.add_child(close_btn)
-
-	rv.add_child(_make_tali_divider())
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rv.add_child(scroll)
-
+func _build_drawer() -> void:
+	_right_drawer.color = Color(0, 0, 0, 0.35)
+	_right_drawer.size = DESIGN
+	_right_drawer.hide()
+	_canvas.add_child(_right_drawer)
+	var center := CenterContainer.new()
+	center.position = Vector2(462, 0)
+	center.size = Vector2(792, 720)
+	_right_drawer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 684
+	panel.add_theme_stylebox_override("panel", _make_box(Color("#111a19f8"), Color("#ae925e"), 1, 6, 34, 28))
+	center.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 22)
+	panel.add_child(stack)
 	_right_drawer_body = VBoxContainer.new()
-	_right_drawer_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_right_drawer_body.add_theme_constant_override("separation", 10)
-	scroll.add_child(_right_drawer_body)
-
-	# 6. Buku Lontar Usada Terpasang Langsung untuk Diakses dari Menu Utama
-	_lontar_ui = LontarUIScene.instantiate() as CanvasLayer
-	_lontar_ui.set("use_lontar_style", true)
-	add_child(_lontar_ui)
+	_right_drawer_body.add_theme_constant_override("separation", 14)
+	stack.add_child(_right_drawer_body)
+	_back = _action("Kembali", _close_right_drawer, stack)
 
 
-func _make_tali_divider() -> Control:
-	var tex: Texture2D = _load_ui_tex("hiasan_tali_lontar.png")
-	if tex != null:
-		var tr := TextureRect.new()
-		tr.texture = tex
-		tr.custom_minimum_size = Vector2(0, 18)
-		tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		return tr
-	var sep := HSeparator.new()
-	return sep
-
-
-func _make_hero_badge(tex_name: String, hero_name: String, role_text: String, name_col: Color) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", _make_box(
-		Color(0.12, 0.09, 0.07, 0.86), Color(0.60, 0.47, 0.27, 0.85), 1, 8, 8, 6
-	))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	card.add_child(row)
-
-	var p_frame := PanelContainer.new()
-	p_frame.custom_minimum_size = Vector2(46, 46)
-	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.13, 0.09), name_col.darkened(0.25), 2, 6, 2, 2))
-	row.add_child(p_frame)
-
-	var p_tex := TextureRect.new()
-	p_tex.texture = _load_ui_tex(tex_name)
-	p_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	p_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	p_tex.custom_minimum_size = Vector2(40, 40)
-	p_frame.add_child(p_tex)
-
-	var txt_col := VBoxContainer.new()
-	txt_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	txt_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	txt_col.add_theme_constant_override("separation", 1)
-	row.add_child(txt_col)
-
-	var nl := Label.new()
-	nl.text = hero_name
-	nl.add_theme_font_size_override("font_size", 13)
-	nl.add_theme_color_override("font_color", name_col)
-	txt_col.add_child(nl)
-
-	var rl := Label.new()
-	rl.text = role_text
-	rl.add_theme_font_size_override("font_size", 11)
-	rl.add_theme_color_override("font_color", Color("#d4c5a8"))
-	txt_col.add_child(rl)
-
-	return card
-
-
-func _make_menu_btn(title: String, subtitle: String, bg: Color, border: Color, min_h: int, icon_id: String) -> Button:
+func _action(caption: String, callback: Callable, parent: Control = null) -> Button:
 	var btn := Button.new()
-	btn.text = title if subtitle.is_empty() else "%s  —  %s" % [title, subtitle]
-	btn.custom_minimum_size = Vector2(0, min_h)
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.add_theme_font_size_override("font_size", 15 if min_h >= 48 else 13)
-	btn.add_theme_color_override("font_color", Color("#faf0d7"))
-	btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	btn.add_theme_color_override("font_pressed_color", Color("#f2d488"))
-	btn.add_theme_stylebox_override("normal", _make_box(bg, border, 2, 8, 14, 8))
-	btn.add_theme_stylebox_override("hover", _make_box(bg.lightened(0.14), border.lightened(0.18), 2, 8, 14, 8))
-	btn.add_theme_stylebox_override("pressed", _make_box(bg.darkened(0.16), border, 2, 8, 14, 8))
-	if not icon_id.is_empty():
-		var tex: Texture2D = LONTAR_STYLE.glyph(icon_id)
-		if tex != null:
-			LONTAR_STYLE.button_icon(btn, tex, 20 if min_h >= 48 else 17)
+	btn.text = caption
+	btn.custom_minimum_size.y = 43
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_override("font", _font)
+	btn.add_theme_font_size_override("font_size", 20)
+	btn.add_theme_color_override("font_color", IVORY)
+	btn.add_theme_color_override("font_focus_color", GOLD)
+	btn.add_theme_stylebox_override("normal", _make_box(Color("#23302c"), Color("#574e39"), 1, 3))
+	var lit := _make_box(Color("#374039"), Color("#c5ab70"), 1, 3)
+	btn.add_theme_stylebox_override("hover", lit)
+	btn.add_theme_stylebox_override("focus", lit)
+	btn.mouse_entered.connect(_hover.bind(btn))
+	btn.pressed.connect(callback)
+	(parent if parent else _right_drawer_body).add_child(btn)
 	return btn
 
 
-func _on_start_adventure() -> void:
-	GameManager.go_to_stage(1, false)
-
-
-func _on_open_lontar() -> void:
-	_close_right_drawer()
-	if _lontar_ui != null:
-		_lontar_ui.set("_current_category", "all")
-		_lontar_ui.call("open_lontar", 0)
+func _label(caption: String, heading := false) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 30 if heading else 17)
+	label.add_theme_color_override("font_color", GOLD if heading else IVORY)
+	if heading:
+		label.add_theme_font_override("font", _font)
+	_right_drawer_body.add_child(label)
+	return label
 
 
 func _toggle_right_drawer(key: String) -> void:
-	if _right_drawer.visible and _active_drawer_key == key:
-		_close_right_drawer()
-		return
 	_active_drawer_key = key
 	for child in _right_drawer_body.get_children():
+		_right_drawer_body.remove_child(child)
 		child.queue_free()
+	_right_drawer.show()
+	_sync_focus()
+	match key:
+		"replace":
+			_label("Mulai permainan baru?", true)
+			_label("Perjalanan akan dimulai dari Dukuh Wates dan menggantikan progres tersimpan Bab %d." % _checkpoint.stage)
+			_action("Mulai", _start_journey)
+		"load_error":
+			_label("Permainan gagal dimuat", true)
+			_label("Kembali ke menu lalu coba lagi. Simpanan sebelumnya tetap aman.")
+		"failed":
+			_label("Simpanan tidak dapat dibuka", true)
+			_label("Pilih Permainan Baru untuk memulai perjalanan dari Dukuh Wates.")
+		"exit":
+			_label("Keluar dari permainan?", true)
+			_action("Keluar", _quit_game)
+	_back.grab_focus()
 
-	if key == "stages":
-		_right_drawer_title.text = "Pilih Stage Perjalanan"
-		_populate_stage_selector()
-	elif key == "guide":
-		_right_drawer_title.text = "Panduan Singkat Bermain"
-		_populate_guide()
 
-	_right_drawer.visible = true
-	if _corner_badge != null:
-		_corner_badge.visible = false
+func _quit_game() -> void:
+	# Allow the mixer to finish its last audio buffer before shutting down.
+	_music.stop()
+	_click.stop()
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit()
 
 
 func _close_right_drawer() -> void:
+	_right_drawer.hide()
 	_active_drawer_key = ""
-	if _right_drawer != null:
-		_right_drawer.visible = false
-	if _corner_badge != null:
-		_corner_badge.visible = true
-
-
-func _populate_stage_selector() -> void:
-	var route_map := RouteMapScript.new() as Control
-	route_map.custom_minimum_size = Vector2(0, 78)
-	route_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	route_map.call("set_route_state", 0, true)
-	_right_drawer_body.add_child(route_map)
-
-	var intro := Label.new()
-	intro.text = "Pilih babak untuk langsung memulai (dibekali Starter Pack herbal sesuai stage):"
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.add_theme_font_size_override("font_size", 12)
-	intro.add_theme_color_override("font_color", Color("#d8c8a8"))
-	_right_drawer_body.add_child(intro)
-
-	var stages: Array[Dictionary] = [
-		{
-			"num": 1,
-			"title": "Stage 1 — Dukuh Wates (Perbatasan Girah)",
-			"badge": "3D UTAMA",
-			"desc": "4 Warga sakit · Hutan Girah (Babi Hutan & Ular) · 15 Herbal · Tampilan 3D Miring Ravenswatch.",
-			"bg": Color("#214c30"),
-			"border": Color("#8ce39f"),
-		},
-		{
-			"num": 2,
-			"title": "Stage 2 — Pulau Sendang & Hutan Bambu",
-			"badge": "3D PULAU SENDANG",
-			"desc": "Posko Tengah + Kolam Sendang Hulu · 3 Gerbang · 4 Jenis Musuh (Babi, Ular, Penjaga Rimbun, Murid Teluh) · 22 Herbal.",
-			"bg": Color("#1d4548"),
-			"border": Color("#7de2d8"),
-		},
-		{
-			"num": 3,
-			"title": "Stage 3 — Inti Desa Girah & Mulut Gua Gandamayu",
-			"badge": "3D GUA GANDAMAYU",
-			"desc": "6 Warga Terkutuk + 3 Batu Segel Lipyakara · Ratna Manggali · Roh Penjaga & Mulut Gua Kala menuju Stage 4.",
-			"bg": Color("#382147"),
-			"border": Color("#c48cf0"),
-		},
-		{
-			"num": 4,
-			"title": "Stage 4 — Gua Altar Kuil Durga (Boss)",
-			"badge": "3D GUA DURGA",
-			"desc": "Boss Fight 3 Fase di dalam Gua Altar Durga 3D melawan Calon Arang · Mpu Bharada · Wijaya Kusuma (Herbal ke-40).",
-			"bg": Color("#4a1b28"),
-			"border": Color("#f08a98"),
-		},
-	]
-
-	for st in stages:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(
-			(st["bg"] as Color).darkened(0.35), (st["border"] as Color).darkened(0.15), 1, 8, 12, 10
-		))
-		_right_drawer_body.add_child(card)
-
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		card.add_child(row)
-
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 3)
-		row.add_child(info)
-
-		var hrow := HBoxContainer.new()
-		hrow.add_theme_constant_override("separation", 8)
-		info.add_child(hrow)
-
-		var tl := Label.new()
-		tl.text = String(st["title"])
-		tl.add_theme_font_size_override("font_size", 14)
-		tl.add_theme_color_override("font_color", Color("#faf0d7"))
-		hrow.add_child(tl)
-
-		var bdg := Label.new()
-		bdg.text = "[%s]" % String(st["badge"])
-		bdg.add_theme_font_size_override("font_size", 11)
-		bdg.add_theme_color_override("font_color", st["border"] as Color)
-		hrow.add_child(bdg)
-
-		var dl := Label.new()
-		dl.text = String(st["desc"])
-		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		dl.add_theme_font_size_override("font_size", 12)
-		dl.add_theme_color_override("font_color", Color("#d2c4a8"))
-		info.add_child(dl)
-
-		var go_btn := Button.new()
-		go_btn.text = "Mainkan"
-		go_btn.custom_minimum_size = Vector2(96, 38)
-		go_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		go_btn.focus_mode = Control.FOCUS_NONE
-		go_btn.add_theme_font_size_override("font_size", 13)
-		go_btn.add_theme_color_override("font_color", Color("#fff8e6"))
-		go_btn.add_theme_stylebox_override("normal", _make_box(st["bg"] as Color, st["border"] as Color, 2, 6, 10, 6))
-		go_btn.add_theme_stylebox_override("hover", _make_box((st["bg"] as Color).lightened(0.16), (st["border"] as Color).lightened(0.16), 2, 6, 10, 6))
-		var snum: int = int(st["num"])
-		go_btn.pressed.connect(func() -> void: GameManager.go_to_stage(snum, false))
-		row.add_child(go_btn)
-
-
-func _populate_guide() -> void:
-	var sections: Array[Dictionary] = [
-		{
-			"title": "1. Alur Utama (Tabib Wira & Mpu Bahula)",
-			"body": "• Tabib Wira memeriksa warga sakit [E] di desa, membaca resep di Buku Lontar [L], lalu meracik ramuan di Kuali Portabel [R].\n• Tekan [Tab] untuk mengutus Mpu Bahula menembus hutan, menebas hewan buas/musuh, dan memetik herbal langka [E]. Begitu Bahula kembali ke desa atau mendekati Wira, bahan otomatis disetor.\n• Sembuhkan seluruh warga sebelum Wabah Meter mencapai 100%, lalu lewati Gerbang Utara!",
-		},
-		{
-			"title": "2. Kode Warna Nama Tokoh (Tanpa Kotak)",
-			"body": "• Hijau: Karakter yang sedang dimainkan  ·  Biru: Sekutu pendamping\n• Ungu: Warga sakit (belum diperiksa)  ·  Kuning Emas: Sudah diperiksa (siap diobati)\n• Putih: Warga sehat/sembuh  ·  Merah (+ Bilah HP): Musuh berbahaya",
-		},
-		{
-			"title": "3. Kontrol & Kamera 3D",
-			"body": "• Gerak: WASD / Panah  ·  Lari Cepat: Tahan [Shift]\n• Ganti Tokoh: [Tab]  ·  Periksa / Petik / Obati: [E]\n• Kuali Racik: [R]  ·  Buku Lontar (Wabah Dijeda): [L]  ·  Jeda: [Esc]\n• Tempur Bahula: [Spasi] Tebas Keris  ·  [Klik Kanan] Dash Mengelak\n• Kamera 3D: [Scroll] / [F1–F3] Jarak  ·  [F7] Mode WASD  ·  [F4] Proyeksi  ·  [F8] Garis Tinta (atau atur lewat Menu ≡ di kanan atas HUD).",
-		},
-	]
-	for sec in sections:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(
-			Color(0.18, 0.14, 0.10, 0.90), Color(0.65, 0.52, 0.30, 0.82), 1, 8, 14, 10
-		))
-		_right_drawer_body.add_child(card)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 5)
-		card.add_child(v)
-		var tl := Label.new()
-		tl.text = String(sec["title"])
-		tl.add_theme_font_size_override("font_size", 14)
-		tl.add_theme_color_override("font_color", Color("#f4d794"))
-		v.add_child(tl)
-		var bl := Label.new()
-		bl.text = String(sec["body"])
-		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bl.add_theme_font_size_override("font_size", 12)
-		bl.add_theme_color_override("font_color", Color("#e8dec8"))
-		v.add_child(bl)
-
-
-func _init_fireflies() -> void:
-	_fireflies.clear()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 104211
-	for i in range(18):
-		_fireflies.append({
-			"nx": rng.randf_range(0.46, 0.96),
-			"ny": rng.randf_range(0.12, 0.88),
-			"r": rng.randf_range(2.0, 4.2),
-			"phase": rng.randf_range(0.0, TAU),
-			"spd": rng.randf_range(0.7, 1.5),
-			"drift": rng.randf_range(8.0, 22.0),
-		})
-
-
-func _draw_fireflies() -> void:
-	if _firefly_layer == null:
-		return
-	var sz: Vector2 = _firefly_layer.size
-	for f in _fireflies:
-		var ph: float = float(f["phase"])
-		var spd: float = float(f["spd"])
-		var dr: float = float(f["drift"])
-		var cx: float = float(f["nx"]) * sz.x + sin(_elapsed * spd + ph) * dr
-		var cy: float = float(f["ny"]) * sz.y + cos(_elapsed * spd * 0.78 + ph * 1.3) * (dr * 0.65)
-		var pulse: float = 0.35 + 0.55 * (0.5 + 0.5 * sin(_elapsed * spd * 2.1 + ph))
-		var r: float = float(f["r"])
-		_firefly_layer.draw_circle(Vector2(cx, cy), r * 2.6, Color(1.0, 0.84, 0.44, 0.14 * pulse))
-		_firefly_layer.draw_circle(Vector2(cx, cy), r, Color(1.0, 0.93, 0.68, 0.68 * pulse))
+	_sync_focus()
 
 
 func _step_auto_menu_test() -> void:
 	_auto_frame += 1
 	if _auto_frame == 12:
 		_save_shot(_auto_out_dir.path_join("01_menu_utama_default.png"))
-		_toggle_right_drawer("stages")
-	elif _auto_frame == 20:
-		_save_shot(_auto_out_dir.path_join("02_menu_pilih_stage.png"))
-		_toggle_right_drawer("guide")
-	elif _auto_frame == 28:
+	elif _auto_frame == 172:
+		_save_shot(_auto_out_dir.path_join("01b_menu_idle.png"))
+		_menu[4].pressed.emit()
+	elif _auto_frame == 188:
+		_save_shot(_auto_out_dir.path_join("02b_pengaturan.png"))
+		_menu[2].pressed.emit()
+	elif _auto_frame == 202:
 		_save_shot(_auto_out_dir.path_join("03_menu_panduan_singkat.png"))
-		_on_open_lontar()
-	elif _auto_frame == 38:
+		_menu[3].pressed.emit()
+	elif _auto_frame == 206:
+		if _side._animation.is_running():
+			_auto_frame -= 1
+			return
 		_save_shot(_auto_out_dir.path_join("04_menu_buku_lontar.png"))
+		_side.dismiss()
+		_menu[5].pressed.emit()
+	elif _auto_frame == 214:
+		if not _credits.running:
+			_auto_frame -= 1
+			return
+		_save_shot(_auto_out_dir.path_join("05_kredit.png"))
+		_close_credits()
+	elif _auto_frame == 218:
+		if _credits != null:
+			_auto_frame -= 1
+			return
+		_menu[6].pressed.emit()
+	elif _auto_frame == 222:
+		_save_shot(_auto_out_dir.path_join("06_keluar.png"))
+		_close_right_drawer()
 		print("MENU_UTAMA_UJI_LOLOS | plague_paused=%s | stage1=%s" % [
 			str(GameManager.is_plague_paused()),
 			String(GameManager.STAGE_SCENES.get(1, "")),
 		])
-		get_tree().quit(0)
+		_quit_game()
 
 
 func _step_auto_transisi() -> void:
@@ -629,13 +476,13 @@ func _step_auto_transisi() -> void:
 	var step_state: String = String(GameManager.get_meta(&"uji_menu_transisi_step", ""))
 	if step_state.is_empty() and _auto_frame == 8:
 		GameManager.set_meta(&"uji_menu_transisi_step", "entering_stage1")
-		_on_start_adventure()
+		_start_journey()
 	elif step_state == "returned_menu" and _auto_frame == 8:
 		print("MENU_TRANSISI_ROUNDTRIP_LOLOS | plague_paused=%s | stage_ended=%s" % [
 			str(GameManager.is_plague_paused()),
 			str(GameManager.stage_ended),
 		])
-		get_tree().quit(0)
+		_quit_game()
 
 
 func _save_shot(abs_path: String) -> void:

@@ -196,8 +196,9 @@ func _ready() -> void:
 	if game_hud.has_signal("boss_sim_phase_requested"):
 		game_hud.boss_sim_phase_requested.connect(simulate_break_boss_phase)
 
-	_start_phase(1, true)
-	call_deferred("_open_intro_stage4_ratna_briefing")
+	_start_phase(GameManager.opening_boss_phase(), true)
+	if not GameManager.is_restoring_progress():
+		call_deferred("_open_intro_stage4_ratna_briefing")
 
 
 func _open_intro_stage4_ratna_briefing() -> void:

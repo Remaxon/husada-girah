@@ -23,7 +23,7 @@ func _ready() -> void:
 func setup_targets(tabib: Node2D, bahula: Node2D) -> void:
 	tabib_node = tabib
 	bahula_node = bahula
-	_active_target = tabib_node
+	_active_target = bahula_node if GameManager.active_character == GameManager.ActiveCharacter.BAHULA else tabib_node
 	if _active_target != null:
 		global_position = _active_target.global_position
 

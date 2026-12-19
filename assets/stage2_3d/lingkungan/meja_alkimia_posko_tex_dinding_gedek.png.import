@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl2dx4n7x573x"
-path="res://.godot/imported/meja_alkimia_posko_tex_dinding_gedek.png-1ac7bdcd277a641c8dd27aeacbb04a7b.ctex"
+path.s3tc="res://.godot/imported/meja_alkimia_posko_tex_dinding_gedek.png-1ac7bdcd277a641c8dd27aeacbb04a7b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e98ef776eafaac2e99ed56894f58d70e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/meja_alkimia_posko_tex_dinding_gedek.png"
-dest_files=["res://.godot/imported/meja_alkimia_posko_tex_dinding_gedek.png-1ac7bdcd277a641c8dd27aeacbb04a7b.ctex"]
+dest_files=["res://.godot/imported/meja_alkimia_posko_tex_dinding_gedek.png-1ac7bdcd277a641c8dd27aeacbb04a7b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

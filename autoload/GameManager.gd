@@ -11,6 +11,7 @@ const PERMANENT_LONTAR_ID: String = "buku_lontar_usada"
 const MAX_READY_POTIONS: int = 3
 
 const MAIN_MENU_SCENE: String = "res://scenes/ui/MainMenu.tscn"
+var returning_to_menu := false
 
 const STAGE_SCENES: Dictionary = {
 	1: "res://scenes/stages/Stage01_DesaGirah3D.tscn",
@@ -72,6 +73,16 @@ var _next_load_mode: String = "fresh" # "fresh" | "carry_over" | "retry"
 var _stage_entry_inventory: Dictionary = {}
 var _stage_entry_discovered: Dictionary = {}
 var _stage_entry_potions: Array = []
+const ProgressSave = preload("res://autoload/ProgressSave.gd")
+const DEFAULT_SAVE := "user://awal_bab.dat"
+var _checkpoint_path := DEFAULT_SAVE
+var _live_stage: Node
+var _pending_progress := {}
+var _outcome := {}
+var _save_elapsed := 0.0
+var _save_due := false
+var _save_failed := false
+var _save_on_entry := false
 var _carry_inventory: Dictionary = {}
 var _carry_discovered: Dictionary = {}
 var _carry_potions: Array = []
@@ -124,11 +135,21 @@ var _plague_emit_accum: float = 0.0
 
 func _ready() -> void:
 	_init_starter_inventory()
+	for event in [EventBus.herb_inventory_changed, EventBus.ready_potions_changed,
+			EventBus.patient_diagnosed, EventBus.patient_treated, EventBus.patient_cured,
+			EventBus.bahula_pouch_changed, EventBus.camera_switch_finished,
+			EventBus.enemy_defeated, EventBus.seal_state_changed, EventBus.boss_phase_changed,
+			EventBus.pause_toggled, EventBus.bahula_retreated]:
+		event.connect(_schedule_save)
 
 
 func _process(delta: float) -> void:
 	if stage_ended:
 		return
+	if is_instance_valid(_live_stage):
+		_save_elapsed += delta
+		if _save_due or (_save_elapsed >= 3.0 and not is_gameplay_blocked()):
+			_save_checkpoint()
 
 	var modal_active: bool = is_gameplay_blocked()
 
@@ -150,6 +171,8 @@ func _process(delta: float) -> void:
 
 
 func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: float, patient_count: int, seal_count: int = 0) -> void:
+	_live_stage = null
+	_outcome = {}
 	current_stage = stage_number
 	active_character = ActiveCharacter.TABIB
 	is_switching_camera = false
@@ -760,6 +783,108 @@ func has_stage_scene(stage_number: int) -> bool:
 	return STAGE_SCENES.has(stage_number)
 
 
+func read_checkpoint() -> Dictionary:
+	return ProgressSave.read(_checkpoint_path)
+
+
+func _schedule_save(_a = null, _b = null, _c = null, _d = null) -> void:
+	if is_instance_valid(_live_stage):
+		_save_due = true
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_save_checkpoint()
+
+
+func _save_checkpoint() -> void:
+	if not is_instance_valid(_live_stage) or not _live_stage.is_inside_tree():
+		return
+	if stage_ended and _outcome.is_empty():
+		return
+	_save_due = false
+	_save_elapsed = 0.0
+	var data := {
+		"stage": current_stage, "inventory": _stage_entry_inventory,
+		"discovered": _stage_entry_discovered, "potions": _stage_entry_potions,
+		"progress": ProgressSave.capture(_live_stage, _outcome),
+	}
+	var result := ProgressSave.write(_checkpoint_path, data)
+	if result != OK and not _save_failed:
+		push_warning("Gagal menyimpan progres: %s" % error_string(result))
+		EventBus.feedback_requested.emit("FAIL", "Progres belum tersimpan", "Periksa ruang kosong dan izin penyimpanan.")
+	_save_failed = result != OK
+
+
+func is_restoring_progress() -> bool:
+	return not _pending_progress.is_empty()
+
+
+func opening_boss_phase() -> int:
+	return int(_pending_progress.game.boss_phase) if is_restoring_progress() else 1
+
+
+func activate_stage(sim: Node) -> void:
+	# The 2D simulation is ready, but the 3D wrappers haven't copied positions yet.
+	if not _save_on_entry:
+		return
+	_save_on_entry = false
+	var restoring := is_restoring_progress()
+	if restoring:
+		ProgressSave.restore(sim, _pending_progress)
+		_sync_next_potion_uid()
+		_outcome = _pending_progress.outcome
+		_pending_progress = {}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--uji-") and _checkpoint_path == DEFAULT_SAVE:
+			return
+	_live_stage = sim
+	_save_elapsed = 0.0
+	_save_due = false
+	if restoring:
+		sim.get_parent().ready.connect(_finish_restore, CONNECT_ONE_SHOT)
+	else:
+		_save_checkpoint()
+
+
+func _finish_restore() -> void:
+	# Rebuild gate collisions, 3D fog and result UI without awarding points twice.
+	if north_gate_unlocked and not is_boss_stage:
+		EventBus.all_patients_cured.emit()
+	if not _outcome.is_empty():
+		stage_ended = true
+		set_plague_paused("stage_end", true)
+		if _outcome.won:
+			EventBus.stage_won.emit(_outcome.summary)
+		else:
+			EventBus.stage_lost.emit(_outcome.summary)
+	else:
+		EventBus.feedback_requested.emit("INFO", "Perjalanan dilanjutkan", get_stage_name())
+
+
+func start_journey(first_stage: PackedScene, checkpoint: Dictionary = {}) -> Error:
+	var scene := first_stage
+	if not checkpoint.is_empty() and checkpoint.stage != 1:
+		scene = load(STAGE_SCENES[checkpoint.stage]) as PackedScene
+	if scene == null:
+		return ERR_CANT_OPEN
+	_next_load_mode = "fresh"
+	_pending_progress = {}
+	if not checkpoint.is_empty():
+		_stage_entry_inventory = checkpoint.inventory
+		_stage_entry_discovered = checkpoint.discovered
+		_stage_entry_potions = checkpoint.potions
+		_next_load_mode = "retry"
+		_pending_progress = checkpoint.get("progress", {})
+	_save_on_entry = true
+	var result := get_tree().change_scene_to_packed(scene)
+	if result != OK:
+		_save_on_entry = false
+		_pending_progress = {}
+		_next_load_mode = "fresh"
+	return result
+
+
 func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
 	if not STAGE_SCENES.has(stage_number):
 		return
@@ -772,14 +897,18 @@ func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
 	else:
 		_next_load_mode = "fresh"
 	var scene_path: String = String(STAGE_SCENES[stage_number])
-	get_tree().change_scene_to_file(scene_path)
+	_save_on_entry = true
+	if get_tree().change_scene_to_file(scene_path) != OK:
+		_save_on_entry = false
 
 
 func prepare_retry_stage() -> void:
 	_next_load_mode = "retry"
+	_save_on_entry = is_instance_valid(_live_stage)
 
 
 func enter_main_menu() -> void:
+	_live_stage = null
 	## Menghentikan laju Wabah Meter & membersihkan seluruh kunci modal ketika berada di Menu Utama.
 	stage_ended = true
 	is_switching_camera = false
@@ -791,8 +920,31 @@ func enter_main_menu() -> void:
 
 
 func go_to_main_menu() -> void:
-	enter_main_menu()
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	var tree := get_tree()
+	if returning_to_menu:
+		return
+	if tree.current_scene == null:
+		tree.change_scene_to_file(MAIN_MENU_SCENE)
+		return
+	if tree.current_scene.scene_file_path == MAIN_MENU_SCENE:
+		return
+	_save_checkpoint()
+	returning_to_menu = true
+	var mist := preload("res://scripts/ui/UsadaMist.gd").new()
+	add_child(mist)
+	var was_paused := tree.paused
+	tree.paused = true
+	await mist.cover_gameplay(tree.current_scene)
+	if tree.change_scene_to_file(MAIN_MENU_SCENE) != OK:
+		mist.restore_gameplay()
+		tree.paused = was_paused
+		push_error("Menu utama gagal dimuat.")
+	else:
+		await tree.scene_changed
+		tree.paused = false
+		await tree.current_scene.reveal_main_menu(mist)
+	mist.queue_free()
+	returning_to_menu = false
 
 
 ## --- Manajemen Proxy Control & HP Mpu Bahula ---
@@ -915,6 +1067,8 @@ func _trigger_stage_won() -> void:
 	summary["carry_herb_stock"] = get_total_herb_stock()
 	summary["carry_potion_count"] = ready_potions.size()
 	summary["discovered_count"] = discovered_herbs.size()
+	_outcome = {"won": true, "summary": summary}
+	_save_checkpoint()
 	EventBus.stage_won.emit(summary)
 
 
@@ -932,4 +1086,6 @@ func _trigger_stage_lost() -> void:
 	summary["boss_max_phases"] = boss_max_phases
 	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
+	_outcome = {"won": false, "summary": summary}
+	_save_checkpoint()
 	EventBus.stage_lost.emit(summary)

@@ -103,6 +103,7 @@ func _ready() -> void:
 		sun_3d.global_position = Vector3(-7.0, 9.2, 6.2)
 		sun_3d.look_at(Vector3.ZERO, Vector3.UP)
 
+	GameManager.activate_stage(sim_2d)
 	_hook_simulation_2d()
 	_init_nameplate_layer()
 	_build_world_geometry_3d()
