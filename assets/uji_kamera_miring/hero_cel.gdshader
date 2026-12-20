@@ -31,7 +31,7 @@ void fragment() {
 		pigment *= 0.96 + 0.08 * cos(UV.x * 31.416);
 	}
 	ALBEDO = lit_color.rgb * pigment;
-	EMISSION = glint + vec3(0.064, 0.04, 0.023) * rim;
+	EMISSION = glint + vec3(0.083, 0.056, 0.036) * rim;
 }
 
 void light() {

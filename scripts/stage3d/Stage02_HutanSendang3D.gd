@@ -93,6 +93,7 @@ var _ai360_east_aggro: bool = false
 
 func _ready() -> void:
 	builder = Stage02ToonBuilder3D.new()
+	builder.light_stage = 2
 
 	var az := deg_to_rad(AZIMUT_DEG)
 	var el := deg_to_rad(ELEVASI_DEG)

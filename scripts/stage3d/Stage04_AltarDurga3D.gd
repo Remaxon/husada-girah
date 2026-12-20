@@ -119,6 +119,7 @@ var _prof_samples: Array[float] = []
 
 func _ready() -> void:
 	builder = Stage04BuilderScript.new()
+	builder.light_stage = 4
 
 	var az := deg_to_rad(AZIMUT_DEG)
 	var el := deg_to_rad(ELEVASI_DEG)
@@ -297,6 +298,7 @@ func _build_world_geometry_3d() -> void:
 		var anglo: Dictionary = builder.build_anglo_kemenyan_3d(false)
 		(anglo["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(bpos as Vector2, 0.0)
 		world_3d.add_child(anglo["root"] as Node3D)
+		builder.ground_glow(anglo["root"], 2.1, Color(1.0, 0.48, 0.17, 0.34))
 
 	# 15. Retakan Bara Teluh di lantai gua & bongkahan batu vulkanik dekoratif
 	var fissure_specs := [
@@ -328,10 +330,12 @@ func _build_world_geometry_3d() -> void:
 	# 16. Lingkaran Penyalur Emas SacredSanctuary (OmniLight #5!) & Meja Alkimia Posko (OmniLight #6!)
 	sanctuary_3d = builder.build_sacred_sanctuary_3d(Stage01ToonBuilder3D.map_to_3d(sacred_sanctuary_2d.global_position, 0.0))
 	world_3d.add_child(sanctuary_3d["root"] as Node3D)
+	builder.ground_glow(sanctuary_3d["root"], 3.2, Color(1.0, 0.70, 0.32, 0.22))
 
 	alchemy_3d = builder.build_meja_alkimia_3d()
 	(alchemy_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(alchemy_station_2d.global_position, 0.0)
 	world_3d.add_child(alchemy_3d["root"] as Node3D)
+	builder.ground_glow(alchemy_3d["root"], 2.1, Color(1.0, 0.54, 0.20, 0.21))
 
 
 func _spawn_dynamic_entities_3d() -> void:
@@ -811,7 +815,7 @@ func _sync_boss_and_atmosphere_3d(delta: float) -> void:
 
 	if world_env != null and world_env.environment != null:
 		var target_fog := Color(0.24, 0.17, 0.34)
-		var target_moon := Color(0.84, 0.86, 1.0)
+		var target_moon := Color(0.77, 0.81, 1.0)
 		if repented:
 			target_fog = Color(0.32, 0.34, 0.26)
 			target_moon = Color(1.0, 0.94, 0.74)

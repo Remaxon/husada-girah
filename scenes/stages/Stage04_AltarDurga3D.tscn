@@ -41,12 +41,12 @@ script = ExtResource("1_stage4_3d")
 environment = SubResource("Environment_gua_durga3d")
 
 [node name="CahayaPurnamaGua" type="DirectionalLight3D" parent="."]
-light_color = Color(0.84, 0.86, 1.0, 1)
+light_color = Color(0.77, 0.81, 1.0, 1)
 light_energy = 0.96
 shadow_enabled = true
 shadow_bias = 0.03
-shadow_normal_bias = 0.85
-shadow_blur = 1.35
+shadow_normal_bias = 0.57
+shadow_blur = 1.62
 directional_shadow_mode = 0
 directional_shadow_max_distance = 44.0
 

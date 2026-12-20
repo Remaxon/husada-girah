@@ -41,12 +41,12 @@ script = ExtResource("1_stage2_3d")
 environment = SubResource("Environment_sendang3d")
 
 [node name="MatahariSendang" type="DirectionalLight3D" parent="."]
-light_color = Color(0.98, 0.94, 0.84, 1)
-light_energy = 1.06
+light_color = Color(0.83, 1.0, 0.96, 1)
+light_energy = 1.01
 shadow_enabled = true
 shadow_bias = 0.03
-shadow_normal_bias = 0.85
-shadow_blur = 1.35
+shadow_normal_bias = 0.57
+shadow_blur = 1.62
 directional_shadow_mode = 0
 directional_shadow_max_distance = 44.0
 

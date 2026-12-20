@@ -15,6 +15,9 @@ var mat_cache: Dictionary = {}
 var tex_cache: Dictionary = {}
 var outline_materials: Array[ShaderMaterial] = []
 var buildings: Array[Dictionary] = []
+var light_stage := 1
+var _canopy: Texture2D
+var _falloff: GradientTexture2D
 var building_shader: Shader
 
 const TEX_BASE_DIR := "res://assets/stage1_3d/tekstur/"
@@ -247,6 +250,9 @@ func register_building(root: Node3D) -> void:
 	for part in bounds:
 		box = box.merge(part)
 	buildings.append({"box": box, "parts": bounds, "mats": mats, "slots": slots, "alpha": 1.0})
+	var base := make_contact_shadow(1.0, 0.46)
+	base.scale = Vector3(box.size.x * 0.75, 1.0, box.size.z * 0.75)
+	root.add_child(base)
 
 
 func update_building_fades(camera: Camera3D, actor: Vector2, delta: float) -> void:
@@ -314,15 +320,8 @@ func get_mat(key: String, use_vcol_mask: bool = false) -> ShaderMaterial:
 				float(tc[8]),
 				use_vcol_mask
 			)
-			# Belang cahaya matahari sore halus pada hamparan tanah/jalan + pendar tepi hangat pada objek 3D!
-			if key == "tanah_desa":
-				sm.set_shader_parameter("sun_dapple_strength", 0.13)
-			elif key == "tanah_hutan":
-				sm.set_shader_parameter("sun_dapple_strength", 0.16)
-			elif key == "jalan_desa":
-				sm.set_shader_parameter("sun_dapple_strength", 0.07)
-			elif key == "jalan_hutan":
-				sm.set_shader_parameter("sun_dapple_strength", 0.10)
+			if key in ["tanah_desa", "tanah_hutan", "jalan_desa", "jalan_hutan"]:
+				_ground_light(sm, tc[0])
 			elif key in ["atap", "atap_balai", "daun_pohon", "daun_desa", "daun_pisang", "batu", "batu_lumut", "kayu", "kayu_cerah"]:
 				sm.set_shader_parameter("rim_strength", 0.18)
 			mat_cache[cache_key] = sm
@@ -337,7 +336,27 @@ func make_textured_ground_mat(tex_filename: String, tint_col: Color, uv_scale: V
 	var tex := _load_env_tex(tex_filename)
 	if tex == null:
 		return make_custom_toon_mat(tint_col, 0.25, 0.0)
-	return _make_textured_toon_mat(tex, true, uv_scale, Vector2.ZERO, tint_col, Color("#5D6674"), 0.12, false, 0.0, false)
+	var mat := _make_textured_toon_mat(tex, true, uv_scale, Vector2.ZERO, tint_col, Color("#5D6674"), 0.12, false, 0.0, false)
+	_ground_light(mat, tex_filename)
+	return mat
+
+
+func _ground_light(mat: ShaderMaterial, filename: String) -> void:
+	if light_stage == 4:
+		return
+	if _canopy == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 834
+		noise.frequency = 0.043
+		noise.fractal_octaves = 4
+		var tile := noise.get_seamless_image(256, 256)
+		tile.generate_mipmaps()
+		_canopy = ImageTexture.create_from_image(tile)
+	var strength: float = [0.0, 0.22, 0.31, 0.20][light_stage]
+	if "jalan" in filename or "batu" in filename:
+		strength *= 0.48 if "desa" in filename else 0.68
+	mat.set_shader_parameter("canopy", _canopy)
+	mat.set_shader_parameter("sun_dapple_strength", strength)
 
 
 func make_custom_toon_mat(lit_col: Color, shadow_darken: float = 0.30, outline_w: float = 0.014, unshaded: bool = false, use_vcol_mask: bool = false) -> ShaderMaterial:
@@ -373,6 +392,11 @@ func _make_toon_mat(lit_col: Color, sh_col: Color, thr: float, unshaded: bool, o
 	sm.set_shader_parameter("lit_color", lit_col)
 	sm.set_shader_parameter("shadow_color", sh_col)
 	sm.set_shader_parameter("shadow_threshold", thr)
+	sm.set_shader_parameter("shade_balance", [
+		Vector3.ONE, Vector3(0.76, 0.90, 1.32), Vector3(0.68, 1.00, 1.26),
+		Vector3(0.86, 0.83, 1.52), Vector3(0.77, 0.83, 1.13)
+	][light_stage])
+	sm.set_shader_parameter("shadow_softness", 0.095)
 	sm.set_shader_parameter("is_unshaded", unshaded)
 	if not unshaded and outline_w > 0.0001:
 		sm.set_shader_parameter("rim_strength", 0.22)
@@ -665,20 +689,37 @@ func _add_sphere(parent: Node3D, pos: Vector3, rad: float, mat: Material, sc: Ve
 	return mi
 
 
+# Soft bounce on flat ground, with no extra shadow maps or dynamic lights.
+func ground_glow(parent: Node3D, radius: float, tint: Color) -> void:
+	var pool := make_contact_shadow(radius)
+	var glow := pool.material_override as StandardMaterial3D
+	glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glow.albedo_color = tint
+	parent.add_child(pool)
+
+
 func make_contact_shadow(rad: float, alpha: float = 0.40) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = rad
-	c.bottom_radius = rad
-	c.height = 0.012
-	c.radial_segments = 18
+	var c := PlaneMesh.new()
+	c.size = Vector2.ONE * rad * 2.6
 	mi.mesh = c
 	mi.position = Vector3(0.0, 0.022, 0.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var smat := StandardMaterial3D.new()
 	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.albedo_color = Color(0.16, 0.12, 0.09, alpha)
+	if _falloff == null:
+		_falloff = GradientTexture2D.new()
+		_falloff.width = 64
+		_falloff.height = 64
+		_falloff.fill = GradientTexture2D.FILL_RADIAL
+		_falloff.fill_from = Vector2(0.5, 0.5)
+		_falloff.fill_to = Vector2(1, 0.5)
+		_falloff.gradient = Gradient.new()
+		_falloff.gradient.offsets = PackedFloat32Array([0, 0.32, 0.8, 1])
+		_falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1,1,1,0.85), Color(1,1,1,0.1), Color(1,1,1,0)])
+	smat.albedo_texture = _falloff
+	smat.albedo_color = Color(0.08, 0.055, 0.12, alpha)
 	mi.material_override = smat
 	return mi
 

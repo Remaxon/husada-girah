@@ -41,12 +41,12 @@ script = ExtResource("1_stage3d")
 environment = SubResource("Environment_sore3d")
 
 [node name="MatahariSore" type="DirectionalLight3D" parent="."]
-light_color = Color(1.0, 0.93, 0.81, 1)
-light_energy = 1.12
+light_color = Color(1.0, 0.975, 0.89, 1)
+light_energy = 1.01
 shadow_enabled = true
 shadow_bias = 0.03
-shadow_normal_bias = 0.85
-shadow_blur = 1.35
+shadow_normal_bias = 0.57
+shadow_blur = 1.62
 directional_shadow_mode = 0
 directional_shadow_max_distance = 44.0
 

@@ -102,6 +102,7 @@ var _roh_telegraphed: bool = false
 
 func _ready() -> void:
 	builder = Stage03ToonBuilder3D.new()
+	builder.light_stage = 3
 
 	var az := deg_to_rad(AZIMUT_DEG)
 	var el := deg_to_rad(ELEVASI_DEG)
@@ -208,7 +209,7 @@ func _build_world_geometry_3d() -> void:
 
 	# 1b. Babak 1 (Selatan): Lantai Inti Desa Girah (tanah dusun senja hangat-redup)
 	var village_poly: PackedVector2Array = layout["village_polygon"]
-	var mat_village := builder.make_textured_ground_mat("tex_tanah_desa.png", Color("#B3A782"), Vector2(0.12, 0.12))
+	var mat_village := builder.make_textured_ground_mat("tex_tanah_desa.png", Color("#9EB796"), Vector2(0.12, 0.12))
 	world_3d.add_child(builder.build_polygon_mesh_3d(village_poly, -0.004, mat_village, "TanahDesaGirah3D"))
 
 	# 1c. Babak 3 (Utara): Lantai Ngarai Tebing & Mulut Gua (tanah batu vulkanik gelap lembap!)
@@ -363,6 +364,7 @@ func _build_ruins_rocks_and_anglo() -> void:
 		var anglo := builder.build_anglo_kemenyan_3d(false)
 		(anglo["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(apos, 0.0)
 		world_3d.add_child(anglo["root"])
+		builder.ground_glow(anglo["root"], 1.7, Color(1.0, 0.46, 0.18, 0.22))
 
 
 func _populate_dusk_flora_3d(layout: Dictionary) -> void:

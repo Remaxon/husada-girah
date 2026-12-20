@@ -17,6 +17,8 @@ uniform vec4 tex_lit_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 tex_shadow_tint : source_color = vec4(0.68, 0.68, 0.80, 1.0);
 
 // Poles cahaya matahari sore Ravenswatch: pendar tepi hangat & belang cahaya halus di tanah + fade mati mulus!
+uniform sampler2D canopy : filter_linear_mipmap, repeat_enable;
+uniform vec3 shade_balance = vec3(1.0);
 uniform float sun_dapple_strength : hint_range(0.0, 0.35) = 0.0;
 uniform float rim_strength : hint_range(0.0, 0.45) = 0.0;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.90, 0.68, 1.0);
@@ -55,12 +57,13 @@ void fragment() {
 		vec2 sample_uv = (use_world_uv ? v_world_pos.xz : UV) * uv_scale + uv_scroll * TIME;
 		base_rgb = texture(albedo_tex, sample_uv).rgb * tex_lit_tint.rgb;
 		if (sun_dapple_strength > 0.001) {
-			// Belang cahaya matahari sore lembut di hamparan tanah & jalan (skala besar ~12-18 m)
-			float w1 = sin(v_world_pos.x * 0.21 + v_world_pos.z * 0.15);
-			float w2 = cos(v_world_pos.x * 0.13 - v_world_pos.z * 0.24 + 1.1);
-			float dapple = (w1 * w2); // -1..+1
-			vec3 warm_cool = mix(vec3(0.93, 0.96, 1.04), vec3(1.07, 1.02, 0.91), dapple * 0.5 + 0.5);
-			base_rgb *= mix(vec3(1.0), warm_cool, sun_dapple_strength * 2.2);
+			// World-anchored canopy. Only the smaller leaf shadows sway.
+			vec2 p = v_world_pos.xz;
+			float grove = texture(canopy, p * 0.023).r;
+			vec2 breeze = vec2(sin(TIME * 0.52 + p.y * 0.48), cos(TIME * 0.39 + p.x * 0.41));
+			float leaf = texture(canopy, (p + 0.12 * breeze) * 0.104).r;
+			float shade = smoothstep(0.38, 0.64, grove * 0.65 + leaf * 0.35);
+			base_rgb *= 1.0 + sun_dapple_strength * mix(vec3(0.25, 0.15, 0.04), vec3(-1.15, -0.78, -0.25), shade);
 		}
 	}
 	ALBEDO = base_rgb;
@@ -83,7 +86,7 @@ void light() {
 					float rim = smoothstep(0.45, 0.85, fres) * band * rim_strength;
 					lit_mul += rim_color.rgb * rim;
 				}
-				DIFFUSE_LIGHT += mix(tex_shadow_tint.rgb, lit_mul, band) * (LIGHT_COLOR / 3.14159265);
+				DIFFUSE_LIGHT += mix(tex_shadow_tint.rgb * shade_balance, lit_mul, band) * (LIGHT_COLOR / 3.14159265);
 			} else {
 				float local_fac = smoothstep(0.05, 0.40, ndl) * ATTENUATION;
 				DIFFUSE_LIGHT += (LIGHT_COLOR / 3.14159265) * local_fac * 0.36;
@@ -96,7 +99,7 @@ void light() {
 					float rim = smoothstep(0.50, 0.88, fres) * band * rim_strength;
 					c_lit = mix(c_lit, rim_color.rgb, rim * 0.45);
 				}
-				DIFFUSE_LIGHT += mix(shadow_color.rgb, c_lit, band) * (LIGHT_COLOR / 3.14159265);
+				DIFFUSE_LIGHT += mix(shadow_color.rgb * shade_balance, c_lit, band) * (LIGHT_COLOR / 3.14159265);
 			} else {
 				float local_fac = smoothstep(0.05, 0.40, ndl) * ATTENUATION;
 				DIFFUSE_LIGHT += lit_color.rgb * (LIGHT_COLOR / 3.14159265) * local_fac * 0.30;
