@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="176" viewBox="0 0 300 176" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="44" cy="162" rx="34" ry="9" fill="#18141e" opacity="0.38"/>
+  <ellipse cx="256" cy="162" rx="34" ry="9" fill="#18141e" opacity="0.38"/>
+  <!-- Left & Right Candi Stone Pillars (aligned at x=30..78 and x=222..270) -->
+  <rect x="26" y="72" width="52" height="90" rx="3" fill="#6e6860" stroke="#312c28" stroke-width="2.6"/>
+  <rect x="26" y="72" width="22" height="90" fill="#8a8278" opacity="0.45"/>
+  <rect x="222" y="72" width="52" height="90" rx="3" fill="#6e6860" stroke="#312c28" stroke-width="2.6"/>
+  <rect x="222" y="72" width="22" height="90" fill="#8a8278" opacity="0.45"/>
+  <!-- Stepped Candi bases -->
+  <rect x="18" y="148" width="68" height="16" rx="2" fill="#46424d" stroke="#312c28" stroke-width="2.2"/>
+  <rect x="214" y="148" width="68" height="16" rx="2" fill="#46424d" stroke="#312c28" stroke-width="2.2"/>
+  <!-- Grand Paduraksa Archway Lintel & Roof -->
+  <path d="M16 74 L44 38 L256 38 L284 74 Z" fill="#6e6860" stroke="#312c28" stroke-width="2.8"/>
+  <path d="M62 40 L98 14 L202 14 L238 40 Z" fill="#8a8278" stroke="#312c28" stroke-width="2.6"/>
+  <!-- Carved fierce Javanese Kala Emblem in center -->
+  <polygon points="150,22 178,46 168,76 132,76 122,46" fill="#484252" stroke="#312c28" stroke-width="2.4"/>
+  <path d="M133 44 L146 50 M167 44 L154 50" stroke="#221c29" stroke-width="2.6"/>
+  <polygon points="135,51 146,53 141,57" fill="#f2dc8b"/>
+  <polygon points="165,51 154,53 159,57" fill="#f2dc8b"/>
+  <path d="M137 66 L142 61 L147 67 L150 61 L153 67 L158 61 L163 66" fill="none" stroke="#f2dc8b" stroke-width="2"/>
+  
+</svg>

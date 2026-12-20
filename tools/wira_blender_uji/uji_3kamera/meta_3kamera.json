@@ -1,0 +1,32 @@
+{
+  "cam1_lurus_34": {
+    "azimut_deg": 0,
+    "elevasi_deg": 35,
+    "type": "ORTHO",
+    "ortho_y": 15.48840045928955,
+    "wira_px": 86
+  },
+  "cam2_miring_hades_ravenswatch": {
+    "azimut_deg": 40,
+    "elevasi_deg": 38,
+    "type": "ORTHO",
+    "ortho_y": 15.20930004119873,
+    "wira_px": 86
+  },
+  "cam2b_miring_perspektif": {
+    "azimut_deg": 40,
+    "elevasi_deg": 38,
+    "type": "PERSP_FOV28",
+    "dist_m": 30.89,
+    "wira_px": 86
+  },
+  "cam3_pov_belakang": {
+    "type": "PERSP_OTS_FOV46",
+    "cam_loc": [
+      0.82,
+      -4.05,
+      2.25
+    ],
+    "wira_px": 385
+  }
+}

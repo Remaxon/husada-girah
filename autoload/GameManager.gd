@@ -10,22 +10,40 @@ enum ActiveCharacter {
 const PERMANENT_LONTAR_ID: String = "buku_lontar_usada"
 const MAX_READY_POTIONS: int = 3
 
+const MAIN_MENU_SCENE: String = "res://scenes/ui/MainMenu.tscn"
+var returning_to_menu := false
+
 const STAGE_SCENES: Dictionary = {
-	1: "res://scenes/stages/Stage01_DesaGirah.tscn",
-	2: "res://scenes/stages/Stage02_HutanSendang.tscn",
-	3: "res://scenes/stages/Stage03_PedepokanGirah.tscn",
+	1: "res://scenes/stages/Stage01_DesaGirah3D.tscn",
+	2: "res://scenes/stages/Stage02_HutanSendang3D.tscn",
+	3: "res://scenes/stages/Stage03_PedepokanGirah3D.tscn",
+	4: "res://scenes/stages/Stage04_AltarDurga3D.tscn",
 }
 
-## Batas Zona Aman default (Stage 1): Desa Pinggiran (y >= 2700) + Koridor Jalan Setapak Utama (x = 1516..1684)
+const STAGE_NAMES: Dictionary = {
+	1: "Dukuh Wates (Perbatasan Girah)",
+	2: "Hutan Bambu & Sendang Hulu",
+	3: "Inti Desa Girah & Mulut Gua Gandamayu",
+	4: "Gua Altar Kuil Durga (Setra Gandamayu)",
+}
+
+## Batas Zona Aman default (Stage 1): Dukuh Wates (poligon pagar kayu)
 const SAFE_VILLAGE_MIN_Y: float = 2700.0
 const SAFE_CORRIDOR_MIN_X: float = 1516.0
 const SAFE_CORRIDOR_MAX_X: float = 1684.0
 
-## Starter Pack Stage 1: tepat 2 dosis ramuan Kunir Asem (Kunyit + Asam Jawa) untuk menyembuhkan
-## Pasien #1 Pak Kartono (Demam Membara + Mual & Mulas) + 1 dosis cadangan bila gagal meracik.
+## Starter Pack per Stage (dipakai saat mulai baru / Pilih Stage langsung;
+## saat lanjut normal antar-stage, stok herbal & penemuan dibawa lanjut via Carry-Over).
 const STARTER_HERBS: Dictionary = {
 	"kunyit": 2,
-	"asam_jawa": 2,
+	"jahe_merah": 2,
+}
+
+const STAGE_STARTER_HERBS: Dictionary = {
+	1: STARTER_HERBS,
+	2: {"kunyit": 2, "asam_jawa": 2, "jahe_merah": 2, "temulawak": 2, "daun_sirih": 2},
+	3: {"kunyit": 2, "jahe_merah": 2, "temulawak": 2, "sambiloto": 2, "bunga_melati": 2, "brotowali": 2},
+	4: {"jahe_merah": 2, "kencur": 2, "bunga_melati": 2, "brotowali": 2, "sambiloto": 2, "cengkeh": 2},
 }
 
 var current_stage: int = 1
@@ -37,6 +55,7 @@ var safe_village_min_y: float = SAFE_VILLAGE_MIN_Y
 var safe_corridor_min_x: float = SAFE_CORRIDOR_MIN_X
 var safe_corridor_max_x: float = SAFE_CORRIDOR_MAX_X
 var use_safe_corridor: bool = true
+var safe_village_polygon: PackedVector2Array = PackedVector2Array()
 
 ## Item permanen, Inventori Tabib (Kuali), & Kantong Ekspedisi Mpu Bahula
 var has_lontar_usada: bool = true
@@ -47,10 +66,31 @@ var discovered_herbs: Dictionary = {}
 var ready_potions: Array = []
 var selected_potion_index: int = 0
 var _next_potion_uid: int = 1
+var alchemy_from_station: bool = false
 
-## Wabah Meter & jeda waktu (Stage 1 diperlambat 35%: 0.25 * 0.65 = 0.1625%/detik)
+## Status Carry-Over & Checkpoint masuk stage (agar Retry mengembalikan stok masuk stage dengan adil)
+var _next_load_mode: String = "fresh" # "fresh" | "carry_over" | "retry"
+var _stage_entry_inventory: Dictionary = {}
+var _stage_entry_discovered: Dictionary = {}
+var _stage_entry_potions: Array = []
+const ProgressSave = preload("res://autoload/ProgressSave.gd")
+const DEFAULT_SAVE := "user://awal_bab.dat"
+var _checkpoint_path := DEFAULT_SAVE
+var _live_stage: Node
+var _pending_progress := {}
+var _outcome := {}
+var _save_elapsed := 0.0
+var _save_due := false
+var _save_failed := false
+var _save_on_entry := false
+var _carry_inventory: Dictionary = {}
+var _carry_discovered: Dictionary = {}
+var _carry_potions: Array = []
+var last_load_was_carry_over: bool = false
+
+## Wabah Meter & jeda waktu (diperlambat 50% di semua stage; default Stage 1: 0.1625 * 0.5 = 0.08125%/detik)
 var plague_meter: float = 10.0
-var plague_rate_per_sec: float = 0.1625
+var plague_rate_per_sec: float = 0.08125
 var plague_rate_multiplier: float = 1.0
 var seal_plague_factor: float = 1.0
 var plague_pause_sources: Array[String] = []
@@ -64,9 +104,27 @@ var total_seals: int = 0
 var deactivated_seals: int = 0
 var seal_states: Dictionary = {}
 var north_gate_unlocked: bool = false
+enum Evidence { UNKNOWN, SEARCH, LOCATED, VERIFIED }
+var sendang_evidence := Evidence.UNKNOWN
+const SENDANG_BONUS := 300
 var diagnosed_patients: Dictionary = {}
 var last_diagnosed_patient_id: String = ""
 var stage_ended: bool = false
+
+## Status Boss Fight Stage 4 (Calon Arang — 3 Fase Duel & Pertaubatan Break & Purify)
+var is_boss_stage: bool = false
+var boss_phase: int = 0
+var boss_max_phases: int = 3
+var boss_phase_name: String = ""
+var boss_shields_remaining: int = 0
+var boss_resolve_hp: int = 0
+var boss_resolve_max: int = 180
+var boss_is_vulnerable: bool = false
+var boss_vulnerable_timer: float = 0.0
+var boss_vulnerable_duration: float = 20.0
+var boss_active_symptoms: Array[String] = []
+var boss_pillars_alive: int = 0
+var boss_pillars_total: int = 0
 
 ## Status Lini Serang (Mpu Bahula)
 var bahula_hp: int = 100
@@ -80,11 +138,21 @@ var _plague_emit_accum: float = 0.0
 
 func _ready() -> void:
 	_init_starter_inventory()
+	for event in [EventBus.herb_inventory_changed, EventBus.ready_potions_changed,
+			EventBus.patient_diagnosed, EventBus.patient_treated, EventBus.patient_cured,
+			EventBus.bahula_pouch_changed, EventBus.camera_switch_finished,
+			EventBus.enemy_defeated, EventBus.seal_state_changed, EventBus.boss_phase_changed,
+			EventBus.pause_toggled, EventBus.bahula_retreated]:
+		event.connect(_schedule_save)
 
 
 func _process(delta: float) -> void:
 	if stage_ended:
 		return
+	if is_instance_valid(_live_stage):
+		_save_elapsed += delta
+		if _save_due or (_save_elapsed >= 3.0 and not is_gameplay_blocked()):
+			_save_checkpoint()
 
 	var modal_active: bool = is_gameplay_blocked()
 
@@ -94,7 +162,7 @@ func _process(delta: float) -> void:
 		EventBus.bahula_retreat_cooldown_updated.emit(bahula_retreat_cooldown)
 
 	# Laju Wabah Meter berhenti total saat dijeda (mis. saat membuka Buku Lontar Usada / Pause / Dialog)
-	var remaining_objective: bool = (total_patients > 0 and cured_patients < total_patients) or (total_seals > 0 and deactivated_seals < total_seals)
+	var remaining_objective: bool = (total_patients > 0 and cured_patients < total_patients) or (total_seals > 0 and deactivated_seals < total_seals) or (is_boss_stage and boss_shields_remaining > 0)
 	if not is_plague_paused() and remaining_objective:
 		plague_meter = clampf(plague_meter + plague_rate_per_sec * seal_plague_factor * plague_rate_multiplier * delta, 0.0, 100.0)
 		_plague_emit_accum += delta
@@ -106,6 +174,8 @@ func _process(delta: float) -> void:
 
 
 func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: float, patient_count: int, seal_count: int = 0) -> void:
+	_live_stage = null
+	_outcome = {}
 	current_stage = stage_number
 	active_character = ActiveCharacter.TABIB
 	is_switching_camera = false
@@ -114,6 +184,7 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	safe_corridor_min_x = SAFE_CORRIDOR_MIN_X
 	safe_corridor_max_x = SAFE_CORRIDOR_MAX_X
 	use_safe_corridor = true
+	safe_village_polygon = PackedVector2Array()
 
 	plague_meter = clampf(initial_plague, 0.0, 99.0)
 	plague_rate_per_sec = plague_rate
@@ -131,20 +202,60 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	for idx in range(1, seal_count + 1):
 		seal_states[idx] = true
 	north_gate_unlocked = false
+	sendang_evidence = Evidence.UNKNOWN
 	diagnosed_patients.clear()
 	last_diagnosed_patient_id = ""
+
+	is_boss_stage = (stage_number == 4)
+	boss_phase = 1 if is_boss_stage else 0
+	boss_max_phases = 3
+	boss_phase_name = "Kabut Amarah" if is_boss_stage else ""
+	boss_shields_remaining = 3 if is_boss_stage else 0
+	boss_resolve_hp = 180 if is_boss_stage else 0
+	boss_resolve_max = 180
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_active_symptoms.clear()
+	boss_pillars_alive = 0
+	boss_pillars_total = 0
 
 	bahula_hp = bahula_max_hp
 	bahula_retreat_cooldown = 0.0
 	bahula_retreat_count = 0
 	unbanked_danger_herbs.clear()
 	bahula_expedition_pouch.clear()
+	alchemy_from_station = false
 
-	ready_potions.clear()
-	selected_potion_index = 0
-	_next_potion_uid = 1
+	var load_mode: String = _next_load_mode
+	_next_load_mode = "fresh"
+	last_load_was_carry_over = false
 
-	_init_starter_inventory()
+	if load_mode == "carry_over" and stage_number > 1 and not _carry_inventory.is_empty():
+		last_load_was_carry_over = true
+		herbal_inventory = _carry_inventory.duplicate(true)
+		discovered_herbs = _carry_discovered.duplicate(true)
+		ready_potions = _carry_potions.duplicate(true)
+		selected_potion_index = 0
+		_sync_next_potion_uid()
+		# Jaring pengaman: bila stok terbawa terlalu tipis (< 2 bahan), lengkapi Starter Pack minimum stage
+		if get_total_herb_stock() < 2:
+			_add_minimum_starter_herbs(stage_number)
+	elif load_mode == "retry" and not _stage_entry_inventory.is_empty():
+		herbal_inventory = _stage_entry_inventory.duplicate(true)
+		discovered_herbs = _stage_entry_discovered.duplicate(true)
+		ready_potions = _stage_entry_potions.duplicate(true)
+		selected_potion_index = 0
+		_sync_next_potion_uid()
+	else:
+		ready_potions.clear()
+		selected_potion_index = 0
+		_next_potion_uid = 1
+		_init_starter_inventory(stage_number)
+
+	_stage_entry_inventory = herbal_inventory.duplicate(true)
+	_stage_entry_discovered = discovered_herbs.duplicate(true)
+	_stage_entry_potions = ready_potions.duplicate(true)
+
 	ScoreManager.reset_stage_score(stage_number)
 
 	EventBus.active_character_changed.emit(active_character)
@@ -155,6 +266,9 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.patient_cured.emit("", cured_patients, total_patients)
 	EventBus.seal_state_changed.emit(0, true, deactivated_seals, total_seals)
+	EventBus.boss_phase_changed.emit(boss_phase, boss_max_phases, boss_phase_name, boss_active_symptoms)
+	EventBus.boss_shield_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer, boss_pillars_alive, boss_pillars_total)
+	EventBus.stage_reset.emit(stage_number)
 
 
 func register_players(tabib: Node2D, bahula: Node2D) -> void:
@@ -170,14 +284,17 @@ func get_active_player_position() -> Vector2:
 	return Vector2.ZERO
 
 
-func set_safe_zone_bounds(min_y: float, enable_corridor: bool = false, corr_min_x: float = 0.0, corr_max_x: float = 0.0) -> void:
+func set_safe_zone_bounds(min_y: float, enable_corridor: bool = false, corr_min_x: float = 0.0, corr_max_x: float = 0.0, village_poly: PackedVector2Array = PackedVector2Array()) -> void:
 	safe_village_min_y = min_y
 	use_safe_corridor = enable_corridor
 	safe_corridor_min_x = corr_min_x
 	safe_corridor_max_x = corr_max_x
+	safe_village_polygon = village_poly
 
 
 func is_position_in_village(world_pos: Vector2) -> bool:
+	if safe_village_polygon.size() >= 3:
+		return Geometry2D.is_point_in_polygon(world_pos, safe_village_polygon)
 	return world_pos.y >= safe_village_min_y
 
 
@@ -189,15 +306,62 @@ func is_position_in_safe_zone(world_pos: Vector2) -> bool:
 	return is_position_in_village(world_pos) or is_position_in_safe_corridor(world_pos)
 
 
-func _init_starter_inventory() -> void:
+func _init_starter_inventory(stage_number: int = 1) -> void:
 	has_lontar_usada = true
 	has_portable_cauldron = true
 	herbal_inventory.clear()
 	discovered_herbs.clear()
-	for herb_id in STARTER_HERBS.keys():
-		herbal_inventory[String(herb_id)] = int(STARTER_HERBS[herb_id])
+	var pack: Dictionary = STAGE_STARTER_HERBS.get(stage_number, STARTER_HERBS)
+	for herb_id in pack.keys():
+		herbal_inventory[String(herb_id)] = int(pack[herb_id])
 		# Starter herbs sudah dimiliki sejak awal, bukan penemuan panen peta baru
 		discovered_herbs[String(herb_id)] = true
+
+
+func _add_minimum_starter_herbs(stage_number: int) -> void:
+	var pack: Dictionary = STAGE_STARTER_HERBS.get(stage_number, STARTER_HERBS)
+	for herb_id in pack.keys():
+		var hid: String = String(herb_id)
+		var min_amt: int = int(pack[herb_id])
+		if int(herbal_inventory.get(hid, 0)) < min_amt:
+			herbal_inventory[hid] = min_amt
+		discovered_herbs[hid] = true
+
+
+func _sync_next_potion_uid() -> void:
+	var max_uid: int = 0
+	for p in ready_potions:
+		if typeof(p) == TYPE_DICTIONARY:
+			# Rebuild cached effects for bottles carried from older databases.
+			if current_stage >= 2 and p.has("herb_ids"):
+				p.tags = AlchemyDatabase.get_combined_tags(p.herb_ids)
+			max_uid = maxi(max_uid, int(p.get("uid", 0)))
+	_next_potion_uid = max_uid + 1
+
+
+func get_total_herb_stock() -> int:
+	var total: int = 0
+	for hid in herbal_inventory.keys():
+		total += int(herbal_inventory[hid])
+	return total
+
+
+func get_stage_name(stage_number: int = -1) -> String:
+	var num: int = current_stage if stage_number < 0 else stage_number
+	return String(STAGE_NAMES.get(num, "Stage %d" % num))
+
+
+func bank_pouch_silently() -> void:
+	if bahula_expedition_pouch.is_empty():
+		return
+	for raw_id in bahula_expedition_pouch.keys():
+		var hid: String = String(raw_id)
+		var cnt: int = int(bahula_expedition_pouch[hid])
+		if cnt > 0:
+			herbal_inventory[hid] = int(herbal_inventory.get(hid, 0)) + cnt
+	bahula_expedition_pouch.clear()
+	EventBus.bahula_pouch_changed.emit(0, bahula_expedition_pouch)
+	EventBus.herb_inventory_changed.emit()
 
 
 ## --- Manajemen Modal & Jeda / Perlambatan Wabah ---
@@ -241,7 +405,7 @@ func is_gameplay_blocked() -> bool:
 
 
 func add_plague(delta_percent: float) -> void:
-	if stage_ended:
+	if stage_ended or (current_stage == 2 and cured_patients >= total_patients and total_patients > 0):
 		return
 	plague_meter = clampf(plague_meter + delta_percent, 0.0, 100.0)
 	EventBus.plague_meter_updated.emit(plague_meter, is_plague_paused())
@@ -537,22 +701,39 @@ func simulate_next_seal() -> int:
 	return 0
 
 
+func confirm_sendang_evidence() -> void:
+	if current_stage != 2 or stage_ended or sendang_evidence != Evidence.LOCATED:
+		return
+	sendang_evidence = Evidence.VERIFIED
+	ScoreManager.total_score += SENDANG_BONUS
+	EventBus.score_updated.emit(ScoreManager.total_score, SENDANG_BONUS, ScoreManager.current_streak, "Penyelidikan bejana")
+	EventBus.feedback_requested.emit("GOOD", "Bukti teluh ditemukan  +300", "Bahula menemukan sisa ritual di tepi Sendang Berkabut. Jejak cairan hitam mengarah ke air.")
+	_check_stage_unlock_conditions(false, false)
+	_save_checkpoint()
+
+
 func _check_stage_unlock_conditions(from_patient: bool, from_seal: bool) -> void:
 	var patients_done: bool = (total_patients <= 0) or (cured_patients >= total_patients)
 	var seals_done: bool = (total_seals <= 0) or (deactivated_seals >= total_seals)
 
 	if patients_done and seals_done and not north_gate_unlocked and not stage_ended:
+		if current_stage == 2 and sendang_evidence != Evidence.VERIFIED:
+			if sendang_evidence == Evidence.UNKNOWN:
+				sendang_evidence = Evidence.SEARCH
+			set_plague_paused("sendang_recovered", true)
+			EventBus.feedback_requested.emit("INFO", "5/5 pulih · Selidiki sendang", "Wabah berhenti. Gunakan Bahula [Tab] dan periksa tepian barat Sendang Berkabut di timur laut [M].")
+			return
 		north_gate_unlocked = true
 		EventBus.plague_meter_updated.emit(plague_meter, true)
 		EventBus.all_patients_cured.emit()
-		var gate_title: String = "SEMUA WARGA DESA GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
-		var gate_msg: String = "Gerbang Jalan Utara menuju Stage 2 (Hutan Bambu & Sendang Girah) kini TERBUKA bercahaya hijau! Susuri jalan setapak utama ke utara menuju Gerbang Stage 2."
+		var gate_title: String = "SEMUA WARGA DUKUH WATES TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+		var gate_msg: String = "Kabut di Gerbang Dukuh mereda, hewan buas hutan menjauh, dan Gerbang Utara menuju Stage 2 (Hutan Bambu & Sendang Hulu) kini TERBUKA bercahaya hijau! Wira maupun Bahula dapat menuju Gerbang Utara bersama."
 		if current_stage == 2:
-			gate_title = "SEMUA PENGUNGSI SENDANG GIRAH TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
-			gate_msg = "Kabut hutan mereda dan Gerbang Utara menuju Stage 3 (Pedepokan Girah) kini TERBUKA bercahaya hijau! Ikuti panah hijau menuju Gerbang Utara."
+			gate_title = "SEMUA PENGUNGSI SENDANG HULU TELAH SEMBUH! (%d/%d)" % [cured_patients, total_patients]
+			gate_msg = "Kabut hutan mereda dan Gerbang Utara menuju Stage 3 (Inti Desa Girah & Pedepokan) kini TERBUKA bercahaya hijau! Wira dan Bahula dapat melaju bersama menuju Desa Girah."
 		elif current_stage == 3:
-			gate_title = "WARGA PULIH & 3 BATU SEGEL LIPYAKARA RUNTUH!"
-			gate_msg = "Seluruh 6/6 warga sembuh & 3/3 Batu Segel Lipyakara dinonaktifkan! Gerbang Utara menuju Stage 4 (Altar Kuil Durga) kini TERBUKA hijau!"
+			gate_title = "WARGA GIRAH PULIH & 3 BATU SEGEL LIPYAKARA RUNTUH!"
+			gate_msg = "Seluruh 6/6 warga Desa Girah sembuh & 3/3 Batu Segel Lipyakara dinonaktifkan! Gerbang Belakang Pedepokan menuju Stage 4 (Setra Gandamayu & Altar Kuil Durga) kini TERBUKA hijau!"
 		EventBus.feedback_requested.emit("PERFECT", gate_title, gate_msg)
 	elif current_stage == 3:
 		if from_patient and patients_done and not seals_done:
@@ -574,15 +755,248 @@ func complete_stage_at_gate() -> void:
 		_trigger_stage_won()
 
 
+func set_boss_phase_state(phase_num: int, phase_name: String, symptoms: Array, pillars_alive: int, pillars_total: int) -> void:
+	boss_phase = phase_num
+	boss_phase_name = phase_name
+	boss_shields_remaining = maxi(0, boss_max_phases - phase_num + 1)
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_pillars_alive = pillars_alive
+	boss_pillars_total = pillars_total
+	boss_active_symptoms.clear()
+	for s in symptoms:
+		boss_active_symptoms.append(String(s))
+	register_patient_diagnosed("boss_calon_arang", "Calon Arang — Fase %d (%s)" % [phase_num, phase_name], boss_active_symptoms)
+	EventBus.boss_phase_changed.emit(boss_phase, boss_max_phases, boss_phase_name, boss_active_symptoms)
+	EventBus.boss_shield_state_changed.emit(false, 0.0, boss_pillars_alive, boss_pillars_total)
+
+
+func set_boss_shield_vulnerable(vulnerable: bool, remaining_sec: float, pillars_alive: int, pillars_total: int) -> void:
+	boss_is_vulnerable = vulnerable
+	boss_vulnerable_timer = remaining_sec
+	boss_pillars_alive = pillars_alive
+	boss_pillars_total = pillars_total
+	EventBus.boss_shield_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer, boss_pillars_alive, boss_pillars_total)
+	EventBus.boss_stagger_state_changed.emit(boss_is_vulnerable, boss_vulnerable_timer)
+
+
+func set_boss_resolve(cur_hp: int, max_hp: int) -> void:
+	boss_resolve_max = maxi(1, max_hp)
+	boss_resolve_hp = clampi(cur_hp, 0, boss_resolve_max)
+	EventBus.boss_resolve_changed.emit(boss_resolve_hp, boss_resolve_max, boss_phase)
+
+
+func record_boss_phase_broken(phase_num: int, symptom_count: int, eval_status: String) -> void:
+	if stage_ended or not is_boss_stage:
+		return
+	boss_is_vulnerable = false
+	boss_vulnerable_timer = 0.0
+	boss_shields_remaining = maxi(0, boss_max_phases - phase_num)
+	update_patient_symptoms("boss_calon_arang", [], true)
+	add_plague(-18.0 if eval_status == "PERFECT" else -14.0)
+	ScoreManager.record_boss_phase_cleared(phase_num, symptom_count, eval_status == "PERFECT")
+	EventBus.boss_phase_broken.emit(phase_num, boss_shields_remaining)
+	EventBus.boss_stagger_state_changed.emit(false, 0.0)
+	if boss_shields_remaining <= 0:
+		north_gate_unlocked = true
+		EventBus.all_patients_cured.emit()
+		_trigger_stage_won()
+
+
 func has_stage_scene(stage_number: int) -> bool:
 	return STAGE_SCENES.has(stage_number)
 
 
-func go_to_stage(stage_number: int) -> void:
-	if not STAGE_SCENES.has(stage_number):
+func read_checkpoint() -> Dictionary:
+	return ProgressSave.read(_checkpoint_path)
+
+
+func _schedule_save(_a = null, _b = null, _c = null, _d = null) -> void:
+	if is_instance_valid(_live_stage):
+		_save_due = true
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_save_checkpoint()
+
+
+func _save_checkpoint() -> void:
+	if not is_instance_valid(_live_stage) or not _live_stage.is_inside_tree():
 		return
+	if stage_ended and _outcome.is_empty():
+		return
+	_save_due = false
+	_save_elapsed = 0.0
+	var data := {
+		"stage": current_stage, "inventory": _stage_entry_inventory,
+		"discovered": _stage_entry_discovered, "potions": _stage_entry_potions,
+		"progress": ProgressSave.capture(_live_stage, _outcome),
+	}
+	var result := ProgressSave.write(_checkpoint_path, data)
+	if result != OK and not _save_failed:
+		push_warning("Gagal menyimpan progres: %s" % error_string(result))
+		EventBus.feedback_requested.emit("FAIL", "Progres belum tersimpan", "Periksa ruang kosong dan izin penyimpanan.")
+	_save_failed = result != OK
+
+
+func is_restoring_progress() -> bool:
+	return not _pending_progress.is_empty()
+
+
+func opening_boss_phase() -> int:
+	return int(_pending_progress.game.boss_phase) if is_restoring_progress() else 1
+
+
+func activate_stage(sim: Node) -> void:
+	# The 2D simulation is ready, but the 3D wrappers haven't copied positions yet.
+	if not _save_on_entry:
+		return
+	_save_on_entry = false
+	var restoring := is_restoring_progress()
+	if restoring:
+		ProgressSave.restore(sim, _pending_progress)
+		_sync_next_potion_uid()
+		_outcome = _pending_progress.outcome
+		_pending_progress = {}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--uji-") and _checkpoint_path == DEFAULT_SAVE:
+			return
+	_live_stage = sim
+	_save_elapsed = 0.0
+	_save_due = false
+	if restoring:
+		sim.get_parent().ready.connect(_finish_restore, CONNECT_ONE_SHOT)
+	else:
+		_save_checkpoint()
+
+
+func _finish_restore() -> void:
+	# Rebuild gate collisions, 3D fog and result UI without awarding points twice.
+	if north_gate_unlocked and not is_boss_stage:
+		EventBus.all_patients_cured.emit()
+	if not _outcome.is_empty():
+		stage_ended = true
+		set_plague_paused("stage_end", true)
+		if _outcome.won:
+			EventBus.stage_won.emit(_outcome.summary)
+		else:
+			EventBus.stage_lost.emit(_outcome.summary)
+	else:
+		EventBus.feedback_requested.emit("INFO", "Perjalanan dilanjutkan", get_stage_name())
+
+
+func start_journey(first_stage: PackedScene, checkpoint: Dictionary = {}) -> Error:
+	var scene := first_stage
+	if not checkpoint.is_empty() and checkpoint.stage != 1:
+		scene = load(STAGE_SCENES[checkpoint.stage]) as PackedScene
+	if scene == null:
+		return ERR_CANT_OPEN
+	_next_load_mode = "fresh"
+	_pending_progress = {}
+	if not checkpoint.is_empty():
+		_stage_entry_inventory = checkpoint.inventory
+		_stage_entry_discovered = checkpoint.discovered
+		_stage_entry_potions = checkpoint.potions
+		_next_load_mode = "retry"
+		_pending_progress = checkpoint.get("progress", {})
+	_save_on_entry = true
+	var result := get_tree().change_scene_to_packed(scene)
+	if result != OK:
+		_save_on_entry = false
+		_pending_progress = {}
+		_next_load_mode = "fresh"
+	return result
+
+
+var changing_chapter := false
+
+
+func advance_chapter(stage_number: int) -> void:
+	if changing_chapter or returning_to_menu or not stage_ended or not STAGE_SCENES.has(stage_number):
+		return
+	changing_chapter = true
+	var tree := get_tree()
+	var mist := preload("res://scripts/ui/UsadaMist.gd").new()
+	add_child(mist)
+	await mist.cover_gameplay(tree.current_scene)
+	if go_to_stage(stage_number, true) != OK:
+		mist.restore_gameplay()
+	else:
+		await tree.scene_changed
+		var was_paused := tree.paused
+		tree.paused = true
+		await tree.process_frame
+		var reveal := mist.create_tween()
+		reveal.tween_method(mist._clear, 0.0, 1.0, 1.5)
+		await reveal.finished
+		tree.paused = was_paused
+	mist.queue_free()
+	changing_chapter = false
+
+
+func go_to_stage(stage_number: int, carry_over: bool = false) -> Error:
+	if not STAGE_SCENES.has(stage_number):
+		return ERR_INVALID_PARAMETER
+	if carry_over:
+		bank_pouch_silently()
+		_carry_inventory = herbal_inventory.duplicate(true)
+		_carry_discovered = discovered_herbs.duplicate(true)
+		_carry_potions = ready_potions.duplicate(true)
+		_next_load_mode = "carry_over"
+	else:
+		_next_load_mode = "fresh"
 	var scene_path: String = String(STAGE_SCENES[stage_number])
-	get_tree().change_scene_to_file(scene_path)
+	_save_on_entry = true
+	var result := get_tree().change_scene_to_file(scene_path)
+	if result != OK:
+		_save_on_entry = false
+	return result
+
+
+func prepare_retry_stage() -> void:
+	_next_load_mode = "retry"
+	_save_on_entry = is_instance_valid(_live_stage)
+
+
+func enter_main_menu() -> void:
+	_live_stage = null
+	## Menghentikan laju Wabah Meter & membersihkan seluruh kunci modal ketika berada di Menu Utama.
+	stage_ended = true
+	is_switching_camera = false
+	plague_pause_sources.clear()
+	plague_slow_sources.clear()
+	modal_sources.clear()
+	tabib_node = null
+	bahula_node = null
+
+
+func go_to_main_menu() -> void:
+	var tree := get_tree()
+	if returning_to_menu:
+		return
+	if tree.current_scene == null:
+		tree.change_scene_to_file(MAIN_MENU_SCENE)
+		return
+	if tree.current_scene.scene_file_path == MAIN_MENU_SCENE:
+		return
+	_save_checkpoint()
+	returning_to_menu = true
+	var mist := preload("res://scripts/ui/UsadaMist.gd").new()
+	add_child(mist)
+	var was_paused := tree.paused
+	tree.paused = true
+	await mist.cover_gameplay(tree.current_scene)
+	if tree.change_scene_to_file(MAIN_MENU_SCENE) != OK:
+		mist.restore_gameplay()
+		tree.paused = was_paused
+		push_error("Menu utama gagal dimuat.")
+	else:
+		await tree.scene_changed
+		tree.paused = false
+		await tree.current_scene.reveal_main_menu(mist)
+	mist.queue_free()
+	returning_to_menu = false
 
 
 ## --- Manajemen Proxy Control & HP Mpu Bahula ---
@@ -641,9 +1055,12 @@ func _trigger_bahula_retreat() -> void:
 	bahula_hp = int(bahula_max_hp * 0.5)
 
 	var lost_note: String = ""
-	if get_bahula_pouch_total() > 0:
-		var pouch_keys: Array = bahula_expedition_pouch.keys()
-		var lost_id: String = String(pouch_keys[pouch_keys.size() - 1])
+	var pouch_keys := bahula_expedition_pouch.keys()
+	if current_stage == 2:
+		pouch_keys = pouch_keys.filter(func(id):
+			return not AlchemyDatabase.is_sendang_herb(id))
+	if not pouch_keys.is_empty():
+		var lost_id: String = String(pouch_keys.back())
 		var new_cnt: int = int(bahula_expedition_pouch[lost_id]) - 1
 		if new_cnt <= 0:
 			bahula_expedition_pouch.erase(lost_id)
@@ -653,14 +1070,15 @@ func _trigger_bahula_retreat() -> void:
 		lost_note = " 1x %s terjatuh dari Kantong Bahula saat mundur." % AlchemyDatabase.get_herb_name(lost_id)
 	unbanked_danger_herbs.clear()
 
-	add_plague(12.0)
+	var penalty := 8 if current_stage == 2 else 12
+	add_plague(penalty)
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.bahula_retreated.emit(bahula_retreat_cooldown)
-	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else "hewan buas")
+	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else ("Calon Arang & pengawal Altar Durga" if current_stage == 4 else "hewan buas"))
 	EventBus.feedback_requested.emit(
 		"TOXIC",
 		"MUNDUR DARURAT (TACTICAL RETREAT)",
-		"HP Mpu Bahula habis akibat serangan %s! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +12%%).%s" % [enemy_source, lost_note]
+		"HP Mpu Bahula habis akibat serangan %s! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +%d%%).%s" % [enemy_source, penalty, lost_note]
 	)
 
 
@@ -677,6 +1095,12 @@ func trigger_stage_clear_simulation() -> void:
 		deactivated_seals = total_seals
 		seal_plague_factor = get_seal_plague_factor()
 		EventBus.seal_state_changed.emit(0, false, deactivated_seals, total_seals)
+	if is_boss_stage:
+		boss_phase = boss_max_phases
+		boss_shields_remaining = 0
+		boss_is_vulnerable = false
+		boss_pillars_alive = 0
+		EventBus.boss_phase_broken.emit(boss_max_phases, 0)
 	north_gate_unlocked = true
 	EventBus.patient_cured.emit("", cured_patients, total_patients)
 	EventBus.all_patients_cured.emit()
@@ -685,13 +1109,22 @@ func trigger_stage_clear_simulation() -> void:
 
 func _trigger_stage_won() -> void:
 	stage_ended = true
+	bank_pouch_silently()
 	set_plague_paused("stage_end", true)
 	var summary: Dictionary = ScoreManager.finalize_stage(plague_meter, bahula_retreat_count)
 	summary["cured_patients"] = cured_patients
 	summary["total_patients"] = total_patients
 	summary["deactivated_seals"] = deactivated_seals
 	summary["total_seals"] = total_seals
+	summary["boss_phase"] = boss_phase
+	summary["boss_max_phases"] = boss_max_phases
+	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
+	summary["carry_herb_stock"] = get_total_herb_stock()
+	summary["carry_potion_count"] = ready_potions.size()
+	summary["discovered_count"] = discovered_herbs.size()
+	_outcome = {"won": true, "summary": summary}
+	_save_checkpoint()
 	EventBus.stage_won.emit(summary)
 
 
@@ -705,5 +1138,10 @@ func _trigger_stage_lost() -> void:
 	summary["total_patients"] = total_patients
 	summary["deactivated_seals"] = deactivated_seals
 	summary["total_seals"] = total_seals
+	summary["boss_phase"] = boss_phase
+	summary["boss_max_phases"] = boss_max_phases
+	summary["boss_shields_broken"] = boss_max_phases - boss_shields_remaining
 	summary["plague_meter"] = plague_meter
+	_outcome = {"won": false, "summary": summary}
+	_save_checkpoint()
 	EventBus.stage_lost.emit(summary)

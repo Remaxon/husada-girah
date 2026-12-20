@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="122" viewBox="0 0 110 122" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="55" cy="110" rx="28" ry="7" fill="#141022" opacity="0.4"/>
+  <ellipse cx="55" cy="60" rx="40" ry="44" fill="#73b5ff" opacity="0.22"/>
+  <g >
+    <!-- Floating spectral wayang robes -->
+    <path d="M30 48 L80 48 L88 94 L72 86 L55 102 L38 86 L22 94 Z" fill="#2b3052" stroke="#23202d" stroke-width="2.6"/>
+    <!-- Glowing Lipyakara diamond rune -->
+    <polygon points="55,54 66,70 55,86 44,70" fill="#73b5ff" stroke="#23202d" stroke-width="1.8"/>
+    <!-- Floating spectral sleeves -->
+    <path d="M30 52 L14 66 L26 74 Z M80 52 L96 66 L84 74 Z" fill="#2b3052" stroke="#23202d" stroke-width="2.2"/>
+    <!-- Carved Javanese mask & golden crown -->
+    <path d="M39 28 H71 L74 46 L55 54 L36 46 Z" fill="#dfd9cb" stroke="#23202d" stroke-width="2.4"/>
+    <path d="M37 28 L45 12 L55 20 L65 12 L73 28 Z" fill="#e5be4f" stroke="#23202d" stroke-width="2.2"/>
+    <!-- Glowing eyes -->
+    <ellipse cx="47" cy="39" rx="4.2" ry="2.8" fill="#73b5ff" stroke="#23202d" stroke-width="1.2"/>
+    <ellipse cx="63" cy="39" rx="4.2" ry="2.8" fill="#73b5ff" stroke="#23202d" stroke-width="1.2"/>
+  </g>
+</svg>

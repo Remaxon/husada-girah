@@ -1,0 +1,123 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+CHECK P sprite true
+SPRITE PlayerTabib sole_px=(640.0, 360.0)
+CHECK PlayerTabib-asli PNG true
+CHECK P sprite true
+SPRITE PlayerTabib sole_px=(640.0, 360.0)
+CHECK PlayerTabib-poles PNG true
+CHECK lembar pose PlayerTabib true
+CHECK PlayerTabib siklus (1.0, 0.0) true
+CHECK PlayerTabib siklus (1.0, 1.0) true
+CHECK PlayerTabib siklus (-1.0, -1.0) true
+Tab id=1 error saat kendali kembali=0.0
+CHECK Tab landing 1 true
+CHECK P sprite true
+SPRITE PlayerBahula sole_px=(640.0, 360.0)
+CHECK PlayerBahula-asli PNG true
+CHECK P sprite true
+SPRITE PlayerBahula sole_px=(640.0, 360.0)
+CHECK PlayerBahula-poles PNG true
+CHECK lembar pose PlayerBahula true
+CHECK PlayerBahula siklus (1.0, 0.0) true
+CHECK PlayerBahula siklus (1.0, 1.0) true
+CHECK PlayerBahula siklus (-1.0, -1.0) true
+Tab id=0 error saat kendali kembali=0.0
+CHECK Tab landing 0 true
+CHECK sudut di posisi sama true
+CHECK balai-00 PNG true
+CHECK sudut di posisi sama true
+CHECK balai-30 PNG true
+CHECK sudut di posisi sama true
+CHECK balai-45 PNG true
+CHECK sudut di posisi sama true
+CHECK koridor-00 PNG true
+CHECK sudut di posisi sama true
+CHECK koridor-30 PNG true
+CHECK sudut di posisi sama true
+CHECK koridor-45 PNG true
+Tab id=1 error saat kendali kembali=0.0
+CHECK Tab landing 1 true
+CHECK sudut di posisi sama true
+CHECK jembatan-00 PNG true
+CHECK sudut di posisi sama true
+CHECK jembatan-30 PNG true
+CHECK sudut di posisi sama true
+CHECK jembatan-45 PNG true
+CHECK 0 W menuju atas true
+CHECK 0 seberang timur true
+CHECK 0 seberang barat true
+CHECK 0 tepi air menahan di luar dek true
+CHECK 0 arah panah true
+CHECK 0 tebas kanan true
+CHECK 0 dash atas true
+Tab id=0 error saat kendali kembali=0.0
+CHECK Tab landing 0 true
+CHECK 0 urutan balai false true
+CHECK 0 pijak true
+CHECK 0 urutan balai true true
+CHECK 0 pijak true
+CHECK 0 jalan sesudah tikungan true
+CHECK 0 belok timur true
+CHECK 0 batas luar Wira true
+CHECK 0 koridor Wira true
+Tab id=1 error saat kendali kembali=0.0
+CHECK Tab landing 1 true
+CHECK 0 tokoh tujuan dalam HUD true
+CHECK 30 W menuju atas true
+CHECK 30 seberang timur true
+CHECK 30 seberang barat true
+CHECK 30 tepi air menahan di luar dek true
+CHECK 30 arah panah true
+CHECK 30 tebas kanan true
+CHECK 30 dash atas true
+Tab id=0 error saat kendali kembali=0.0
+CHECK Tab landing 0 true
+CHECK 30 urutan balai false true
+CHECK 30 pijak true
+CHECK 30 urutan balai true true
+CHECK 30 pijak true
+CHECK 30 jalan sesudah tikungan true
+CHECK 30 belok timur true
+CHECK 30 batas luar Wira true
+CHECK 30 koridor Wira true
+Tab id=1 error saat kendali kembali=0.0
+CHECK Tab landing 1 true
+CHECK 30 tokoh tujuan dalam HUD true
+CHECK 45 W menuju atas true
+CHECK 45 seberang timur true
+CHECK 45 seberang barat true
+CHECK 45 tepi air menahan di luar dek true
+CHECK 45 arah panah true
+CHECK 45 tebas kanan true
+CHECK 45 dash atas true
+Tab id=0 error saat kendali kembali=0.0
+CHECK Tab landing 0 true
+CHECK 45 urutan balai false true
+CHECK 45 pijak true
+CHECK 45 urutan balai true true
+CHECK 45 pijak true
+CHECK 45 jalan sesudah tikungan true
+CHECK 45 belok timur true
+CHECK 45 batas luar Wira true
+CHECK 45 koridor Wira true
+Tab id=1 error saat kendali kembali=0.0
+CHECK Tab landing 1 true
+CHECK 45 tokoh tujuan dalam HUD true
+CHECK minimap lokasi gerbang dan dua dek true
+CHECK utara minimap true
+CHECK panen true
+CHECK setor true
+Tab id=0 error saat kendali kembali=0.0
+CHECK Tab landing 0 true
+CHECK racik 0 true
+CHECK gerbang 1/4 true
+CHECK racik 1 true
+CHECK gerbang 2/4 true
+CHECK racik 2 true
+CHECK gerbang 3/4 true
+CHECK racik 3 true
+CHECK gerbang 4/4 true
+TOTAL FAILURES 0

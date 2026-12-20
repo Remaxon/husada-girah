@@ -12,6 +12,9 @@ extends Area2D
 @onready var state_label: Label = $StateLabel
 @onready var enter_trigger: Area2D = $EnterTrigger
 
+signal passage_requested
+signal locked_examined
+
 var is_unlocked: bool = false
 var _pulse_time: float = 0.0
 var _triggered_complete: bool = false
@@ -43,6 +46,8 @@ func can_interact(_actor: Node) -> bool:
 func get_interaction_prompt(_actor: Node) -> String:
 	if is_unlocked:
 		return "[E] Masuk Gerbang Utara → %s: %s" % [target_stage_label.capitalize(), target_stage_name]
+	if GameManager.current_stage == 2 and GameManager.sendang_evidence != GameManager.Evidence.VERIFIED:
+		return "[E] Gapura terkunci · Bukti teluh belum ditemukan"
 	if GameManager.total_seals > 0:
 		return "[E] Periksa Gerbang Utara (Pasien %d/%d • Segel %d/%d)" % [
 			GameManager.cured_patients,
@@ -58,6 +63,8 @@ func get_interaction_prompt(_actor: Node) -> String:
 
 func interact(_actor: Node) -> void:
 	if not is_unlocked:
+		locked_examined.emit()
+		EventBus.audio_cue_requested.emit(&"gerbang_terkunci")
 		var msg: String = "Jalan menuju %s (%s) masih tertutup kabut tebal. Sembuhkan seluruh %d pasien di %s terlebih dahulu (%d/%d sembuh)." % [
 			target_stage_label.capitalize(),
 			target_stage_name,
@@ -75,6 +82,13 @@ func interact(_actor: Node) -> void:
 				GameManager.deactivated_seals,
 				GameManager.total_seals
 			]
+		if GameManager.current_stage == 2:
+			msg = "Pulihkan kelima pengungsi di posko (%d/5)." % GameManager.cured_patients
+			if GameManager.sendang_evidence != GameManager.Evidence.VERIFIED:
+				if GameManager.sendang_evidence == GameManager.Evidence.UNKNOWN:
+					GameManager.sendang_evidence = GameManager.Evidence.SEARCH
+					GameManager._schedule_save()
+				msg += " Periksa tepian barat Sendang Berkabut bersama Bahula [M]."
 		EventBus.feedback_requested.emit(
 			"FAIL",
 			"GERBANG UTARA TERKUNCI KABUT TELUH",
@@ -105,6 +119,15 @@ func _on_enter_body_entered(body: Node2D) -> void:
 
 func _complete_stage() -> void:
 	if _triggered_complete:
+		return
+	if passage_requested.has_connections():
+		passage_requested.emit()
+		return
+	confirm_passage()
+
+
+func confirm_passage() -> void:
+	if _triggered_complete or not is_unlocked:
 		return
 	_triggered_complete = true
 	GameManager.complete_stage_at_gate()

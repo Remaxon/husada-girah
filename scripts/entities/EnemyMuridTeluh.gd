@@ -23,6 +23,7 @@ const ProjectileScene = preload("res://scenes/entities/EnemyProjectile.tscn")
 @export var cast_windup: float = 0.45
 @export var cast_cooldown: float = 2.0
 @export var danger_zone_max_y: float = 665.0
+@export var use_safe_zone_polygon_only: bool = false
 
 @onready var body_visual: Polygon2D = $BodyVisual
 @onready var cast_orb: Polygon2D = $CastOrb
@@ -37,6 +38,7 @@ var _patrol_dir: float = 1.0
 var _cast_timer: float = 0.0
 var _cooldown_timer: float = 0.6
 var _aim_dir: Vector2 = Vector2.DOWN
+var _hitstun_timer: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _bahula_ref: Node2D = null
 var _base_color: Color = Color(0.28, 0.14, 0.42)
@@ -65,6 +67,10 @@ func set_target_bahula(bahula_node: Node2D) -> void:
 	_bahula_ref = bahula_node
 
 
+func is_hitstunned() -> bool:
+	return _hitstun_timer > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if GameManager.is_gameplay_blocked():
 		velocity = Vector2.ZERO
@@ -72,6 +78,13 @@ func _physics_process(delta: float) -> void:
 
 	if _cooldown_timer > 0.0:
 		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+
+	if _hitstun_timer > 0.0:
+		_hitstun_timer = maxf(0.0, _hitstun_timer - delta)
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 620.0 * delta)
+		velocity = _knockback_vel
+		move_and_slide()
+		return
 
 	_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 750.0 * delta)
 
@@ -97,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		_bahula_ref != null
 		and is_instance_valid(_bahula_ref)
 		and GameManager.active_character == GameManager.ActiveCharacter.BAHULA
-		and _bahula_ref.global_position.y < danger_zone_max_y
+		and (use_safe_zone_polygon_only or _bahula_ref.global_position.y < danger_zone_max_y)
 		and not GameManager.is_position_in_safe_zone(_bahula_ref.global_position)
 	):
 		var to_bahula: Vector2 = _bahula_ref.global_position - global_position
@@ -120,6 +133,9 @@ func _physics_process(delta: float) -> void:
 		elif offset_x <= -patrol_distance:
 			_patrol_dir = 1.0
 		desired_vel = Vector2(_patrol_dir * move_speed * 0.55, 0.0)
+
+	if use_safe_zone_polygon_only and GameManager.is_position_in_safe_zone(global_position + desired_vel * maxf(delta, 0.02) * 3.5):
+		desired_vel = (_spawn_pos - global_position).normalized() * (move_speed * 0.75)
 
 	velocity = desired_vel + _knockback_vel
 	move_and_slide()
@@ -163,8 +179,24 @@ func _spawn_single_projectile(spawn_pos: Vector2, dir: Vector2) -> void:
 
 
 func take_damage(amount: int, knockback_dir: Vector2) -> void:
+	take_combat_damage(amount, knockback_dir, 0.36, 285.0, false)
+
+
+func take_combat_damage(amount: int, knockback_dir: Vector2, hitstun_sec: float = 0.36, knockback_force: float = 285.0, _interrupt_heavy: bool = false) -> void:
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback_dir * 270.0
+	_knockback_vel = knockback_dir * knockback_force
+	_hitstun_timer = maxf(_hitstun_timer, hitstun_sec)
+	if _state == State.CASTING:
+		_state = State.PATROL_ENGAGE
+		_cast_timer = 0.0
+		_cooldown_timer = maxf(_cooldown_timer, 0.85)
+		if cast_orb != null:
+			cast_orb.visible = false
+		if state_hint_label != null:
+			state_hint_label.text = ""
+		_spawn_floating_text("RAPAL BATAL!", Color(1.0, 0.92, 0.48))
+	else:
+		_cooldown_timer = maxf(_cooldown_timer, _hitstun_timer + 0.35)
 	_update_hp_bar()
 	_spawn_floating_text("-%d" % amount, Color(1.0, 0.85, 0.35))
 

@@ -5,6 +5,10 @@ extends Node2D
 
 @export var orbit_radius: float = 68.0
 @export var hide_distance: float = 125.0
+@export var use_lontar_style := false
+
+const LONTAR_STYLE = preload("res://scripts/ui/LontarStyle.gd")
+var _illustrated_arrow: Sprite2D
 
 @onready var arrow_pivot: Node2D = $ArrowPivot
 @onready var arrow_poly: Polygon2D = $ArrowPivot/ArrowPoly
@@ -15,15 +19,29 @@ var bahula_node: Node2D = null
 var patients_container: Node2D = null
 var seals_container: Node2D = null
 var north_gate_node: Node2D = null
+var sanctuary_node: Node2D = null
+var boss_target_node: Node2D = null
 var _pulse: float = 0.0
 
 
-func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D, seals: Node2D = null) -> void:
+func _ready() -> void:
+	if use_lontar_style:
+		$ArrowPivot/ArrowOutline.hide()
+		arrow_poly.hide()
+		_illustrated_arrow = Sprite2D.new()
+		_illustrated_arrow.name = "PenunjukLontar"
+		_illustrated_arrow.texture = LONTAR_STYLE.glyph("penunjuk")
+		arrow_pivot.add_child(_illustrated_arrow)
+
+
+func setup(tabib: Node2D, bahula: Node2D, patients: Node2D, gate: Node2D, seals: Node2D = null, sanctuary: Node2D = null, boss_node: Node2D = null) -> void:
 	tabib_node = tabib
 	bahula_node = bahula
 	patients_container = patients
 	north_gate_node = gate
 	seals_container = seals
+	sanctuary_node = sanctuary
+	boss_target_node = boss_node
 
 
 func _process(delta: float) -> void:
@@ -43,7 +61,34 @@ func _process(delta: float) -> void:
 	var is_seal_target: bool = false
 	var has_target: bool = false
 
-	if GameManager.north_gate_unlocked and north_gate_node != null and is_instance_valid(north_gate_node):
+	if GameManager.is_boss_stage and boss_target_node != null and is_instance_valid(boss_target_node):
+		if GameManager.boss_is_vulnerable:
+			if GameManager.active_character == GameManager.ActiveCharacter.TABIB:
+				if not GameManager.ready_potions.is_empty():
+					target_pos = boss_target_node.global_position
+					target_text = "★ Lempar Penawar Suci [E]!"
+					is_gate_target = true
+					has_target = true
+				elif sanctuary_node != null and is_instance_valid(sanctuary_node):
+					target_pos = sanctuary_node.global_position
+					target_text = "[R] Racik Penawar Suci!"
+					is_gate_target = true
+					has_target = true
+			else:
+				target_pos = boss_target_node.global_position
+				target_text = "[Tab] Wira → Lempar Penawar!"
+				is_gate_target = true
+				has_target = true
+		elif GameManager.active_character == GameManager.ActiveCharacter.BAHULA:
+			target_pos = boss_target_node.global_position
+			target_text = "Tebas Calon Arang (Amarah %d/%d)" % [GameManager.boss_resolve_hp, GameManager.boss_resolve_max]
+			is_seal_target = true
+			has_target = true
+		elif sanctuary_node != null and is_instance_valid(sanctuary_node):
+			target_pos = sanctuary_node.global_position
+			target_text = "[Tab] Bahula Duel / [R] Siapkan Penawar"
+			has_target = true
+	elif GameManager.north_gate_unlocked and north_gate_node != null and is_instance_valid(north_gate_node):
 		target_pos = north_gate_node.global_position
 		var gate_lbl: String = "★ Gerbang Stage %d" % (GameManager.current_stage + 1)
 		if "target_stage_label" in north_gate_node:
@@ -99,6 +144,8 @@ func _process(delta: float) -> void:
 			arrow_poly.color = Color(0.84, 0.44, 1.0, 0.96)
 		else:
 			arrow_poly.color = Color(0.98, 0.82, 0.22, 0.95)
+	if _illustrated_arrow != null:
+		_illustrated_arrow.modulate = Color("#a0d7ae") if is_gate_target else Color.WHITE
 	if target_label != null:
 		var meters: int = maxi(1, int(round(dist / 32.0)))
 		target_label.text = "%s (%dm)" % [target_text, meters]
@@ -117,6 +164,8 @@ func _find_nearest_active_seal(origin: Vector2) -> Node2D:
 	var nearest_dist: float = INF
 	for child in seals_container.get_children():
 		if not (child is Node2D):
+			continue
+		if "is_destroyed" in child and bool(child.is_destroyed):
 			continue
 		if "is_active" in child and not bool(child.is_active):
 			continue

@@ -1,0 +1,85 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage3d/Stage04_AltarDurga3D.gd" id="1_stage4_3d"]
+[ext_resource type="PackedScene" path="res://scenes/stages/Stage04_AltarDurga.tscn" id="2_sim2d"]
+
+[sub_resource type="Environment" id="Environment_gua_durga3d"]
+background_mode = 1
+background_color = Color(0.08, 0.06, 0.14, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.72, 0.90, 1)
+ambient_light_energy = 0.30
+tonemap_mode = 0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.24, 0.17, 0.34, 1)
+fog_light_energy = 0.90
+fog_density = 0.28
+fog_depth_begin = 28.0
+fog_depth_end = 82.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint_s4"]
+bg_color = Color(0.10, 0.07, 0.15, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.56, 0.94, 0.78)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
+[node name="Stage04_AltarDurga3D" type="Node3D"]
+script = ExtResource("1_stage4_3d")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gua_durga3d")
+
+[node name="CahayaPurnamaGua" type="DirectionalLight3D" parent="."]
+light_color = Color(0.77, 0.81, 1.0, 1)
+light_energy = 0.96
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.57
+shadow_blur = 1.62
+directional_shadow_mode = 0
+directional_shadow_max_distance = 44.0
+
+[node name="KameraMiring3D" type="Camera3D" parent="."]
+current = true
+fov = 28.0
+near = 0.2
+far = 160.0
+
+[node name="Dunia3D" type="Node3D" parent="."]
+
+[node name="Simulasi2D" parent="." instance=ExtResource("2_sim2d")]
+
+[node name="OverlayKamera3D" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="PanelHint" type="PanelContainer" parent="OverlayKamera3D"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 60.0
+offset_right = 220.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_s4")
+
+[node name="LabelHint" type="Label" parent="OverlayKamera3D/PanelHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 1.0, 0.95)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+text = "Kamera 3D: 15% · [F1/F2/F3] Jarak · [Scroll] Zoom · [F4] Persp/Ortho · [F8] Tinta"

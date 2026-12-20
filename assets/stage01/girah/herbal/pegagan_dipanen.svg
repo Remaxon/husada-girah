@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76" stroke-linejoin="round" stroke-linecap="round">
+<g id="tapak">
+<ellipse cx="38" cy="65" rx="26" ry="6.5" fill="#504837" stroke="#393a30" stroke-width="1.35"/><path d="M15 63q9 -3 14 0m15 4 13 -3" fill="none" stroke="#958365" stroke-width="1.2"/>
+</g><g id="tanaman">
+<path d="M15 63q21 3 44 -6m-28 5 -5 -14m14 12 4 -21" fill="none" stroke="#889b76" stroke-width="2.3"/><g transform="translate(25 60) rotate(-53) scale(0.32)"><path d="M0 0Q-7 6 -13 -3Q-16 -14 -8 -20Q-6 -24 -1 -22Q4 -25 8 -20Q15 -17 13 -8Q13 3 4 3Z" fill="#87ae80" stroke="#3e382e" stroke-width="1.8"/><path d="M0 0Q-1 -11 0 -19m0 16 -5 -5m5 3 6 -6" fill="none" stroke="#c7dca5" stroke-width="1.1"/></g><g transform="translate(45 63) rotate(36) scale(0.33)"><path d="M0 0Q-7 6 -13 -3Q-16 -14 -8 -20Q-6 -24 -1 -22Q4 -25 8 -20Q15 -17 13 -8Q13 3 4 3Z" fill="#87ae80" stroke="#3e382e" stroke-width="1.8"/><path d="M0 0Q-1 -11 0 -19m0 16 -5 -5m5 3 6 -6" fill="none" stroke="#c7dca5" stroke-width="1.1"/></g>
+</g>
+</svg>

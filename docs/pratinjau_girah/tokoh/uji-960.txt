@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 581.86 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3050 6GB Laptop GPU
+
+[AlchemyDatabase] Loaded 40 herbs and 12 symptoms.
+STILL res://docs/pratinjau_girah/tokoh/sesudah-PlayerTabib-960.png 0
+STANCE 27 cycles=3 max_drift_world=0.0
+PlayerTabib walk_right 17 (2573.162, 3650.0)
+STANCE 12 cycles=2 max_drift_world=0.0
+PlayerTabib walk_up 23 (2573.162, 3527.502)
+STANCE 20 cycles=3 max_drift_world=0.0
+PlayerTabib walk_up_left 23 (2440.339, 3394.68)
+STANCE 13 cycles=3 max_drift_world=0.0
+PlayerTabib sprint_down_left 21 (2241.11, 3593.908)
+STANCE 12 cycles=3 max_drift_world=0.0
+PlayerTabib sprint_right 1 (2577.985, 3593.908)
+STANCE 8 cycles=3 max_drift_world=0.0
+PlayerTabib sprint_up 10 (2577.985, 3404.033)
+STILL res://docs/pratinjau_girah/tokoh/sesudah-PlayerBahula-960.png 0
+STANCE 25 cycles=4 max_drift_world=0.0
+PlayerBahula walk_right 2 (2604.162, 3650.0)
+STANCE 12 cycles=3 max_drift_world=0.0
+PlayerBahula walk_up 17 (2604.162, 3512.502)
+STANCE 20 cycles=4 max_drift_world=0.0
+PlayerBahula walk_up_left 4 (2455.077, 3363.418)
+STANCE 12 cycles=4 max_drift_world=0.0
+PlayerBahula sprint_down_left 14 (2231.456, 3587.039)
+STANCE 17 cycles=4 max_drift_world=0.0
+PlayerBahula sprint_right 4 (2609.581, 3587.039)
+STANCE 6 cycles=3 max_drift_world=0.0
+PlayerBahula sprint_up 22 (2609.581, 3373.914)
+SLASH true direction 0.0
+DASH 0.14666666666667 direction (1.0, 0.0)
+FAILURES 0

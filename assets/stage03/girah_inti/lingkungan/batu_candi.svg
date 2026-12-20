@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126" height="92" viewBox="0 0 126 92" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="63" cy="80" rx="50" ry="10" fill="#18141e" opacity="0.35"/>
+  <path d="M16 74 L24 38 L46 20 L84 22 L106 42 L110 74 Q63 82 16 74 Z" fill="#635f6b" stroke="#312c28" stroke-width="2.4"/>
+  <path d="M24 38 L46 20 L84 22 L76 42 L24 48 Z" fill="#807b8a" opacity="0.65"/>
+  <!-- Carved Javanese temple relief lines -->
+  <path d="M36 52 H86 M42 62 H78 M54 34 L63 26 L72 34" fill="none" stroke="#3b3742" stroke-width="2"/>
+  <path d="M26 62 Q40 54 50 66 Z" fill="#4f7250" opacity="0.72"/>
+</svg>

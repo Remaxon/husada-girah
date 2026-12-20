@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="196" viewBox="0 0 236 196" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="118" cy="176" rx="96" ry="15" fill="#1e1b22" opacity="0.34"/>
+  <!-- Stone plinth -->
+  <path d="M30 164 L206 164 L214 176 L22 176 Z" fill="#6f6a64" stroke="#312c28" stroke-width="2.4"/>
+  <!-- Timber walls -->
+  <rect x="42" y="102" width="152" height="62" fill="#cbb898" stroke="#312c28" stroke-width="2.4"/>
+  <rect x="136" y="102" width="58" height="62" fill="#9c8a70" opacity="0.45"/>
+  <!-- Pillars -->
+  <g fill="#5b412e" stroke="#312c28" stroke-width="2">
+    <rect x="42" y="102" width="12" height="62"/>
+    <rect x="182" y="102" width="12" height="62"/>
+    <rect x="92" y="102" width="9" height="62"/>
+    <rect x="135" y="102" width="9" height="62"/>
+  </g>
+  <!-- Door & warm dusk windows -->
+  <rect x="103" y="120" width="30" height="44" rx="2" fill="#4a3324" stroke="#312c28" stroke-width="2"/>
+  <rect x="60" y="118" width="24" height="22" rx="2" fill="#f0b95a" stroke="#312c28" stroke-width="2"/>
+  <path d="M72 118 V140 M60 129 H84" stroke="#312c28" stroke-width="1.6"/>
+  <rect x="152" y="118" width="24" height="22" rx="2" fill="#f0b95a" stroke="#312c28" stroke-width="2"/>
+  <path d="M164 118 V140 M152 129 H176" stroke="#312c28" stroke-width="1.6"/>
+  <!-- Javanese Limasan two-tier roof -->
+  <path d="M16 108 L48 58 L188 58 L220 108 Z" fill="#8e5536" stroke="#312c28" stroke-width="2.6"/>
+  <path d="M16 108 L48 58 L118 58 L98 108 Z" fill="#ab6b45" opacity="0.52"/>
+  <path d="M150 58 L188 58 L220 108 L174 108 Z" fill="#683c26" opacity="0.48"/>
+  <!-- Upper Joglo crown -->
+  <path d="M56 62 L92 22 L144 22 L180 62 Z" fill="#8e5536" stroke="#312c28" stroke-width="2.6"/>
+  <path d="M56 62 L92 22 L118 22 L102 62 Z" fill="#ab6b45" opacity="0.58"/>
+  <path d="M88 22 H148" stroke="#d5b27a" stroke-width="4"/>
+  <!-- Roof tile lines -->
+  <g stroke="#312c28" stroke-width="1.4" opacity="0.45">
+    <path d="M36 92 H200 M44 76 H192 M72 44 H164"/>
+  </g>
+  
+</svg>

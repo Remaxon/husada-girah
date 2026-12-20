@@ -19,6 +19,7 @@ var current_hp: int = 35
 var _spawn_pos: Vector2 = Vector2.ZERO
 var _patrol_dir: float = 1.0
 var _attack_cd: float = 0.0
+var _hitstun_timer: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _bahula_ref: Node2D = null
 var _base_color: Color = Color(0.45, 0.16, 0.56)
@@ -44,6 +45,10 @@ func set_target_bahula(bahula_node: Node2D) -> void:
 	_bahula_ref = bahula_node
 
 
+func is_hitstunned() -> bool:
+	return _hitstun_timer > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if GameManager.is_gameplay_blocked():
 		velocity = Vector2.ZERO
@@ -51,6 +56,13 @@ func _physics_process(delta: float) -> void:
 
 	if _attack_cd > 0.0:
 		_attack_cd = maxf(0.0, _attack_cd - delta)
+
+	if _hitstun_timer > 0.0:
+		_hitstun_timer = maxf(0.0, _hitstun_timer - delta)
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 620.0 * delta)
+		velocity = _knockback_vel
+		move_and_slide()
+		return
 
 	_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 750.0 * delta)
 
@@ -89,8 +101,14 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: int, knockback_dir: Vector2) -> void:
+	take_combat_damage(amount, knockback_dir, 0.36, 290.0, false)
+
+
+func take_combat_damage(amount: int, knockback_dir: Vector2, hitstun_sec: float = 0.36, knockback_force: float = 290.0, _interrupt_heavy: bool = false) -> void:
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback_dir * 290.0
+	_knockback_vel = knockback_dir * knockback_force
+	_hitstun_timer = maxf(_hitstun_timer, hitstun_sec)
+	_attack_cd = maxf(_attack_cd, _hitstun_timer + 0.22)
 	_update_hp_bar()
 	_spawn_floating_text("-%d" % amount, Color(1.0, 0.85, 0.35))
 

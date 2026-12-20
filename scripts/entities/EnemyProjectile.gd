@@ -14,8 +14,13 @@ var _age: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("enemy_projectiles")
 	body_entered.connect(_on_body_entered)
 	EventBus.all_patients_cured.connect(queue_free)
+
+
+func get_flight_dir() -> Vector2:
+	return _direction
 
 
 func setup(direction: Vector2, speed_px: float = 215.0, dmg: int = 12) -> void:

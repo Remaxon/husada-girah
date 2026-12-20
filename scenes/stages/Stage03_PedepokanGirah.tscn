@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=94 format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/Stage03_PedepokanGirah.gd" id="1_stage3"]
 [ext_resource type="PackedScene" path="res://scenes/entities/PlayerTabib.tscn" id="2_tabib"]
@@ -7,40 +7,202 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/HerbNode.tscn" id="5_herb"]
 [ext_resource type="PackedScene" path="res://scenes/entities/EnemyMuridTeluh.tscn" id="6_murid"]
 [ext_resource type="PackedScene" path="res://scenes/entities/EnemyRohLipyakara.tscn" id="7_roh"]
-[ext_resource type="PackedScene" path="res://scenes/components/BatuSegel.tscn" id="8_segel"]
-[ext_resource type="PackedScene" path="res://scenes/entities/RatnaManggali.tscn" id="9_ratna"]
-[ext_resource type="PackedScene" path="res://scenes/components/NorthGate.tscn" id="10_gate"]
-[ext_resource type="PackedScene" path="res://scenes/components/WoodenSignpost.tscn" id="11_sign"]
-[ext_resource type="PackedScene" path="res://scenes/components/QuestPointer.tscn" id="12_ptr"]
-[ext_resource type="PackedScene" path="res://scenes/components/ProxyCamera2D.tscn" id="13_cam"]
-[ext_resource type="PackedScene" path="res://scenes/components/AlchemyStation.tscn" id="14_station"]
+[ext_resource type="PackedScene" path="res://scenes/components/NorthGate.tscn" id="8_gate"]
+[ext_resource type="PackedScene" path="res://scenes/components/WoodenSignpost.tscn" id="9_sign"]
+[ext_resource type="PackedScene" path="res://scenes/components/QuestPointer.tscn" id="10_ptr"]
+[ext_resource type="PackedScene" path="res://scenes/components/ProxyCamera2D.tscn" id="11_cam"]
+[ext_resource type="PackedScene" path="res://scenes/components/AlchemyStation.tscn" id="12_station"]
+[ext_resource type="PackedScene" path="res://scenes/components/BatuSegel.tscn" id="13_segel"]
+[ext_resource type="PackedScene" path="res://scenes/entities/RatnaManggali.tscn" id="14_ratna"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="15_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/AlchemyTableUI.tscn" id="16_alchemy_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LontarUsadaUI.tscn" id="17_lontar_ui"]
+[ext_resource type="PackedScene" path="res://scenes/stages/Stage03_Lingkungan.tscn" id="18_lingkungan"]
+[ext_resource type="PackedScene" path="res://scenes/components/Stage01Audio.tscn" id="19_audio"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/biji_kecubung_siap.svg" id="herb_biji_kecubung_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/biji_kecubung_dipanen.svg" id="herb_biji_kecubung_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/brotowali_siap.svg" id="herb_brotowali_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/brotowali_dipanen.svg" id="herb_brotowali_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_kenanga_siap.svg" id="herb_bunga_kenanga_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_kenanga_dipanen.svg" id="herb_bunga_kenanga_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_melati_siap.svg" id="herb_bunga_melati_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/bunga_melati_dipanen.svg" id="herb_bunga_melati_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/cengkeh_siap.svg" id="herb_cengkeh_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/cengkeh_dipanen.svg" id="herb_cengkeh_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/daun_bidara_siap.svg" id="herb_daun_bidara_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/daun_bidara_dipanen.svg" id="herb_daun_bidara_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/jahe_merah_siap.svg" id="herb_jahe_merah_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/jahe_merah_dipanen.svg" id="herb_jahe_merah_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kayu_cendana_siap.svg" id="herb_kayu_cendana_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kayu_cendana_dipanen.svg" id="herb_kayu_cendana_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kencur_siap.svg" id="herb_kencur_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kencur_dipanen.svg" id="herb_kencur_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kulit_pule_siap.svg" id="herb_kulit_pule_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/kulit_pule_dipanen.svg" id="herb_kulit_pule_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/pasak_bumi_siap.svg" id="herb_pasak_bumi_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/pasak_bumi_dipanen.svg" id="herb_pasak_bumi_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/sambiloto_siap.svg" id="herb_sambiloto_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/sambiloto_dipanen.svg" id="herb_sambiloto_dipanen"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/temu_putih_siap.svg" id="herb_temu_putih_siap"]
+[ext_resource type="Texture2D" path="res://assets/stage01/girah/herbal/temu_putih_dipanen.svg" id="herb_temu_putih_dipanen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
-size = Vector2(3280, 40)
+size = Vector2(3280, 120)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bottom"]
-size = Vector2(3280, 40)
+size = Vector2(3280, 160)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_left"]
-size = Vector2(40, 2280)
+size = Vector2(200, 4280)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_right"]
-size = Vector2(40, 2280)
+size = Vector2(200, 4280)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog"]
-size = Vector2(3200, 36)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ngate_wing"]
+size = Vector2(230, 56)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fog_warn"]
-size = Vector2(3200, 28)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rumah"]
+size = Vector2(192, 108)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_220"]
-size = Vector2(220, 110)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pendapa"]
+size = Vector2(204, 112)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
-size = Vector2(72, 72)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_alchemy_col"]
+size = Vector2(124, 62)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rack_col"]
+size = Vector2(88, 38)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_pillar"]
+size = Vector2(70, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_fog"]
+size = Vector2(184, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_warn"]
+size = Vector2(190, 44)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_01"]
+size = Vector2(112.9, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_02"]
+size = Vector2(154.1, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_03"]
+size = Vector2(157.5, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_04"]
+size = Vector2(150.9, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_05"]
+size = Vector2(154.3, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_06"]
+size = Vector2(149.8, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_07"]
+size = Vector2(146, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_08"]
+size = Vector2(141.5, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_09"]
+size = Vector2(127, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_10"]
+size = Vector2(155.6, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_11"]
+size = Vector2(110.5, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_12"]
+size = Vector2(159.3, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_13"]
+size = Vector2(145.1, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_14"]
+size = Vector2(140.3, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_15"]
+size = Vector2(144.7, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_16"]
+size = Vector2(147.5, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_17"]
+size = Vector2(146.9, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_18"]
+size = Vector2(150.7, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_19"]
+size = Vector2(144.6, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_20"]
+size = Vector2(129.7, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_21"]
+size = Vector2(167.8, 40)
+
+[sub_resource type="RectangleShape2D" id="WallSeg_22"]
+size = Vector2(84, 40)
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_01"]
+radius = 23
+height = 86.4
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_02"]
+radius = 21.1
+height = 79.2
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_03"]
+radius = 21.6
+height = 81
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_04"]
+radius = 23.5
+height = 88.2
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_05"]
+radius = 24.5
+height = 91.8
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_06"]
+radius = 24.5
+height = 91.8
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_07"]
+radius = 20.6
+height = 77.4
+
+[sub_resource type="CapsuleShape2D" id="StoneCol_08"]
+radius = 20.6
+height = 77.4
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_01"]
+radius = 22.1
+height = 141.7
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_02"]
+radius = 22.1
+height = 141.7
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_03"]
+radius = 21.1
+height = 135.5
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_04"]
+radius = 21.1
+height = 135.5
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_05"]
+radius = 19.7
+height = 126.3
+
+[sub_resource type="CapsuleShape2D" id="RuinCol_06"]
+radius = 19.7
+height = 126.3
 
 [node name="Stage03_PedepokanGirah" type="Node2D"]
 script = ExtResource("1_stage3")
@@ -48,697 +210,553 @@ script = ExtResource("1_stage3")
 [node name="MapVisuals" type="Node2D" parent="."]
 z_index = -10
 
-[node name="DangerCourtyardBg" type="ColorRect" parent="MapVisuals"]
-offset_right = 3200.0
-offset_bottom = 696.0
-color = Color(0.105882, 0.0862745, 0.168627, 1)
-
-[node name="CourtyardPlatform" type="ColorRect" parent="MapVisuals"]
-offset_left = 140.0
-offset_top = 80.0
-offset_right = 3060.0
-offset_bottom = 665.0
-color = Color(0.15, 0.12, 0.23, 0.94)
-
-[node name="CourtyardMistWest" type="Polygon2D" parent="MapVisuals"]
-color = Color(0.42, 0.17, 0.56, 0.34)
-polygon = PackedVector2Array(180, 130, 1020, 120, 1080, 560, 200, 580)
-
-[node name="CourtyardMistCenter" type="Polygon2D" parent="MapVisuals"]
-color = Color(0.32, 0.18, 0.52, 0.38)
-polygon = PackedVector2Array(1180, 120, 2020, 120, 2060, 560, 1140, 560)
-
-[node name="CourtyardMistEast" type="Polygon2D" parent="MapVisuals"]
-color = Color(0.45, 0.16, 0.58, 0.36)
-polygon = PackedVector2Array(2180, 120, 3020, 130, 3000, 580, 2140, 560)
-
-[node name="NorthStoneWalkway" type="ColorRect" parent="MapVisuals"]
-offset_left = 1540.0
-offset_top = 130.0
-offset_right = 1660.0
-offset_bottom = 696.0
-color = Color(0.32, 0.27, 0.38, 0.9)
-
-[node name="ShrinePillarNW" type="ColorRect" parent="MapVisuals"]
-offset_left = 1094.0
-offset_top = 144.0
-offset_right = 1166.0
-offset_bottom = 216.0
-color = Color(0.29, 0.23, 0.34, 1)
-
-[node name="ShrinePillarNE" type="ColorRect" parent="MapVisuals"]
-offset_left = 2034.0
-offset_top = 144.0
-offset_right = 2106.0
-offset_bottom = 216.0
-color = Color(0.29, 0.23, 0.34, 1)
-
-[node name="DangerHeader" type="Label" parent="MapVisuals"]
-offset_left = 300.0
-offset_top = 24.0
-offset_right = 2900.0
-offset_bottom = 60.0
-theme_override_colors/font_color = Color(0.95, 0.8, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0.06, 0.02, 0.1, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
-text = "PELATARAN PEDEPOKAN GIRAH — NONAKTIFKAN 3 BATU SEGEL LIPYAKARA  |  WASPADA MURID TELUH & ROH LIPYAKARA"
-horizontal_alignment = 1
-
-[node name="SafeMiddleLaneBg" type="ColorRect" parent="MapVisuals"]
-offset_top = 725.0
-offset_right = 3200.0
-offset_bottom = 1710.0
-color = Color(0.258824, 0.380392, 0.309804, 1)
-
-[node name="SafeSouthPoskoBg" type="ColorRect" parent="MapVisuals"]
-offset_top = 1710.0
-offset_right = 3200.0
-offset_bottom = 2200.0
-color = Color(0.309804, 0.431373, 0.305882, 1)
-
-[node name="StonePathNS" type="ColorRect" parent="MapVisuals"]
-offset_left = 1540.0
-offset_top = 725.0
-offset_right = 1660.0
-offset_bottom = 2040.0
-color = Color(0.66, 0.6, 0.48, 0.92)
-
-[node name="StonePathUpperEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 360.0
-offset_top = 900.0
-offset_right = 2840.0
-offset_bottom = 980.0
-color = Color(0.66, 0.6, 0.48, 0.92)
-
-[node name="StonePathLowerEW" type="ColorRect" parent="MapVisuals"]
-offset_left = 360.0
-offset_top = 1410.0
-offset_right = 2840.0
-offset_bottom = 1490.0
-color = Color(0.66, 0.6, 0.48, 0.92)
-
-[node name="WestAlleyPath" type="ColorRect" parent="MapVisuals"]
-offset_left = 580.0
-offset_top = 980.0
-offset_right = 660.0
-offset_bottom = 1410.0
-color = Color(0.66, 0.6, 0.48, 0.88)
-
-[node name="EastAlleyPath" type="ColorRect" parent="MapVisuals"]
-offset_left = 2540.0
-offset_top = 980.0
-offset_right = 2620.0
-offset_bottom = 1410.0
-color = Color(0.66, 0.6, 0.48, 0.88)
-
-[node name="RatnaSanctuaryFloor" type="ColorRect" parent="MapVisuals"]
-offset_left = 1430.0
-offset_top = 1005.0
-offset_right = 1770.0
-offset_bottom = 1175.0
-color = Color(0.24, 0.34, 0.36, 0.92)
-
-[node name="RatnaSanctuaryBorder" type="ColorRect" parent="MapVisuals/RatnaSanctuaryFloor"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 330.0
-offset_bottom = 160.0
-color = Color(0.32, 0.45, 0.46, 0.92)
-
-[node name="RatnaTitle" type="Label" parent="MapVisuals"]
-offset_left = 1280.0
-offset_top = 755.0
-offset_right = 1920.0
-offset_bottom = 795.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.68, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.12, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 17
-text = "LORONG TERSEMBUNYI RATNA MANGGALI (ZONA AMAN)"
-horizontal_alignment = 1
-
-[node name="House01Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 440.0
-offset_top = 1020.0
-offset_right = 660.0
-offset_bottom = 1130.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House01Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House01Visual"]
-layout_mode = 0
+[node name="Landmark_PelataranBarat" type="Node2D" parent="MapVisuals"]
+position = Vector2(680, 1340)
+[node name="Title" type="Label" parent="MapVisuals/Landmark_PelataranBarat"]
+offset_left = -220.0
 offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Barat I
-(Nyi Ayu Sari)"
+offset_bottom = 32.0
+text = "PELATARAN SEGEL BARAT"
 horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House02Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1060.0
-offset_top = 1020.0
-offset_right = 1280.0
-offset_bottom = 1130.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House02Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House02Visual"]
-layout_mode = 0
-offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Tengah I
-(Ki Warsa)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House03Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 1920.0
-offset_top = 1020.0
-offset_right = 2140.0
-offset_bottom = 1130.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House03Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House03Visual"]
-layout_mode = 0
-offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Tengah II
-(Mbok Laras)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House04Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 2500.0
-offset_top = 1020.0
-offset_right = 2720.0
-offset_bottom = 1130.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House04Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House04Visual"]
-layout_mode = 0
-offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Timur I
-(Kang Rama)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House05Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 640.0
-offset_top = 1510.0
-offset_right = 860.0
-offset_bottom = 1620.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House05Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House05Visual"]
-layout_mode = 0
-offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Selatan Barat
-(Nyi Ratih)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="House06Visual" type="ColorRect" parent="MapVisuals"]
-offset_left = 2300.0
-offset_top = 1510.0
-offset_right = 2520.0
-offset_bottom = 1620.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Roof" type="ColorRect" parent="MapVisuals/House06Visual"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 100.0
-color = Color(0.64, 0.43, 0.25, 1)
-
-[node name="Label" type="Label" parent="MapVisuals/House06Visual"]
-layout_mode = 0
-offset_right = 220.0
-offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
-theme_override_font_sizes/font_size = 13
-text = "Pondok Selatan Timur
-(Mbah Karsa)"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PoskoGarisDepanFloor" type="ColorRect" parent="MapVisuals"]
-offset_left = 1160.0
-offset_top = 1735.0
-offset_right = 2040.0
-offset_bottom = 2125.0
-color = Color(0.48, 0.36, 0.22, 0.92)
-
-[node name="InnerMat" type="ColorRect" parent="MapVisuals/PoskoGarisDepanFloor"]
-layout_mode = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 860.0
-offset_bottom = 370.0
-color = Color(0.39, 0.29, 0.17, 0.94)
-
-[node name="PoskoLabel" type="Label" parent="MapVisuals/PoskoGarisDepanFloor"]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 880.0
-offset_bottom = 34.0
-theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.08, 0.03, 1)
+theme_override_colors/font_color = Color(0.92, 0.82, 1.0, 0.94)
+theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.18, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
-text = "SELATAN — POSKO GARIS DEPAN, MEJA ALKIMIA & RAK HERBAL PENDUKUNG STAGE 1–2"
+
+[node name="Landmark_AltarPedepokan" type="Node2D" parent="MapVisuals"]
+position = Vector2(1600, 685)
+[node name="Title" type="Label" parent="MapVisuals/Landmark_AltarPedepokan"]
+offset_left = -240.0
+offset_right = 240.0
+offset_bottom = 32.0
+text = "ALTAR PEDEPOKAN CALON ARANG"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 0.96)
+theme_override_colors/font_outline_color = Color(0.14, 0.06, 0.16, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="."]
+[node name="Landmark_PelataranTimur" type="Node2D" parent="MapVisuals"]
+position = Vector2(2520, 1340)
+[node name="Title" type="Label" parent="MapVisuals/Landmark_PelataranTimur"]
+offset_left = -220.0
+offset_right = 220.0
+offset_bottom = 32.0
+text = "PELATARAN SEGEL TIMUR"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.92, 0.82, 1.0, 0.94)
+theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.18, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+
+[node name="WorldBounds" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
-
-[node name="TopWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(1600, -20)
+[node name="TopWall" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1600, 110)
 shape = SubResource("RectangleShape2D_top")
-
-[node name="BottomWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(1600, 2220)
+[node name="BottomWall" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1600, 4125)
 shape = SubResource("RectangleShape2D_bottom")
-
-[node name="LeftWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(-20, 1100)
+[node name="LeftWall" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(95, 2110)
 shape = SubResource("RectangleShape2D_left")
-
-[node name="RightWall" type="CollisionShape2D" parent="WorldBoundaries"]
-position = Vector2(3220, 1100)
+[node name="RightWall" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(3105, 2110)
 shape = SubResource("RectangleShape2D_right")
+[node name="NorthGateWingL" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1410, 218)
+shape = SubResource("RectangleShape2D_ngate_wing")
+[node name="NorthGateWingR" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1790, 218)
+shape = SubResource("RectangleShape2D_ngate_wing")
+[node name="SouthGatePillarL" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1492, 4050)
+shape = SubResource("RectangleShape2D_gate_pillar")
+[node name="SouthGatePillarR" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(1708, 4050)
+shape = SubResource("RectangleShape2D_gate_pillar")
 
-[node name="EnvironmentCollision" type="StaticBody2D" parent="."]
+[node name="RavineCliffCollision" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
+[node name="CliffWestPoly" type="CollisionPolygon2D" parent="RavineCliffCollision"]
+polygon = PackedVector2Array(95, 110, 1340, 110, 1340, 210, 1130, 340, 1010, 560, 880, 770, 640, 960, 360, 1140, 145, 1340, 95, 1340)
+[node name="CliffEastPoly" type="CollisionPolygon2D" parent="RavineCliffCollision"]
+polygon = PackedVector2Array(1860, 110, 3105, 110, 3105, 1340, 3055, 1340, 2840, 1140, 2560, 960, 2320, 770, 2190, 560, 2070, 340, 1860, 210)
 
-[node name="ShrineNWCol" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(1130, 180)
-shape = SubResource("RectangleShape2D_pillar")
+[node name="PedepokanWallCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="WallCol01" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(157.4, 2532.6)
+rotation = -0.0507
+shape = SubResource("WallSeg_01")
+[node name="WallCol02" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(272.8, 2526.7)
+rotation = -0.0517
+shape = SubResource("WallSeg_02")
+[node name="WallCol03" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(410.4, 2519.1)
+rotation = -0.0584
+shape = SubResource("WallSeg_03")
+[node name="WallCol04" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(546.3, 2510.2)
+rotation = -0.0725
+shape = SubResource("WallSeg_04")
+[node name="WallCol05" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(680.6, 2500)
+rotation = -0.0789
+shape = SubResource("WallSeg_05")
+[node name="WallCol06" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(814.3, 2489.8)
+rotation = -0.0731
+shape = SubResource("WallSeg_06")
+[node name="WallCol07" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(943.9, 2481)
+rotation = -0.0622
+shape = SubResource("WallSeg_07")
+[node name="WallCol08" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1069.4, 2473.6)
+rotation = -0.0555
+shape = SubResource("WallSeg_08")
+[node name="WallCol09" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1185.6, 2467.6)
+rotation = -0.0476
+shape = SubResource("WallSeg_09")
+[node name="WallCol10" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1308.8, 2463.1)
+rotation = -0.0273
+shape = SubResource("WallSeg_10")
+[node name="WallCol11" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1423.8, 2460.6)
+rotation = -0.0135
+shape = SubResource("WallSeg_11")
+[node name="WallCol12" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1800.6, 2461.7)
+rotation = 0.0243
+shape = SubResource("WallSeg_12")
+[node name="WallCol13" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1934.8, 2465.4)
+rotation = 0.0308
+shape = SubResource("WallSeg_13")
+[node name="WallCol14" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2059.4, 2470.3)
+rotation = 0.0482
+shape = SubResource("WallSeg_14")
+[node name="WallCol15" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2183.7, 2477.2)
+rotation = 0.0633
+shape = SubResource("WallSeg_15")
+[node name="WallCol16" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2311.5, 2485.8)
+rotation = 0.0705
+shape = SubResource("WallSeg_16")
+[node name="WallCol17" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2440.3, 2495.1)
+rotation = 0.0739
+shape = SubResource("WallSeg_17")
+[node name="WallCol18" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2570.7, 2505.3)
+rotation = 0.0810
+shape = SubResource("WallSeg_18")
+[node name="WallCol19" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2700, 2515.7)
+rotation = 0.0806
+shape = SubResource("WallSeg_19")
+[node name="WallCol20" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2818.8, 2524.7)
+rotation = 0.0693
+shape = SubResource("WallSeg_20")
+[node name="WallCol21" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(2949.3, 2532.6)
+rotation = 0.0543
+shape = SubResource("WallSeg_21")
+[node name="WallCol22" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(3057, 2538.3)
+rotation = 0.0505
+shape = SubResource("WallSeg_22")
+[node name="GatePillarLeft" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1492, 2460)
+shape = SubResource("RectangleShape2D_gate_pillar")
+[node name="GatePillarRight" type="CollisionShape2D" parent="PedepokanWallCollision"]
+position = Vector2(1708, 2460)
+shape = SubResource("RectangleShape2D_gate_pillar")
 
-[node name="ShrineNECol" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(2070, 180)
-shape = SubResource("RectangleShape2D_pillar")
+[node name="GirahBuildingsCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="RumahGirah01_KartoCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(640, 2798)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="RumahGirah02_LaksmiCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(1070, 2718)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="RumahGirah03_SuroCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(540, 3538)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="RumahGirah04_DarmiCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(2130, 2723)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="RumahGirah05_WiroCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(2560, 2808)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="RumahGirah06_EndangCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(2580, 3533)
+shape = SubResource("RectangleShape2D_rumah")
+[node name="PendapaRatnaCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(1280, 3218)
+shape = SubResource("RectangleShape2D_pendapa")
+[node name="AlchemyTableCol" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(1860, 3420)
+shape = SubResource("RectangleShape2D_alchemy_col")
+[node name="RakCol01" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(1975, 3352)
+shape = SubResource("RectangleShape2D_rack_col")
+[node name="RakCol02" type="CollisionShape2D" parent="GirahBuildingsCollision"]
+position = Vector2(1145, 3252)
+shape = SubResource("RectangleShape2D_rack_col")
 
-[node name="House01Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(550, 1075)
-shape = SubResource("RectangleShape2D_house_220")
-
-[node name="House02Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(1170, 1075)
-shape = SubResource("RectangleShape2D_house_220")
-
-[node name="House03Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(2030, 1075)
-shape = SubResource("RectangleShape2D_house_220")
-
-[node name="House04Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(2610, 1075)
-shape = SubResource("RectangleShape2D_house_220")
-
-[node name="House05Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(750, 1565)
-shape = SubResource("RectangleShape2D_house_220")
-
-[node name="House06Col" type="CollisionShape2D" parent="EnvironmentCollision"]
-position = Vector2(2410, 1565)
-shape = SubResource("RectangleShape2D_house_220")
+[node name="RocksAndRuinsCollision" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+[node name="BatuCandiCol01" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(450, 1724.6)
+rotation = 1.5708
+shape = SubResource("StoneCol_01")
+[node name="BatuCandiCol02" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(920, 1395.9)
+rotation = 1.5708
+shape = SubResource("StoneCol_02")
+[node name="BatuCandiCol03" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2280, 1395.6)
+rotation = 1.5708
+shape = SubResource("StoneCol_03")
+[node name="BatuCandiCol04" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2750, 1724.3)
+rotation = 1.5708
+shape = SubResource("StoneCol_04")
+[node name="BatuCandiCol05" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1250, 843.7)
+rotation = 1.5708
+shape = SubResource("StoneCol_05")
+[node name="BatuCandiCol06" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1950, 843.7)
+rotation = 1.5708
+shape = SubResource("StoneCol_06")
+[node name="BatuCandiCol07" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1320, 2096.2)
+rotation = 1.5708
+shape = SubResource("StoneCol_07")
+[node name="BatuCandiCol08" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1880, 2096.2)
+rotation = 1.5708
+shape = SubResource("StoneCol_08")
+[node name="ReruntuhanCol01" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(420, 1134.5)
+rotation = 1.5708
+shape = SubResource("RuinCol_01")
+[node name="ReruntuhanCol02" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2780, 1134.5)
+rotation = 1.5708
+shape = SubResource("RuinCol_02")
+[node name="ReruntuhanCol03" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(1120, 554.7)
+rotation = 1.5708
+shape = SubResource("RuinCol_03")
+[node name="ReruntuhanCol04" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2080, 554.7)
+rotation = 1.5708
+shape = SubResource("RuinCol_04")
+[node name="ReruntuhanCol05" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(390, 2175.1)
+rotation = 1.5708
+shape = SubResource("RuinCol_05")
+[node name="ReruntuhanCol06" type="CollisionShape2D" parent="RocksAndRuinsCollision"]
+position = Vector2(2810, 2175.1)
+rotation = 1.5708
+shape = SubResource("RuinCol_06")
 
 [node name="FogBarrier" type="StaticBody2D" parent="."]
-position = Vector2(1600, 710)
+position = Vector2(1600, 2460)
 collision_layer = 2
 collision_mask = 0
-
-[node name="FogStripOuter" type="ColorRect" parent="FogBarrier"]
-offset_left = -1600.0
-offset_top = -22.0
-offset_right = 1600.0
-offset_bottom = 22.0
-color = Color(0.427451, 0.168627, 0.545098, 0.86)
-
-[node name="FogStripCore" type="ColorRect" parent="FogBarrier"]
-offset_left = -1600.0
-offset_top = -6.0
-offset_right = 1600.0
-offset_bottom = 6.0
-color = Color(0.690196, 0.34902, 0.831373, 0.92)
-
-[node name="FogLabel" type="Label" parent="FogBarrier"]
-offset_left = -760.0
-offset_top = -14.0
-offset_right = 760.0
-offset_bottom = 14.0
-theme_override_colors/font_color = Color(1, 0.92, 1, 1)
-theme_override_colors/font_outline_color = Color(0.18, 0.04, 0.25, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
-text = "~~~~~  GERBANG BATU BERKABUT PEKAT — Pelataran Pedepokan & 3 Segel Lipyakara (Tekan [Tab] Mpu Bahula)  ~~~~~"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier"]
-shape = SubResource("RectangleShape2D_fog")
-
+[node name="PedepokanGateBlocker" type="CollisionShape2D" parent="FogBarrier"]
+shape = SubResource("RectangleShape2D_gate_fog")
 [node name="FogWarningZone" type="Area2D" parent="FogBarrier"]
-position = Vector2(0, 28)
 collision_layer = 0
 collision_mask = 4
+[node name="WarnGate" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
+position = Vector2(0, 26)
+shape = SubResource("RectangleShape2D_gate_warn")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="FogBarrier/FogWarningZone"]
-shape = SubResource("RectangleShape2D_fog_warn")
+[node name="AlchemyStation" parent="." instance=ExtResource("12_station")]
+position = Vector2(1860, 3420)
 
-[node name="NorthGate" parent="." instance=ExtResource("10_gate")]
-position = Vector2(1600, 120)
+[node name="RatnaManggali" parent="." instance=ExtResource("14_ratna")]
+position = Vector2(1280, 3365)
+
+[node name="NorthGate" parent="." instance=ExtResource("8_gate")]
+position = Vector2(1600, 225)
 target_stage_label = "STAGE 4"
-target_stage_name = "Altar Kuil Durga"
-current_region_name = "Sekitar Pedepokan Girah"
+target_stage_name = "Gua Altar Kuil Durga (Setra Gandamayu)"
+current_region_name = "Inti Desa Girah & Mulut Gua Gandamayu"
 
-[node name="AlchemyStation" parent="." instance=ExtResource("14_station")]
-position = Vector2(1600, 1825)
+[node name="Signposts" type="Node2D" parent="."]
+[node name="Sign01_IntiGirah" parent="Signposts" instance=ExtResource("9_sign")]
+position = Vector2(1455, 3590)
+sign_title = "Papan Inti Desa Girah"
+short_label = "← Ratna • Meja Posko →"
+detail_text = "Anda telah tiba di Inti Desa Girah! Temui Ratna Manggali di Pendapa Barat untuk petunjuk 3 Batu Segel Lipyakara, atau gunakan Meja Alkimia Posko di ceruk timur (Wabah dijeda 0%)."
 
-[node name="RatnaManggali" parent="." instance=ExtResource("9_ratna")]
-position = Vector2(1600, 1080)
+[node name="Sign02_GerbangPedepokan" parent="Signposts" instance=ExtResource("9_sign")]
+position = Vector2(1455, 2585)
+sign_title = "Papan Gerbang Pedepokan"
+short_label = "↑ Pelataran Segel [Tab]"
+detail_text = "Di balik tembok batu ini membentang Pelataran Pedepokan Calon Arang! Utus Mpu Bahula [Tab] untuk menonaktifkan 3 Batu Segel Lipyakara & memetik Daun Bidara / Kayu Cendana."
+
+[node name="Sign03_SimpangPelataran" parent="Signposts" instance=ExtResource("9_sign")]
+position = Vector2(1455, 1980)
+sign_title = "Papan Simpang Pelataran"
+short_label = "← Segel 1 • Segel 2 ↑ • Segel 3 →"
+detail_text = "BARAT: Segel 1 (dijaga Murid Teluh). TENGAH UTARA: Segel 2 & Kayu Cendana (dijaga Roh Penjaga Lipyakara — awasi cahaya kuning sebelum charge!). TIMUR: Segel 3 & Bunga Kenanga."
+
+[node name="Sign04_MenujuSetra" parent="Signposts" instance=ExtResource("9_sign")]
+position = Vector2(1455, 480)
+sign_title = "Papan Mulut Gua Gandamayu"
+short_label = "↑ Mulut Gua Altar Durga (S4)"
+detail_text = "Di hadapan Anda menganga Mulut Gua Kala Gandamayu — lorong batu menuju Gua Altar Kuil Dewi Durga tempat Calon Arang bersemayam (Stage 4). Sembuhkan 6/6 warga & padamkan 3/3 Batu Segel untuk memecah segel gua!"
+
+[node name="Patients" type="Node2D" parent="."]
+[node name="Patient01_Karto" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(640, 2905)
+patient_id = "warga_s3_1"
+patient_name = "Mbah Karto"
+initial_symptoms = PackedStringArray("kutukan_kabut", "demam_panas")
+
+[node name="Patient02_Laksmi" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(1070, 2830)
+patient_id = "warga_s3_2"
+patient_name = "Nyi Laksmi"
+initial_symptoms = PackedStringArray("kutukan_kabut", "igau_resah", "nyeri_kepala")
+
+[node name="Patient03_Suro" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(615, 3655)
+patient_id = "warga_s3_3"
+patient_name = "Ki Suro"
+initial_symptoms = PackedStringArray("racun_darah", "bengkak_sendi")
+
+[node name="Patient04_Darmi" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2130, 2835)
+patient_id = "warga_s3_4"
+patient_name = "Mbok Darmi"
+initial_symptoms = PackedStringArray("kutukan_kabut", "batuk_kabut")
+
+[node name="Patient05_Wiro" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2560, 2920)
+patient_id = "warga_s3_5"
+patient_name = "Ki Wiro"
+initial_symptoms = PackedStringArray("lemah_lesu", "mual_perut", "demam_panas")
+
+[node name="Patient06_Endang" parent="Patients" instance=ExtResource("4_villager")]
+position = Vector2(2500, 3650)
+patient_id = "warga_s3_6"
+patient_name = "Nyi Endang"
+initial_symptoms = PackedStringArray("menggigil_beku", "luka_ruam")
 
 [node name="Seals" type="Node2D" parent="."]
-
-[node name="Segel01_Barat" parent="Seals" instance=ExtResource("8_segel")]
-position = Vector2(540, 290)
+[node name="BatuSegel01" parent="Seals" instance=ExtResource("13_segel")]
+position = Vector2(680, 1580)
 seal_id = 1
 seal_name = "Segel 1 — Pelataran Barat"
 
-[node name="Segel02_Tengah" parent="Seals" instance=ExtResource("8_segel")]
-position = Vector2(1600, 320)
+[node name="BatuSegel02" parent="Seals" instance=ExtResource("13_segel")]
+position = Vector2(1600, 940)
 seal_id = 2
-seal_name = "Segel 2 — Gerbang Lipyakara"
+seal_name = "Segel 2 — Ngarai Mulut Gua"
 
-[node name="Segel03_Timur" parent="Seals" instance=ExtResource("8_segel")]
-position = Vector2(2680, 290)
+[node name="BatuSegel03" parent="Seals" instance=ExtResource("13_segel")]
+position = Vector2(2520, 1580)
 seal_id = 3
 seal_name = "Segel 3 — Pelataran Timur"
 
-[node name="Signposts" type="Node2D" parent="."]
-
-[node name="Sign01_Posko" parent="Signposts" instance=ExtResource("11_sign")]
-position = Vector2(1470, 1785)
-sign_title = "Papan Posko Garis Depan Stage 3"
-short_label = "↑ Lorong Ratna & 6 Warga
-←→ Rak Herbal Stage 1–2"
-detail_text = "Stage 3: Sekitar Pedepokan Girah (Wabah awal 25%). Sembuhkan 6 warga bergejala 2–3 tag (termasuk Kutukan Kabut) dan nonaktifkan 3 Batu Segel Lipyakara di pelataran utara untuk memperlambat Wabah Meter!"
-
-[node name="Sign02_LorongRatna" parent="Signposts" instance=ExtResource("11_sign")]
-position = Vector2(1490, 990)
-sign_title = "Petunjuk Lorong Tersembunyi"
-short_label = "Ratna Manggali [E]
-↑ Gerbang Batu Berkabut"
-detail_text = "Bicara dengan Ratna Manggali [E] untuk mendengar petunjuk Batu Segel Lipyakara dan racikan herbal sakral [suci_teluh] + [detoks] bagi warga yang terkena Belenggu Kabut Teluh."
-
-[node name="Sign03_GerbangPelataran" parent="Signposts" instance=ExtResource("11_sign")]
-position = Vector2(1720, 775)
-sign_title = "Peringatan Pelataran Pedepokan"
-short_label = "↑ Segel 1–3 & Herbal Sakral
-⚠ Roh Lipyakara & Kecubung"
-detail_text = "Di utara berjaga Murid Teluh Girah (HP 55, proyektil kabut kembar) dan Roh Penjaga Lipyakara (HP 85, cahaya kuning sebelum charge lurus). Tekan [Tab] untuk mengirim Mpu Bahula dan panen Daun Bidara, Kayu Cendana, Bunga Kenanga, Temu Putih, Pasak Bumi, Kulit Pule — waspadai Kecubung [! TOKSIK]!"
-
-[node name="Patients" type="Node2D" parent="."]
-
-[node name="Patient01_AyuSari" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(620, 1215)
-patient_id = "patient_s3_1"
-patient_name = "Nyi Ayu Sari"
-initial_symptoms = PackedStringArray("kutukan_kabut", "luka_ruam")
-
-[node name="Patient02_KiWarsa" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(1180, 1215)
-patient_id = "patient_s3_2"
-patient_name = "Ki Warsa"
-initial_symptoms = PackedStringArray("kutukan_kabut", "demam_panas", "nyeri_kepala")
-
-[node name="Patient03_MbokLaras" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(2040, 1215)
-patient_id = "patient_s3_3"
-patient_name = "Mbok Laras"
-initial_symptoms = PackedStringArray("kutukan_kabut", "igau_resah", "menggigil_beku")
-
-[node name="Patient04_KangRama" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(2580, 1215)
-patient_id = "patient_s3_4"
-patient_name = "Kang Rama"
-initial_symptoms = PackedStringArray("demam_panas", "lemah_lesu", "menggigil_beku")
-
-[node name="Patient05_NyiRatih" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(800, 1690)
-patient_id = "patient_s3_5"
-patient_name = "Nyi Ratih"
-initial_symptoms = PackedStringArray("kutukan_kabut", "bengkak_sendi", "lemah_lesu")
-
-[node name="Patient06_MbahKarsa" parent="Patients" instance=ExtResource("4_villager")]
-position = Vector2(2380, 1690)
-patient_id = "patient_s3_6"
-patient_name = "Mbah Karsa"
-initial_symptoms = PackedStringArray("racun_darah", "nyeri_kepala", "igau_resah")
-
 [node name="Herbs" type="Node2D" parent="."]
-
-[node name="Herb01_DaunBidara" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(330, 225)
-herb_id = "daun_bidara"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb02_TemuPutih" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(880, 225)
+[node name="Herb01_TemuPutih" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(880, 3190)
 herb_id = "temu_putih"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
+is_danger_zone = false
+ready_texture = ExtResource("herb_temu_putih_siap")
+harvested_texture = ExtResource("herb_temu_putih_dipanen")
 
-[node name="Herb03_KayuCendana" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1280, 250)
-herb_id = "kayu_cendana"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb04_KulitPule" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1920, 250)
-herb_id = "kulit_pule"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb05_BungaKenanga" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2430, 210)
-herb_id = "bunga_kenanga"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb06_PasakBumi" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2880, 405)
+[node name="Herb02_PasakBumi" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(940, 3550)
 herb_id = "pasak_bumi"
-harvest_amount = 3
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb07_Kecubung" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2940, 195)
-herb_id = "biji_kecubung"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = true
-
-[node name="Herb08_Sambiloto" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1240, 1810)
-herb_id = "sambiloto"
-harvest_amount = 2
-respawn_time = 20.0
 is_danger_zone = false
+ready_texture = ExtResource("herb_pasak_bumi_siap")
+harvested_texture = ExtResource("herb_pasak_bumi_dipanen")
 
-[node name="Herb09_Pegagan" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1240, 1940)
-herb_id = "pegagan"
-harvest_amount = 2
-respawn_time = 20.0
+[node name="Herb03_KulitPule" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1180, 3880)
+herb_id = "kulit_pule"
 is_danger_zone = false
+ready_texture = ExtResource("herb_kulit_pule_siap")
+harvested_texture = ExtResource("herb_kulit_pule_dipanen")
 
-[node name="Herb10_BungaMelati" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1240, 2060)
-herb_id = "bunga_melati"
-harvest_amount = 2
-respawn_time = 20.0
+[node name="Herb04_BungaKenanga" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1410, 3055)
+herb_id = "bunga_kenanga"
 is_danger_zone = false
+ready_texture = ExtResource("herb_bunga_kenanga_siap")
+harvested_texture = ExtResource("herb_bunga_kenanga_dipanen")
 
-[node name="Herb11_Brotowali" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1960, 1810)
-herb_id = "brotowali"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb12_Cengkeh" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1960, 1940)
-herb_id = "cengkeh"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb13_KayuSecang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1960, 2060)
-herb_id = "kayu_secang"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb14_TemuIreng" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1420, 2070)
-herb_id = "temu_ireng"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb15_Lempuyang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1780, 2070)
-herb_id = "lempuyang"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb16_Temulawak" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(980, 1215)
-herb_id = "temulawak"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb17_Kunyit" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2240, 1215)
-herb_id = "kunyit"
-harvest_amount = 2
-respawn_time = 20.0
-is_danger_zone = false
-
-[node name="Herb18_JaheMerah" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(980, 1580)
+[node name="Herb05_JaheMerah" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2110, 3140)
 herb_id = "jahe_merah"
-harvest_amount = 2
-respawn_time = 20.0
 is_danger_zone = false
+ready_texture = ExtResource("herb_jahe_merah_siap")
+harvested_texture = ExtResource("herb_jahe_merah_dipanen")
 
-[node name="Herb19_AkarAlang" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(2160, 1580)
-herb_id = "akar_alang_alang"
-harvest_amount = 2
-respawn_time = 20.0
+[node name="Herb06_Sambiloto" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2280, 3490)
+herb_id = "sambiloto"
 is_danger_zone = false
+ready_texture = ExtResource("herb_sambiloto_siap")
+harvested_texture = ExtResource("herb_sambiloto_dipanen")
 
-[node name="Herb20_DaunSirih" parent="Herbs" instance=ExtResource("5_herb")]
-position = Vector2(1600, 1230)
-herb_id = "daun_sirih"
-harvest_amount = 2
-respawn_time = 20.0
+[node name="Herb07_BungaMelati" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1840, 3870)
+herb_id = "bunga_melati"
 is_danger_zone = false
+ready_texture = ExtResource("herb_bunga_melati_siap")
+harvested_texture = ExtResource("herb_bunga_melati_dipanen")
+
+[node name="Herb08_Kencur" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(415, 3240)
+herb_id = "kencur"
+is_danger_zone = false
+ready_texture = ExtResource("herb_kencur_siap")
+harvested_texture = ExtResource("herb_kencur_dipanen")
+
+[node name="Herb09_Brotowali" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2770, 3230)
+herb_id = "brotowali"
+is_danger_zone = false
+ready_texture = ExtResource("herb_brotowali_siap")
+harvested_texture = ExtResource("herb_brotowali_dipanen")
+
+[node name="Herb10_Cengkeh" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2220, 3860)
+herb_id = "cengkeh"
+is_danger_zone = false
+ready_texture = ExtResource("herb_cengkeh_siap")
+harvested_texture = ExtResource("herb_cengkeh_dipanen")
+
+[node name="Herb11_DaunBidaraBarat" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(520, 1460)
+herb_id = "daun_bidara"
+is_danger_zone = true
+ready_texture = ExtResource("herb_daun_bidara_siap")
+harvested_texture = ExtResource("herb_daun_bidara_dipanen")
+
+[node name="Herb12_TemuPutihBarat" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(890, 1890)
+herb_id = "temu_putih"
+is_danger_zone = true
+ready_texture = ExtResource("herb_temu_putih_siap")
+harvested_texture = ExtResource("herb_temu_putih_dipanen")
+
+[node name="Herb13_PasakBumiBarat" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(960, 1140)
+herb_id = "pasak_bumi"
+is_danger_zone = true
+ready_texture = ExtResource("herb_pasak_bumi_siap")
+harvested_texture = ExtResource("herb_pasak_bumi_dipanen")
+
+[node name="Herb14_KayuCendanaUtara" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1410, 790)
+herb_id = "kayu_cendana"
+is_danger_zone = true
+ready_texture = ExtResource("herb_kayu_cendana_siap")
+harvested_texture = ExtResource("herb_kayu_cendana_dipanen")
+
+[node name="Herb15_DaunBidaraUtara" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1790, 790)
+herb_id = "daun_bidara"
+is_danger_zone = true
+ready_texture = ExtResource("herb_daun_bidara_siap")
+harvested_texture = ExtResource("herb_daun_bidara_dipanen")
+
+[node name="Herb16_BungaKenangaTimur" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2680, 1460)
+herb_id = "bunga_kenanga"
+is_danger_zone = true
+ready_texture = ExtResource("herb_bunga_kenanga_siap")
+harvested_texture = ExtResource("herb_bunga_kenanga_dipanen")
+
+[node name="Herb17_KulitPuleTimur" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2310, 1890)
+herb_id = "kulit_pule"
+is_danger_zone = true
+ready_texture = ExtResource("herb_kulit_pule_siap")
+harvested_texture = ExtResource("herb_kulit_pule_dipanen")
+
+[node name="Herb18_KayuCendanaTimur" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(2240, 1140)
+herb_id = "kayu_cendana"
+is_danger_zone = true
+ready_texture = ExtResource("herb_kayu_cendana_siap")
+harvested_texture = ExtResource("herb_kayu_cendana_dipanen")
+
+[node name="Herb19_KecubungTeluh" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1840, 1660)
+herb_id = "biji_kecubung"
+is_danger_zone = true
+ready_texture = ExtResource("herb_biji_kecubung_siap")
+harvested_texture = ExtResource("herb_biji_kecubung_dipanen")
 
 [node name="Enemies" type="Node2D" parent="."]
-
-[node name="Enemy01_MuridTeluhBarat" parent="Enemies" instance=ExtResource("6_murid")]
-position = Vector2(690, 440)
-enemy_name = "Murid Teluh Girah Barat"
-max_hp = 55
-move_speed = 88.0
-projectile_damage = 13
-projectile_speed = 225.0
+[node name="MuridTeluh01_Barat" parent="Enemies" instance=ExtResource("6_murid")] 
+position = Vector2(830, 1570)
+enemy_name = "Murid Teluh Barat"
 twin_projectiles = true
-danger_zone_max_y = 690.0
+danger_zone_max_y = 2410.0
 
-[node name="Enemy02_RohLipyakara" parent="Enemies" instance=ExtResource("7_roh")]
-position = Vector2(1600, 470)
+[node name="MuridTeluh02_Timur" parent="Enemies" instance=ExtResource("6_murid")] 
+position = Vector2(2370, 1570)
+enemy_name = "Murid Teluh Timur"
+twin_projectiles = true
+danger_zone_max_y = 2410.0
+
+[node name="RohLipyakara01_Altar" parent="Enemies" instance=ExtResource("7_roh")] 
+position = Vector2(1600, 1120)
 enemy_name = "Roh Penjaga Lipyakara"
-max_hp = 85
-move_speed = 88.0
-charge_damage = 18
-charge_speed = 470.0
-danger_zone_max_y = 695.0
+danger_zone_max_y = 2410.0
 
-[node name="Enemy03_MuridTeluhTimur" parent="Enemies" instance=ExtResource("6_murid")]
-position = Vector2(2520, 440)
-enemy_name = "Murid Teluh Girah Timur"
-max_hp = 55
-move_speed = 90.0
-projectile_damage = 13
-projectile_speed = 225.0
-twin_projectiles = true
-danger_zone_max_y = 690.0
+[node name="RohLipyakara02_Utara" parent="Enemies" instance=ExtResource("7_roh")] 
+position = Vector2(1600, 620)
+enemy_name = "Roh Penjaga Utara"
+danger_zone_max_y = 2410.0
 
 [node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="LingkunganGirahInti" parent="Entities" instance=ExtResource("18_lingkungan")]
 
 [node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
-position = Vector2(1600, 1935)
+position = Vector2(1600, 3675)
 
 [node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
-position = Vector2(1526, 1945)
+position = Vector2(1520, 3695)
 
-[node name="QuestPointer" parent="." instance=ExtResource("12_ptr")]
-
-[node name="ProxyCamera2D" parent="." instance=ExtResource("13_cam")]
-position = Vector2(1600, 1935)
+[node name="QuestPointer" parent="." instance=ExtResource("10_ptr")]
+[node name="ProxyCamera2D" parent="." instance=ExtResource("11_cam")]
+position = Vector2(1600, 3675)
 
 [node name="GameHUD" parent="." instance=ExtResource("15_hud")]
-
+use_lontar_style = true
 [node name="AlchemyTableUI" parent="." instance=ExtResource("16_alchemy_ui")]
-
+use_lontar_style = true
 [node name="LontarUsadaUI" parent="." instance=ExtResource("17_lontar_ui")]
+use_lontar_style = true
+[node name="Stage01Audio" parent="." instance=ExtResource("19_audio")]
+

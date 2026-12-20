@@ -1,0 +1,33 @@
+{
+  "blender_version": "5.3.0",
+  "engine": "BLENDER_EEVEE",
+  "calibrated_scales": {
+    "35": {
+      "ortho_y_12pct": 13.7075,
+      "char_px_720p": 86
+    },
+    "45": {
+      "ortho_y_12pct": 12.399,
+      "char_px_720p": 85
+    },
+    "55": {
+      "ortho_y_12pct": 10.5545,
+      "char_px_720p": 87
+    }
+  },
+  "directions": [
+    "0_S",
+    "1_SE",
+    "2_E",
+    "3_NE",
+    "4_N",
+    "5_NW",
+    "6_W",
+    "7_SW"
+  ],
+  "poses": [
+    "diam",
+    "melangkah",
+    "periksa"
+  ]
+}

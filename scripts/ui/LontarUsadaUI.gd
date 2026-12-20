@@ -1,48 +1,165 @@
 extends CanvasLayer
-## LontarUsadaUI — Buku Lontar Usada (Terbuka penuh sejak awal: 40/40 Herbal & 12/12 Gejala).
-## Tab 1: Daftar seluruh 40 herbal Nusantara dengan filter kategori, tag efek, lokasi, khasiat, & peringatan toksik.
-## Tab 2: Panduan seluruh 12 gejala wabah, tag penawar wajib, & 2-3 contoh resep kombinasi herbal valid.
-## Saat dibuka, Wabah Meter dijeda penuh (paused).
-
-var _current_category: String = "all"
-var _selected_herb_id: String = "kunyit"
-var _selected_symptom_id: String = "demam_panas"
-
-var _filter_buttons: Dictionary = {}
-var _herb_list_vbox: VBoxContainer
-var _herb_detail_vbox: VBoxContainer
-var _symptom_list_vbox: VBoxContainer
-var _symptom_detail_vbox: VBoxContainer
-var _tab_container: TabContainer
-var _header_count_label: Label
+## Lontar during gameplay. Only the stage owns opening and closing the cauldron.
+@export var use_lontar_style := true
+const Data = preload("res://scripts/ui/FieldLontarData.gd")
+const Plates = preload("res://scripts/ui/HerbalPlates.gd")
+const GOLD := Color("#efcd8b")
+const DIM := Color("#c3a776")
+const PAPER := Color("#f3e9d6")
+const SUB := Color("#cec4af")
+const LINE := Color("#dcb97765")
+const WARN := Color("#ffb59f")
+const SIZE := Vector2(1140,648)
+const HERBS := 0
+const SYMPTOMS := 1
+const RECIPES := 2
+const PATIENTS := 3
+var _current_category := "stage"
+var _selected_herb_id := "kunyit"
+var _selected_symptom_id := "batuk_kabut"
+var _active_tab := 0
+var _selected_case := ""
+var _guide := -1
+var _page := 0
+var _panel := Control.new()
+var _left := Control.new()
+var _scroll := ScrollContainer.new()
+var _body := VBoxContainer.new()
+var _tabs: Array[Button] = []
+var _items: Array[Button] = []
+var _cauldron: Button
+var _close: Button
+var _serif := SystemFont.new()
+var _italic := SystemFont.new()
+var _ink := ShaderMaterial.new()
+var _turn := AudioStreamPlayer.new()
+var _records: Array = []
+var _entries: Array = []
+var _selected := 0
+var _fade: Tween
+var _flip: Tween
+var _update_pending := false
+var _previous_focus: Control
 
 
 func _ready() -> void:
-	visible = false
-	_build_ui()
+	hide()
+	_serif.font_names = PackedStringArray(["Georgia","Liberation Serif","Times New Roman","serif"])
+	_italic.font_names = _serif.font_names
+	_italic.font_italic = true
+	_ink.shader = preload("res://scripts/ui/HerbalInk.gdshader")
+	_turn.stream = preload("res://assets/audio/stage01/lontar.wav")
+	_turn.bus = &"SFX"
+	_turn.volume_db = -10
+	add_child(_turn)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var blur := ShaderMaterial.new()
+	blur.shader = preload("res://scripts/ui/FieldBackdrop.gdshader")
+	shade.material = blur
+	add_child(shade)
+	_panel.size = SIZE
+	add_child(_panel)
+	var glass := ColorRect.new()
+	glass.size = SIZE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/ui/MenuGlass.gdshader")
+	glass.material = mat
+	_panel.add_child(glass)
+	var frame := Control.new()
+	frame.size = SIZE
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.draw.connect(_paint_frame.bind(frame))
+	_panel.add_child(frame)
+	_text(_panel,"Lontar Usada",Rect2(46,12,430,59),36,GOLD)
+	_text(_panel,"W A B A H   D I J E D A",Rect2(812,16,220,46),14,GOLD,HORIZONTAL_ALIGNMENT_RIGHT,false)
+	_close = _button(_panel,"×",Rect2(1063,14,49,49),close_lontar,31)
+	_close.tooltip_text = "Tutup Lontar"
+	for i in 4:
+		var b := _button(_panel,["Herbal","Gejala","Racikan","Pasien"][i],Rect2(102+i*234,74,234,51),_change_tab.bind(i),23)
+		b.draw.connect(_draw_tab.bind(b,i))
+		_tabs.append(b)
+	_left.position = Vector2(43,142)
+	_left.size = Vector2(471,420)
+	_panel.add_child(_left)
+	_scroll.position = Vector2(574,146)
+	_scroll.size = Vector2(526,418)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.get_v_scroll_bar().modulate = DIM
+	_panel.add_child(_scroll)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right",16)
+	margin.add_theme_constant_override("margin_bottom",10)
+	_scroll.add_child(margin)
+	_body.add_theme_constant_override("separation",9)
+	margin.add_child(_body)
+	_text(_panel,"Esc / L   Tutup",Rect2(46,585,204,48),16,SUB,HORIZONTAL_ALIGNMENT_LEFT,false)
+	_text(_panel,"Tab   Ganti tab      ·      ↑ ↓   Pilih      ·      PgUp / PgDn   Gulir",Rect2(239,585,632,48),15,SUB,HORIZONTAL_ALIGNMENT_CENTER,false)
+	_cauldron = _button(_panel,"R   Buka Kuali",Rect2(864,584,232,50),_open_kettle,19)
+	_cauldron.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	EventBus.herb_inventory_changed.connect(_request_update)
+	EventBus.patient_diagnosed.connect(_request_update.unbind(1))
 
 
-func open_lontar(default_tab: int = 0) -> void:
+func _fit() -> void:
+	var area := get_viewport().get_visible_rect().size
+	_panel.scale = Vector2.ONE * minf(area.x/1280, area.y/720)
+	_panel.position = (area-SIZE*_panel.scale)*.5
+
+
+func _request_update() -> void:
+	if visible and not _update_pending:
+		_update_pending = true
+		_update.call_deferred()
+
+
+func _update() -> void:
+	_update_pending = false
 	if visible:
+		_records = Data.records()
+		select_tab(_active_tab)
+
+
+func open_lontar(default_tab := 0, recipe_id := "") -> void:
+	if visible or GameManager.stage_ended or "pause_menu" in GameManager.modal_sources:
 		return
-	visible = true
+	_previous_focus = get_viewport().gui_get_focus_owner()
+	if _previous_focus:
+		_previous_focus.release_focus()
 	GameManager.set_plague_paused("lontar", true)
 	GameManager.set_modal_open("lontar", true)
-	if _tab_container != null:
-		_tab_container.current_tab = clampi(default_tab, 0, 1)
-	_populate_herb_list()
-	_show_herb_detail(_selected_herb_id)
-	_populate_symptom_list()
-	_show_symptom_detail(_selected_symptom_id)
+	show()
+	_records = Data.records()
+	_selected_case = "phase_%d" % GameManager.boss_phase if GameManager.is_boss_stage else GameManager.last_diagnosed_patient_id
+	for record in _records:
+		if record.id == recipe_id and record.known and not record.done:
+			_selected_case = recipe_id
+			default_tab = RECIPES
+			break
+	_guide = -1
+	_tabs[PATIENTS].text = "Fase Pertempuran" if GameManager.is_boss_stage else "Pasien"
+	_cauldron.disabled = GameManager.active_character != GameManager.ActiveCharacter.TABIB
+	_cauldron.text = "Kuali khusus Wira" if _cauldron.disabled else ("R   Kembali ke Kuali" if "cauldron" in GameManager.modal_sources else "R   Buka Kuali")
+	select_tab(default_tab)
+	if _fade:
+		_fade.kill()
+	_panel.modulate.a = 0
+	_fade = create_tween()
+	_fade.tween_property(_panel,"modulate:a",1.0,.24)
 	EventBus.lontar_toggled.emit(true)
 
 
 func close_lontar() -> void:
 	if not visible:
 		return
-	visible = false
-	GameManager.set_plague_paused("lontar", false)
-	GameManager.set_modal_open("lontar", false)
+	hide()
+	GameManager.set_plague_paused("lontar",false)
+	GameManager.set_modal_open("lontar",false)
+	if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
+		_previous_focus.grab_focus()
 	EventBus.lontar_toggled.emit(false)
 
 
@@ -53,619 +170,439 @@ func toggle_lontar() -> void:
 		open_lontar()
 
 
-func _build_ui() -> void:
-	var backdrop: ColorRect = ColorRect.new()
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.06, 0.04, 0.03, 0.78)
-	add_child(backdrop)
-
-	var main_panel: PanelContainer = PanelContainer.new()
-	main_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	main_panel.offset_left = 48.0
-	main_panel.offset_top = 32.0
-	main_panel.offset_right = -48.0
-	main_panel.offset_bottom = -32.0
-	main_panel.add_theme_stylebox_override("panel", _make_box(Color(0.19, 0.12, 0.08, 0.98), Color(0.83, 0.63, 0.09), 3, 12))
-	add_child(main_panel)
-
-	var root_vbox: VBoxContainer = VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 10)
-	main_panel.add_child(root_vbox)
-
-	# --- HEADER ---
-	var header_hbox: HBoxContainer = HBoxContainer.new()
-	header_hbox.add_theme_constant_override("separation", 12)
-	root_vbox.add_child(header_hbox)
-
-	var title_vbox: VBoxContainer = VBoxContainer.new()
-	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header_hbox.add_child(title_vbox)
-
-	var title_lbl: Label = Label.new()
-	title_lbl.text = "BUKU LONTAR USADA — ENSIKLOPEDIA HERBAL NUSANTARA"
-	title_lbl.add_theme_font_size_override("font_size", 21)
-	title_lbl.add_theme_color_override("font_color", Color(0.97, 0.88, 0.56))
-	title_vbox.add_child(title_lbl)
-
-	_header_count_label = Label.new()
-	_header_count_label.text = "Terbuka Penuh: 40/40 Herbal Nusantara & 12/12 Gejala Wabah • Gunakan untuk mencocokkan Tag Efek saat meracik"
-	_header_count_label.add_theme_font_size_override("font_size", 12)
-	_header_count_label.add_theme_color_override("font_color", Color(0.88, 0.82, 0.7))
-	title_vbox.add_child(_header_count_label)
-
-	var pause_badge: PanelContainer = PanelContainer.new()
-	pause_badge.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.42, 0.22), Color(0.45, 0.88, 0.55), 2, 6))
-	header_hbox.add_child(pause_badge)
-	var pause_lbl: Label = Label.new()
-	pause_lbl.text = "  WABAH METER DIJEDA  "
-	pause_lbl.add_theme_font_size_override("font_size", 13)
-	pause_lbl.add_theme_color_override("font_color", Color(0.92, 1.0, 0.92))
-	pause_badge.add_child(pause_lbl)
-
-	var close_btn: Button = Button.new()
-	close_btn.text = "  [X] Tutup (L / Esc)  "
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.add_theme_stylebox_override("normal", _make_box(Color(0.55, 0.18, 0.16), Color(0.95, 0.6, 0.45), 2, 6))
-	close_btn.pressed.connect(close_lontar)
-	header_hbox.add_child(close_btn)
-
-	# --- TABS ---
-	_tab_container = TabContainer.new()
-	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tab_container.add_theme_font_size_override("font_size", 15)
-	root_vbox.add_child(_tab_container)
-
-	_build_tab_herbs()
-	_build_tab_symptoms()
-	_tab_container.set_tab_title(0, "Tab 1: Daftar 40 Herbal Nusantara")
-	_tab_container.set_tab_title(1, "Tab 2: Panduan 12 Gejala & Resep Ramuan")
-
-
-func _build_tab_herbs() -> void:
-	var tab1: VBoxContainer = VBoxContainer.new()
-	tab1.name = "TabHerbs"
-	tab1.add_theme_constant_override("separation", 8)
-	_tab_container.add_child(tab1)
-
-	# Filter Bar
-	var filter_hbox: HBoxContainer = HBoxContainer.new()
-	filter_hbox.add_theme_constant_override("separation", 6)
-	tab1.add_child(filter_hbox)
-
-	var filters: Array = [
-		["all", "Semua (40)"],
-		["owned", "Di Kantong"],
-		["empon_empon", "Empon-Empon"],
-		["daun_berkhasiat", "Daun"],
-		["akar_batang_kulit", "Akar & Kayu"],
-		["rempah_biji", "Rempah & Biji"],
-		["bunga_buah_sakral", "Bunga & Sakral"],
-		["toksik", "! Toksik"],
-	]
-	for f in filters:
-		var fid: String = String(f[0])
-		var flabel: String = String(f[1])
-		var btn: Button = Button.new()
-		btn.text = flabel
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 12)
-		btn.pressed.connect(_on_filter_selected.bind(fid))
-		filter_hbox.add_child(btn)
-		_filter_buttons[fid] = btn
-
-	# Split Content: Left List + Right Detail Card
-	var split: HBoxContainer = HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 12)
-	tab1.add_child(split)
-
-	var left_panel: PanelContainer = PanelContainer.new()
-	left_panel.custom_minimum_size = Vector2(360, 0)
-	left_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.09, 0.06), Color(0.55, 0.4, 0.22), 2, 8))
-	split.add_child(left_panel)
-
-	var left_scroll: ScrollContainer = ScrollContainer.new()
-	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.add_child(left_scroll)
-
-	_herb_list_vbox = VBoxContainer.new()
-	_herb_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_herb_list_vbox.add_theme_constant_override("separation", 4)
-	left_scroll.add_child(_herb_list_vbox)
-
-	var right_panel: PanelContainer = PanelContainer.new()
-	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.95, 0.90, 0.78), Color(0.68, 0.48, 0.16), 2, 8))
-	split.add_child(right_panel)
-
-	var right_scroll: ScrollContainer = ScrollContainer.new()
-	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.add_child(right_scroll)
-
-	_herb_detail_vbox = VBoxContainer.new()
-	_herb_detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_herb_detail_vbox.add_theme_constant_override("separation", 10)
-	right_scroll.add_child(_herb_detail_vbox)
-
-
-func _build_tab_symptoms() -> void:
-	var tab2: HBoxContainer = HBoxContainer.new()
-	tab2.name = "TabSymptoms"
-	tab2.add_theme_constant_override("separation", 12)
-	_tab_container.add_child(tab2)
-
-	var left_panel: PanelContainer = PanelContainer.new()
-	left_panel.custom_minimum_size = Vector2(360, 0)
-	left_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.09, 0.06), Color(0.55, 0.4, 0.22), 2, 8))
-	tab2.add_child(left_panel)
-
-	var left_scroll: ScrollContainer = ScrollContainer.new()
-	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.add_child(left_scroll)
-
-	_symptom_list_vbox = VBoxContainer.new()
-	_symptom_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_symptom_list_vbox.add_theme_constant_override("separation", 5)
-	left_scroll.add_child(_symptom_list_vbox)
-
-	var right_panel: PanelContainer = PanelContainer.new()
-	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.add_theme_stylebox_override("panel", _make_box(Color(0.95, 0.90, 0.78), Color(0.68, 0.48, 0.16), 2, 8))
-	tab2.add_child(right_panel)
-
-	var right_scroll: ScrollContainer = ScrollContainer.new()
-	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.add_child(right_scroll)
-
-	_symptom_detail_vbox = VBoxContainer.new()
-	_symptom_detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_symptom_detail_vbox.add_theme_constant_override("separation", 10)
-	right_scroll.add_child(_symptom_detail_vbox)
-
-
-func _on_filter_selected(category_id: String) -> void:
-	_current_category = category_id
-	_populate_herb_list()
-
-
-func _populate_herb_list() -> void:
-	if _herb_list_vbox == null:
+func _open_kettle() -> void:
+	if _cauldron.disabled:
 		return
-	for child in _herb_list_vbox.get_children():
+	if "cauldron" in GameManager.modal_sources:
+		close_lontar()
+	else:
+		GameManager.alchemy_from_station = false
+		EventBus.alchemy_table_requested.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventKey:
+		get_viewport().set_input_as_handled()
+		if not event.pressed:
+			return
+		if event.is_action_pressed("open_lontar") or event.is_action_pressed("pause") or event.keycode == KEY_ESCAPE:
+			close_lontar()
+		elif event.is_action_pressed("open_cauldron"):
+			_open_kettle()
+		elif event.keycode == KEY_TAB and not event.echo:
+			_change_tab(posmod(_active_tab + (-1 if event.shift_pressed else 1),4))
+		elif event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN,KEY_HOME,KEY_END]:
+			match event.keycode:
+				KEY_PAGEUP: _scroll.scroll_vertical -= 190
+				KEY_PAGEDOWN: _scroll.scroll_vertical += 190
+				KEY_HOME: _scroll.scroll_vertical = 0
+				KEY_END: _scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+		elif _active_tab == HERBS and event.keycode in [KEY_Q,KEY_E]:
+			_filter(-1 if event.keycode == KEY_Q else 1)
+		elif not _entries.is_empty():
+			match event.keycode:
+				KEY_LEFT: _move(-1)
+				KEY_RIGHT: _move(1)
+				KEY_UP: _move(-3 if _active_tab == HERBS else -1)
+				KEY_DOWN: _move(3 if _active_tab == HERBS else 1)
+				KEY_ENTER,KEY_KP_ENTER:
+					if _active_tab == PATIENTS and _entries[_selected].known:
+						_open_recipe(_entries[_selected].id)
+	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]:
+		get_viewport().set_input_as_handled()
+
+
+func _paint_frame(c: Control) -> void:
+	c.draw_rect(Rect2(Vector2.ZERO,SIZE),LINE,false,2)
+	for p in [Vector2.ZERO,Vector2(SIZE.x,0),SIZE,Vector2(0,SIZE.y)]:
+		var d: Vector2 = (SIZE/2-p).sign()
+		var origin: Vector2 = p+d*9
+		c.draw_polyline(PackedVector2Array([origin+Vector2(d.x*42,0),origin,origin+Vector2(0,d.y*42)]),DIM,1,true)
+		_diamond(c,origin+d*6,3)
+	for y in [126,581]:
+		c.draw_line(Vector2(41,y),Vector2(535,y),LINE)
+		c.draw_line(Vector2(555,y),Vector2(1099,y),LINE)
+		_diamond(c,Vector2(545,y),5)
+	c.draw_line(Vector2(545,145),Vector2(545,563),LINE)
+	for i in 3:
+		var branch := Vector2(380+i*37,56-i*9)
+		c.draw_line(Vector2(544,8),branch, Color(GOLD,.28),1,true)
+		for j in 4:
+			var a := branch.lerp(Vector2(544,8),j*.17)
+			var v := Vector2(-42,23 if j%2==0 else -10)
+			c.draw_colored_polygon(PackedVector2Array([a,a+v*.4+Vector2(0,4),a+v,a+v*.58-Vector2(0,2)]),Color(GOLD,.20))
+
+
+func _diamond(c: Control, p: Vector2, r: float) -> void:
+	c.draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]),GOLD)
+
+
+func _draw_tab(b: Button,i: int) -> void:
+	if i == _active_tab:
+		b.draw_line(Vector2(38,50),Vector2(196,50),GOLD,2)
+		_diamond(b,Vector2(117,50),4)
+
+
+func _button(parent: Control, title: String, bounds: Rect2, action: Callable, points := 20) -> Button:
+	var b := Button.new()
+	b.text = title
+	b.position = bounds.position
+	b.size = bounds.size
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_override("font",_serif)
+	b.add_theme_font_size_override("font_size",points)
+	for style in ["normal","hover","pressed","disabled","focus"]:
+		b.add_theme_stylebox_override(style,StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color",PAPER)
+	b.add_theme_color_override("font_hover_color",GOLD)
+	b.add_theme_color_override("font_pressed_color",GOLD)
+	b.add_theme_color_override("font_disabled_color",DIM)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+
+func _text(parent: Control, title: String, rect: Rect2, points: int, tint: Color, align := HORIZONTAL_ALIGNMENT_LEFT, serif := true) -> Label:
+	var l := Label.new()
+	l.position = rect.position
+	l.text = title
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if serif:
+		l.add_theme_font_override("font",_serif)
+	l.add_theme_font_size_override("font_size",points)
+	l.add_theme_color_override("font_color",tint)
+	l.size = rect.size
+	parent.add_child(l)
+	return l
+
+
+func _art(id: String) -> TextureRect:
+	var a := TextureRect.new()
+	a.texture = Plates.specimen(id)
+	a.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	a.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.material = _ink
+	return a
+
+func _clear(parent: Control) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
 		child.queue_free()
 
-	# Highlight tombol filter aktif
-	for fid in _filter_buttons.keys():
-		var b: Button = _filter_buttons[fid]
-		if String(fid) == _current_category:
-			b.add_theme_stylebox_override("normal", _make_box(Color(0.83, 0.63, 0.09), Color(1.0, 0.92, 0.6), 2, 5))
-			b.add_theme_color_override("font_color", Color(0.12, 0.07, 0.04))
+
+func _change_tab(index: int) -> void:
+	_turn.play()
+	select_tab(index)
+
+
+func select_tab(index: int) -> void:
+	_active_tab = clampi(index,HERBS,PATIENTS)
+	for i in _tabs.size():
+		_tabs[i].add_theme_color_override("font_color",GOLD if i == _active_tab else SUB)
+		_tabs[i].queue_redraw()
+	var key := ""
+	match _active_tab:
+		HERBS:
+			_entries = Data.herbs(_current_category)
+			key = _selected_herb_id
+		SYMPTOMS:
+			_entries = AlchemyDatabase.symptoms_list
+			key = _selected_symptom_id
+		RECIPES, PATIENTS:
+			_entries = _records.duplicate()
+			key = _selected_case
+			if _active_tab == RECIPES:
+				for i in Data.GUIDES.size():
+					_entries.append({"id":"guide_%d" % i,"name":Data.GUIDES[i][0],"guide":i})
+				if _guide >= 0:
+					key = "guide_%d" % _guide
+	_selected = 0
+	for i in _entries.size():
+		if _entries[i].id == key:
+			_selected = i
+	_page = floori(float(_selected)/_capacity())
+	_list()
+	_detail()
+
+
+func _capacity() -> int:
+	return 9 if _active_tab == HERBS else 6
+
+
+func _filter(direction: int) -> void:
+	var keys := Data.FILTERS.keys()
+	_current_category = keys[posmod(keys.find(_current_category)+direction,keys.size())]
+	_selected_herb_id = ""
+	_change_tab(HERBS)
+
+
+func _move(step: int) -> void:
+	_choose(posmod(_selected+step,_entries.size()))
+
+
+func _paginate(step: int) -> void:
+	var count := ceili(float(_entries.size())/_capacity())
+	_choose(posmod(_page+step,count)*_capacity())
+
+
+func _choose(i: int) -> void:
+	_selected = i
+	var entry: Dictionary = _entries[i]
+	match _active_tab:
+		HERBS: _selected_herb_id = entry.id
+		SYMPTOMS: _selected_symptom_id = entry.id
+		PATIENTS,RECIPES:
+			_guide = entry.get("guide",-1)
+			if _guide < 0:
+				_selected_case = entry.id
+	var page := floori(float(i)/_capacity())
+	if page != _page:
+		_page = page
+		_turn.play()
+		_list()
+	else:
+		for b in _items:
+			b.queue_redraw()
+	_detail()
+
+
+func _list() -> void:
+	_items.clear()
+	_clear(_left)
+	var count := _entries.size()
+	var label := ""
+	match _active_tab:
+		HERBS:
+			label = "%s   ·   %d" % [Data.FILTERS[_current_category],count]
+			_button(_left,"‹",Rect2(25,0,54,41),_filter.bind(-1),28).tooltip_text = "Filter sebelumnya  [Q]"
+			_button(_left,"›",Rect2(392,0,54,41),_filter.bind(1),28).tooltip_text = "Filter berikutnya  [E]"
+		SYMPTOMS: label = "Gejala   ·   %d" % count
+		RECIPES: label = "Racikan   ·   Bab %d" % GameManager.current_stage
+		PATIENTS:
+			label = "Bab %d   ·   %d dari %d warga sembuh" % [GameManager.current_stage,GameManager.cured_patients,GameManager.total_patients]
+			if GameManager.is_boss_stage:
+				label = "Calon Arang   ·   Fase %d dari 3" % GameManager.boss_phase
+	_text(_left,label,Rect2(50,0,371,41),19,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+	if not count:
+		_text(_left,"Belum ada herbal di kantong.",Rect2(0,158,471,55),19,SUB,HORIZONTAL_ALIGNMENT_CENTER)
+	var first := _page*_capacity()
+	for i in range(first,mini(first+_capacity(),count)):
+		var j := i-first
+		var h: Dictionary = _entries[i]
+		var rect := Rect2(0,49+54*j,471,52)
+		if _active_tab == HERBS:
+			rect = Rect2((j%3)*157,46+111*floori(j/3.0),157,109)
+		var b := _button(_left,"",rect,_choose.bind(i))
+		b.accessibility_name = h.name
+		b.draw.connect(_highlight.bind(b,i))
+		b.mouse_entered.connect(b.queue_redraw)
+		b.mouse_exited.connect(b.queue_redraw)
+		_items.append(b)
+		if _active_tab == HERBS:
+			var icon := _art(h.id)
+			icon.position = Vector2(30,4)
+			icon.size = Vector2(97,70)
+			var stock := GameManager.get_herb_count(h.id)
+			if stock == 0:
+				icon.modulate = Color(.78,.78,.76,.75)
+			b.add_child(icon)
+			_text(b,h.name,Rect2(1,76,155,27),15,PAPER,HORIZONTAL_ALIGNMENT_CENTER)
+			_text(b,"×%d" % stock,Rect2(97,3,53,23),14,GOLD if stock else SUB,HORIZONTAL_ALIGNMENT_RIGHT,false)
 		else:
-			b.add_theme_stylebox_override("normal", _make_box(Color(0.28, 0.18, 0.11), Color(0.55, 0.4, 0.22), 1, 5))
-			b.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
+			var status := ""
+			if _active_tab == SYMPTOMS:
+				for r in _records:
+					if h.id in r.symptoms:
+						status = "Pasien aktif"
+			elif h.has("guide"):
+				status = "Panduan"
+			else:
+				status = h.status if _active_tab == PATIENTS or h.known else "Terkunci"
+			var points := 19
+			while points > 14 and _serif.get_string_size(h.name,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x > 290:
+				points -= 1
+			_text(b,h.name,Rect2(22,0,290,52),points,PAPER)
+			_text(b,status,Rect2(319,0,140,52),14,DIM if status in ["Terkunci","Belum diperiksa","Panduan"] else GOLD,HORIZONTAL_ALIGNMENT_RIGHT,false)
+	var pages := ceili(float(count)/_capacity())
+	if pages > 1:
+		_button(_left,"‹",Rect2(125,379,60,41),_paginate.bind(-1),26)
+		_button(_left,"›",Rect2(286,379,60,41),_paginate.bind(1),26)
+		_text(_left,"%02d   /   %02d" % [_page+1,pages],Rect2(185,380,101,40),15,GOLD,HORIZONTAL_ALIGNMENT_CENTER,false)
+	elif _active_tab == HERBS:
+		_text(_left,"Q / E   Ganti filter",Rect2(0,380,471,40),14,SUB,HORIZONTAL_ALIGNMENT_CENTER,false)
 
-	var all_herbs: Array = AlchemyDatabase.get_all_herbs()
-	var filtered: Array = []
-	for herb in all_herbs:
-		var hid: String = String(herb.get("id", ""))
-		var cat: String = String(herb.get("category", ""))
-		var tags: Array = herb.get("effect_tags", [])
-		if _current_category == "all":
-			filtered.append(herb)
-		elif _current_category == "owned":
-			if GameManager.get_herb_count(hid) > 0:
-				filtered.append(herb)
-		elif _current_category == "toksik":
-			if tags.has("toksik"):
-				filtered.append(herb)
-		elif cat == _current_category:
-			filtered.append(herb)
 
-	if filtered.is_empty():
-		var empty_lbl: Label = Label.new()
-		empty_lbl.text = "Tidak ada herbal pada filter ini."
-		empty_lbl.add_theme_color_override("font_color", Color(0.8, 0.75, 0.65))
-		_herb_list_vbox.add_child(empty_lbl)
+func _highlight(b: Button, index: int) -> void:
+	if index == _selected or b.is_hovered():
+		b.draw_rect(Rect2(1,1,b.size.x-2,b.size.y-2), Color(GOLD,.105 if index == _selected else .052))
+	if index == _selected:
+		_diamond(b,Vector2(8,b.size.y/2),4)
+
+
+func _line(caption: String, points := 17, tint := PAPER, serif := false, parent: Container = _body) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.text = caption.replace("�","–")
+	if serif:
+		l.add_theme_font_override("font",_serif)
+	l.add_theme_font_size_override("font_size",points)
+	l.add_theme_color_override("font_color",tint)
+	l.add_theme_constant_override("line_spacing",1)
+	parent.add_child(l)
+	return l
+
+
+func _section(title: String, desc: String) -> void:
+	_line(title,20,GOLD,true)
+	_line(desc)
+
+
+func _detail() -> void:
+	_clear(_body)
+	_scroll.scroll_vertical = 0
+	if _entries.is_empty():
+		_line("Kantong kosong",29,GOLD,true)
+		_line("Pilih filter Herbal di Bab Ini untuk mencari lokasi tumbuh. Tekan E di dekat tanaman untuk memetiknya.")
 		return
-
-	var index_num: int = 1
-	for herb in filtered:
-		var hid: String = String(herb.get("id", ""))
-		var hname: String = String(herb.get("name", hid))
-		var tags: Array = herb.get("effect_tags", [])
-		var is_toxic: bool = tags.has("toksik")
-		var stock: int = GameManager.get_herb_count(hid)
-
-		var btn: Button = Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		var suffix: String = ""
-		if stock > 0:
-			suffix += "  [Stok: %d]" % stock
-		if is_toxic:
-			suffix += "  [! TOKSIK]"
-		btn.text = "%02d. %s%s" % [index_num, hname, suffix]
-		btn.add_theme_font_size_override("font_size", 13)
-
-		var is_sel: bool = (hid == _selected_herb_id)
-		var bg: Color = Color(0.45, 0.28, 0.14) if is_sel else (Color(0.32, 0.14, 0.36) if is_toxic else Color(0.22, 0.14, 0.09))
-		var border: Color = Color(0.95, 0.78, 0.22) if is_sel else (Color(0.75, 0.35, 0.85) if is_toxic else Color(0.4, 0.28, 0.16))
-		btn.add_theme_stylebox_override("normal", _make_box(bg, border, 2 if is_sel else 1, 5))
-		btn.add_theme_color_override("font_color", Color(1.0, 0.82, 1.0) if is_toxic else Color(0.96, 0.92, 0.82))
-		btn.pressed.connect(func() -> void:
-			_selected_herb_id = hid
-			_populate_herb_list()
-			_show_herb_detail(hid)
-		)
-		_herb_list_vbox.add_child(btn)
-		index_num += 1
+	var entry: Dictionary = _entries[_selected]
+	match _active_tab:
+		HERBS: _herb(entry)
+		SYMPTOMS: _symptom(entry)
+		PATIENTS,RECIPES:
+			if entry.has("guide"):
+				_line(entry.name,28,GOLD,true)
+				_line(Data.GUIDES[entry.guide][1])
+			else:
+				_patient(entry)
+	if _flip:
+		_flip.kill()
+	_body.modulate.a = .3
+	_flip = create_tween()
+	_flip.tween_property(_body,"modulate:a",1.0,.14)
 
 
-func _show_herb_detail(herb_id: String) -> void:
-	if _herb_detail_vbox == null:
+func _herb(h: Dictionary) -> void:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation",16)
+	_body.add_child(header)
+	var icon := _art(h.id)
+	icon.custom_minimum_size = Vector2(144,144)
+	header.add_child(icon)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	header.add_child(names)
+	_line(h.name,29,GOLD,true,names)
+	_line(h.latin_name,18,PAPER,false,names).add_theme_font_override("font",_italic)
+	_line("%s   ·   %s" % [h.local_name,String(h.rarity).capitalize()],16,SUB,false,names)
+	_line(AlchemyDatabase.get_category_label(h.category),15,SUB,false,names)
+	var stock := "Stok di kantong   ×%d" % GameManager.get_herb_count(h.id)
+	if Data.in_chapter(h):
+		stock += "     ·     Tumbuh di Bab %d" % GameManager.current_stage
+	_line(stock,17,GOLD)
+	if "toksik" in h.effect_tags:
+		_line("Peringatan bahan toksik",20,WARN,true)
+		_line(Data.GUIDES[2][1])
+	_section("Lokasi tumbuh",h.location_label)
+	_line("Khasiat dalam permainan",20,GOLD,true)
+	for tag in h.effect_tags:
+		var info := AlchemyDatabase.get_tag_info(tag)
+		_line(info.label+"  ·  "+info.description,16)
+	_section("Catatan Usada",h.educational_note)
+	_line("Keterangan dalam permainan ini bukan panduan pengobatan.",14,SUB)
+
+
+func _link(caption: String, action: Callable) -> void:
+	var b := _button(_body,caption+"   ›",Rect2(),action,18)
+	b.custom_minimum_size.y = 40
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_color_override("font_color",GOLD)
+
+
+func _open_recipe(id: String) -> void:
+	_selected_case = id
+	_guide = -1
+	_change_tab(RECIPES)
+
+
+func _open_herb(id: String) -> void:
+	_selected_herb_id = id
+	_current_category = "all"
+	_change_tab(HERBS)
+
+
+func _symptom(s: Dictionary) -> void:
+	_line(s.name,28,GOLD,true)
+	_line("%s   ·   Mulai Bab %d" % [String(s.severity).capitalize(),s.min_stage],15,SUB)
+	_line(s.description)
+	_section("Efek untuk gejala ini",Data.effects([s.id]))
+	for r in _records:
+		if s.id in r.symptoms:
+			_section("Diagnosis lengkap  ·  "+r.name,Data.effects(r.symptoms))
+			_line("Contoh ramuan  ·  "+Data.Cases.formula(r.options[0]),16,SUB)
+			_line(Data.missing(r.options[0]),16,GOLD)
+			_link("Lihat racikan",_open_recipe.bind(r.id))
+	_section("Petunjuk Usada",s.hint_text)
+	_line("Herbal terkait",20,GOLD,true)
+	for h in AlchemyDatabase.herbs_list:
+		for tag in s.required_tags:
+			if tag in h.effect_tags:
+				_link("%s   ×%d" % [h.name,GameManager.get_herb_count(h.id)],_open_herb.bind(h.id))
+				break
+
+
+func _patient(r: Dictionary) -> void:
+	_line(r.name,29,GOLD,true)
+	_line("Bab %d   ·   %s" % [GameManager.current_stage,r.status],16,SUB)
+	if not r.known:
+		_line("Racikan akan terbuka saat fase ini dimulai." if GameManager.is_boss_stage else "Periksa warga ini dengan Tabib Wira menggunakan E untuk membuka diagnosis dan panduan racikan.")
 		return
-	for child in _herb_detail_vbox.get_children():
-		child.queue_free()
-
-	var herb: Dictionary = AlchemyDatabase.get_herb(herb_id)
-	if herb.is_empty():
+	if r.done:
+		_line("Fase telah dilewati." if GameManager.is_boss_stage else "Warga ini sudah sembuh dan tidak membutuhkan ramuan lagi.")
+	else:
+		var names := PackedStringArray()
+		for id in r.symptoms:
+			names.append(AlchemyDatabase.get_symptom_name(id))
+		_section("Gejala aktif","   +   ".join(names))
+		_section("Efek yang dibutuhkan",Data.effects(r.symptoms))
+	if _active_tab == PATIENTS:
+		_link("Lihat panduan racikan",_open_recipe.bind(r.id))
 		return
-
-	var dark_ink: Color = Color(0.22, 0.13, 0.07)
-	var sub_ink: Color = Color(0.38, 0.24, 0.13)
-	var tags: Array = herb.get("effect_tags", [])
-	var is_toxic: bool = tags.has("toksik")
-	var stock: int = GameManager.get_herb_count(herb_id)
-
-	var title_hbox: HBoxContainer = HBoxContainer.new()
-	title_hbox.add_theme_constant_override("separation", 12)
-	_herb_detail_vbox.add_child(title_hbox)
-
-	var swatch: ColorRect = ColorRect.new()
-	swatch.custom_minimum_size = Vector2(44, 44)
-	swatch.color = AlchemyDatabase.get_herb_color(herb_id)
-	title_hbox.add_child(swatch)
-
-	var name_vbox: VBoxContainer = VBoxContainer.new()
-	title_hbox.add_child(name_vbox)
-
-	var name_lbl: Label = Label.new()
-	name_lbl.text = "%s (%s)" % [String(herb.get("name", "")), String(herb.get("local_name", ""))]
-	name_lbl.add_theme_font_size_override("font_size", 22)
-	name_lbl.add_theme_color_override("font_color", dark_ink)
-	name_vbox.add_child(name_lbl)
-
-	var latin_lbl: Label = Label.new()
-	latin_lbl.text = "Nama Latin: %s" % String(herb.get("latin_name", ""))
-	latin_lbl.add_theme_font_size_override("font_size", 14)
-	latin_lbl.add_theme_color_override("font_color", sub_ink)
-	name_vbox.add_child(latin_lbl)
-
-	# Info Metadata
-	var cat_label: String = AlchemyDatabase.get_category_label(String(herb.get("category", "")))
-	var rarity_text: String = String(herb.get("rarity", "umum")).replace("_", " ").capitalize()
-	var loc_text: String = String(herb.get("location_label", "Stage 1"))
-	var meta_lbl: Label = Label.new()
-	meta_lbl.text = "Kategori: %s   |   Kelangkaan: %s\nLokasi Tumbuh: %s   |   Stok di Kantong: %d" % [cat_label, rarity_text, loc_text, stock]
-	meta_lbl.add_theme_font_size_override("font_size", 13)
-	meta_lbl.add_theme_color_override("font_color", dark_ink)
-	meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_herb_detail_vbox.add_child(meta_lbl)
-
-	# Peringatan Toksik jika ada
-	if is_toxic:
-		var warn_box: PanelContainer = PanelContainer.new()
-		warn_box.add_theme_stylebox_override("panel", _make_box(Color(0.36, 0.11, 0.42), Color(0.95, 0.35, 0.45), 2, 6))
-		_herb_detail_vbox.add_child(warn_box)
-		var warn_lbl: Label = Label.new()
-		warn_lbl.text = "⚠ PERINGATAN BAHAN TOKSIK!\nTanaman ini membawa tag [Peringatan Toksik]. Jika diracik TANPA herbal bertag [Penawar Racun / detoks], ramuan akan gagal beracun (Wabah Meter +5%, Skor -50). Padukan dengan Temulawak, Sambiloto, atau Akar Alang-Alang untuk menetralkannya!"
-		warn_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		warn_lbl.add_theme_font_size_override("font_size", 13)
-		warn_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.95))
-		warn_box.add_child(warn_lbl)
-
-	# Tag Efek
-	var tag_header: Label = Label.new()
-	tag_header.text = "TAG EFEK FARMAKOLOGIS:"
-	tag_header.add_theme_font_size_override("font_size", 14)
-	tag_header.add_theme_color_override("font_color", dark_ink)
-	_herb_detail_vbox.add_child(tag_header)
-
-	var tag_flow: HFlowContainer = HFlowContainer.new()
-	tag_flow.add_theme_constant_override("h_separation", 8)
-	tag_flow.add_theme_constant_override("v_separation", 6)
-	_herb_detail_vbox.add_child(tag_flow)
-
-	for raw_tag in tags:
-		var tid: String = String(raw_tag)
-		tag_flow.add_child(_make_tag_badge(tid))
-
-	for raw_tag in tags:
-		var tid: String = String(raw_tag)
-		var tinfo: Dictionary = AlchemyDatabase.get_tag_info(tid)
-		var tdesc: Label = Label.new()
-		tdesc.text = "• [%s] (%s): %s" % [String(tinfo.get("label", tid)), tid, String(tinfo.get("description", ""))]
-		tdesc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tdesc.add_theme_font_size_override("font_size", 12)
-		tdesc.add_theme_color_override("font_color", sub_ink)
-		_herb_detail_vbox.add_child(tdesc)
-
-	# Khasiat Edukatif
-	var note_panel: PanelContainer = PanelContainer.new()
-	note_panel.add_theme_stylebox_override("panel", _make_box(Color(0.89, 0.82, 0.66), Color(0.62, 0.45, 0.2), 1, 6))
-	_herb_detail_vbox.add_child(note_panel)
-
-	var note_vbox: VBoxContainer = VBoxContainer.new()
-	note_panel.add_child(note_vbox)
-
-	var note_title: Label = Label.new()
-	note_title.text = "CATATAN KHASIAT EDUKATIF (ILMU USADA & ETNOBOTANI):"
-	note_title.add_theme_font_size_override("font_size", 13)
-	note_title.add_theme_color_override("font_color", dark_ink)
-	note_vbox.add_child(note_title)
-
-	var note_body: Label = Label.new()
-	note_body.text = String(herb.get("educational_note", ""))
-	note_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note_body.add_theme_font_size_override("font_size", 14)
-	note_body.add_theme_color_override("font_color", Color(0.18, 0.1, 0.05))
-	note_vbox.add_child(note_body)
+	_line("Pilihan ramuan sebelumnya" if r.done else "Pilih satu ramuan di Kuali",20,GOLD,true)
+	for option in r.options:
+		_formula(option,r)
 
 
-func _populate_symptom_list() -> void:
-	if _symptom_list_vbox == null:
-		return
-	for child in _symptom_list_vbox.get_children():
-		child.queue_free()
+func _formula(ids: Array, patient: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	_body.add_child(row)
+	for i in ids.size():
+		if i:
+			var plus := _line("+",18,DIM,true,row)
+			plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var id: String = ids[i]
+		var b := _button(row,"",Rect2(),_open_herb.bind(id))
+		b.custom_minimum_size.y = 106
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = "Lihat lokasi dan khasiat"
+		var art := _art(id)
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.offset_bottom = -36
+		b.add_child(art)
+		var l := _text(b,"%s  ×%d" % [AlchemyDatabase.get_herb_name(id),GameManager.get_herb_count(id)],Rect2(),14,PAPER,HORIZONTAL_ALIGNMENT_CENTER)
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		l.offset_top = -35
+		l.offset_bottom = 0
+	if not patient.done:
+		var status := Data.missing(ids)
+		_line(status,16,GOLD if GameManager.can_consume_herbs(ids) else SUB)
 
-	var idx: int = 1
-	for sym in AlchemyDatabase.get_all_symptoms():
-		var sid: String = String(sym.get("id", ""))
-		var sname: String = String(sym.get("name", sid))
-		var sev: String = String(sym.get("severity", "ringan")).capitalize()
-		var min_st: int = int(sym.get("min_stage", 1))
-
-		var btn: Button = Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.text = "%02d. %s  (S%d • %s)" % [idx, sname, min_st, sev]
-		btn.add_theme_font_size_override("font_size", 13)
-
-		var is_sel: bool = (sid == _selected_symptom_id)
-		var bg: Color = Color(0.48, 0.26, 0.14) if is_sel else Color(0.22, 0.14, 0.09)
-		var border: Color = Color(0.95, 0.78, 0.22) if is_sel else Color(0.45, 0.3, 0.16)
-		btn.add_theme_stylebox_override("normal", _make_box(bg, border, 2 if is_sel else 1, 5))
-		btn.add_theme_color_override("font_color", Color(0.97, 0.93, 0.84))
-		btn.pressed.connect(func() -> void:
-			_selected_symptom_id = sid
-			_populate_symptom_list()
-			_show_symptom_detail(sid)
-		)
-		_symptom_list_vbox.add_child(btn)
-		idx += 1
-
-	# Tombol khusus Panduan Multi-Gejala
-	var sep: HSeparator = HSeparator.new()
-	_symptom_list_vbox.add_child(sep)
-
-	var combo_btn: Button = Button.new()
-	combo_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	combo_btn.focus_mode = Control.FOCUS_NONE
-	combo_btn.text = "★ Panduan Kombinasi Multi-Gejala & Toksik"
-	combo_btn.add_theme_font_size_override("font_size", 13)
-	var is_combo_sel: bool = (_selected_symptom_id == "__COMBO_GUIDE__")
-	combo_btn.add_theme_stylebox_override("normal", _make_box(Color(0.2, 0.42, 0.24) if is_combo_sel else Color(0.16, 0.28, 0.18), Color(0.85, 0.75, 0.25), 2, 5))
-	combo_btn.add_theme_color_override("font_color", Color(0.96, 0.98, 0.86))
-	combo_btn.pressed.connect(func() -> void:
-		_selected_symptom_id = "__COMBO_GUIDE__"
-		_populate_symptom_list()
-		_show_combo_guides()
-	)
-	_symptom_list_vbox.add_child(combo_btn)
-
-
-func _show_symptom_detail(symptom_id: String) -> void:
-	if symptom_id == "__COMBO_GUIDE__":
-		_show_combo_guides()
-		return
-	if _symptom_detail_vbox == null:
-		return
-	for child in _symptom_detail_vbox.get_children():
-		child.queue_free()
-
-	var sym: Dictionary = AlchemyDatabase.get_symptom(symptom_id)
-	if sym.is_empty():
-		return
-
-	var dark_ink: Color = Color(0.22, 0.13, 0.07)
-	var sub_ink: Color = Color(0.36, 0.22, 0.12)
-
-	var name_lbl: Label = Label.new()
-	name_lbl.text = String(sym.get("name", symptom_id))
-	name_lbl.add_theme_font_size_override("font_size", 22)
-	name_lbl.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(name_lbl)
-
-	var meta_lbl: Label = Label.new()
-	meta_lbl.text = "Tingkat: %s   |   Muncul Mulai: Stage %d" % [
-		String(sym.get("severity", "ringan")).capitalize(),
-		int(sym.get("min_stage", 1))
-	]
-	meta_lbl.add_theme_font_size_override("font_size", 13)
-	meta_lbl.add_theme_color_override("font_color", sub_ink)
-	_symptom_detail_vbox.add_child(meta_lbl)
-
-	var desc_lbl: Label = Label.new()
-	desc_lbl.text = String(sym.get("description", ""))
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_font_size_override("font_size", 14)
-	desc_lbl.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(desc_lbl)
-
-	# Tag Penawar Wajib
-	var req_hdr: Label = Label.new()
-	req_hdr.text = "TAG PENAWAR WAJIB:"
-	req_hdr.add_theme_font_size_override("font_size", 14)
-	req_hdr.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(req_hdr)
-
-	var tag_flow: HFlowContainer = HFlowContainer.new()
-	tag_flow.add_theme_constant_override("h_separation", 8)
-	_symptom_detail_vbox.add_child(tag_flow)
-	for raw_tag in sym.get("required_tags", []):
-		tag_flow.add_child(_make_tag_badge(String(raw_tag)))
-
-	var hint_lbl: Label = Label.new()
-	hint_lbl.text = "Petunjuk Usada: %s" % String(sym.get("hint_text", ""))
-	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_lbl.add_theme_font_size_override("font_size", 13)
-	hint_lbl.add_theme_color_override("font_color", sub_ink)
-	_symptom_detail_vbox.add_child(hint_lbl)
-
-	# Contoh Resep Valid (2-3 kombinasi)
-	var rec_hdr: Label = Label.new()
-	rec_hdr.text = "CONTOH RESEP KOMBINASI HERBAL VALID (2-3 BAHAN):"
-	rec_hdr.add_theme_font_size_override("font_size", 14)
-	rec_hdr.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(rec_hdr)
-
-	var recipes: Array = sym.get("example_recipes", [])
-	var r_idx: int = 1
-	for rec in recipes:
-		if typeof(rec) != TYPE_DICTIONARY:
-			continue
-		var r_herbs: Array = rec.get("herbs", [])
-		var r_note: String = String(rec.get("note", ""))
-
-		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(Color(0.89, 0.82, 0.67), Color(0.55, 0.4, 0.18), 1, 6))
-		_symptom_detail_vbox.add_child(card)
-
-		var cv: VBoxContainer = VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 4)
-		card.add_child(cv)
-
-		var hnames: PackedStringArray = PackedStringArray()
-		var all_in_stock: bool = true
-		for hid_raw in r_herbs:
-			var hid: String = String(hid_raw)
-			var cnt: int = GameManager.get_herb_count(hid)
-			if cnt <= 0:
-				all_in_stock = false
-			hnames.append("%s (Stok:%d)" % [AlchemyDatabase.get_herb_name(hid), cnt])
-
-		var r_title: Label = Label.new()
-		r_title.text = "Resep #%d: %s%s" % [
-			r_idx,
-			"  +  ".join(hnames),
-			"   [✓ SIAP DIRACIK!]" if all_in_stock else ""
-		]
-		r_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r_title.add_theme_font_size_override("font_size", 14)
-		r_title.add_theme_color_override("font_color", Color(0.12, 0.42, 0.18) if all_in_stock else dark_ink)
-		cv.add_child(r_title)
-
-		var comb_tags: Array[String] = AlchemyDatabase.get_combined_tags(r_herbs)
-		var cflow: HFlowContainer = HFlowContainer.new()
-		cflow.add_theme_constant_override("h_separation", 6)
-		cflow.add_theme_constant_override("v_separation", 4)
-		cv.add_child(cflow)
-		for t in comb_tags:
-			cflow.add_child(_make_tag_badge(t))
-
-		var r_note_lbl: Label = Label.new()
-		r_note_lbl.text = r_note
-		r_note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r_note_lbl.add_theme_font_size_override("font_size", 12)
-		r_note_lbl.add_theme_color_override("font_color", sub_ink)
-		cv.add_child(r_note_lbl)
-		r_idx += 1
-
-
-func _show_combo_guides() -> void:
-	if _symptom_detail_vbox == null:
-		return
-	for child in _symptom_detail_vbox.get_children():
-		child.queue_free()
-
-	var dark_ink: Color = Color(0.22, 0.13, 0.07)
-
-	var title_lbl: Label = Label.new()
-	title_lbl.text = "PANDUAN KOMBINASI MULTI-GEJALA & ATURAN TOKSIK"
-	title_lbl.add_theme_font_size_override("font_size", 20)
-	title_lbl.add_theme_color_override("font_color", dark_ink)
-	_symptom_detail_vbox.add_child(title_lbl)
-
-	var intro: Label = Label.new()
-	intro.text = "Pasien di Desa Girah sering menderita 2–3 gejala sekaligus. Masukkan 2–3 herbal ke Meja Alkimia agar gabungan Tag Efeknya memenuhi seluruh gejala pasien (usahakan tidak ada bahan yang mubazir untuk skor USADA UTAMA!)."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.add_theme_font_size_override("font_size", 13)
-	intro.add_theme_color_override("font_color", Color(0.32, 0.2, 0.1))
-	_symptom_detail_vbox.add_child(intro)
-
-	for guide in AlchemyDatabase.combo_guides:
-		if typeof(guide) != TYPE_DICTIONARY:
-			continue
-		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(Color(0.89, 0.82, 0.67), Color(0.55, 0.4, 0.18), 2, 6))
-		_symptom_detail_vbox.add_child(card)
-
-		var cv: VBoxContainer = VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 5)
-		card.add_child(cv)
-
-		var g_title: Label = Label.new()
-		g_title.text = String(guide.get("title", ""))
-		g_title.add_theme_font_size_override("font_size", 15)
-		g_title.add_theme_color_override("font_color", dark_ink)
-		g_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cv.add_child(g_title)
-
-		var tflow: HFlowContainer = HFlowContainer.new()
-		tflow.add_theme_constant_override("h_separation", 6)
-		cv.add_child(tflow)
-		for raw_t in guide.get("required_tags", []):
-			tflow.add_child(_make_tag_badge(String(raw_t)))
-
-		for raw_line in guide.get("recipes", []):
-			var line_lbl: Label = Label.new()
-			line_lbl.text = "  • " + String(raw_line)
-			line_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line_lbl.add_theme_font_size_override("font_size", 13)
-			line_lbl.add_theme_color_override("font_color", Color(0.2, 0.12, 0.06))
-			cv.add_child(line_lbl)
-
-
-func _make_tag_badge(tag_id: String) -> PanelContainer:
-	var pc: PanelContainer = PanelContainer.new()
-	var col: Color = AlchemyDatabase.get_tag_color(tag_id)
-	pc.add_theme_stylebox_override("panel", _make_box(col, col.lightened(0.3), 1, 5))
-	var lbl: Label = Label.new()
-	lbl.text = " %s " % AlchemyDatabase.get_tag_label(tag_id)
-	lbl.add_theme_font_size_override("font_size", 12)
-	lbl.add_theme_color_override("font_color", Color(0.08, 0.06, 0.05) if col.get_luminance() > 0.6 else Color(1.0, 1.0, 1.0))
-	pc.add_child(lbl)
-	return pc
-
-
-func _make_box(bg: Color, border: Color, border_w: int = 2, radius: int = 6) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.border_width_left = border_w
-	sb.border_width_top = border_w
-	sb.border_width_right = border_w
-	sb.border_width_bottom = border_w
-	sb.corner_radius_top_left = radius
-	sb.corner_radius_top_right = radius
-	sb.corner_radius_bottom_left = radius
-	sb.corner_radius_bottom_right = radius
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	return sb

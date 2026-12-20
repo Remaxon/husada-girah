@@ -13,7 +13,7 @@
       "example_recipes": [
         {
           "herbs": ["asam_jawa", "akar_alang_alang"],
-          "note": "Kombinasi penyejuk klasik Stage 1 (Zona Aman) yang sama-sama menurunkan demam."
+          "note": "Kombinasi penyejuk klasik: Asam Jawa (Desa) + Akar Alang-Alang (Reruntuhan Batu)."
         },
         {
           "herbs": ["sambiloto", "meniran"],
@@ -37,7 +37,7 @@
       "example_recipes": [
         {
           "herbs": ["jahe_merah", "daun_sirih"],
-          "note": "Tersedia di Starter Pack! Melegakan batuk sekaligus antiseptik jika ada ruam/luka."
+          "note": "Daun Sirih tumbuh di Pekarangan Desa (dekat Mbok Sari) & Rumpun Bambu; Jahe Merah di Rumpun Bambu."
         },
         {
           "herbs": ["jahe_merah", "kencur"],
@@ -61,11 +61,11 @@
       "example_recipes": [
         {
           "herbs": ["kunyit", "temulawak"],
-          "note": "Tersedia di Starter Pack! Menenangkan lambung sekaligus membantu detoksifikasi hati."
+          "note": "Kunyit (Bekal Awal/Desa) + Temulawak (Tepi Sungai Girah): menenangkan lambung sekaligus detoks hati."
         },
         {
           "herbs": ["kunyit", "asam_jawa"],
-          "note": "Tersedia di Starter Pack! Cocok untuk mual yang disertai demam atau radang."
+          "note": "Tersedia di desa! Cocok untuk mual yang disertai demam atau radang."
         },
         {
           "herbs": ["daun_jambu_biji", "temu_kunci"],
@@ -85,11 +85,11 @@
       "example_recipes": [
         {
           "herbs": ["daun_sirih", "kunyit"],
-          "note": "Tersedia di Starter Pack! Antiseptik ganda alami yang juga meredakan radang kulit."
+          "note": "Mudah didapat di Desa (Zona Aman)! Daun Sirih (Pekarangan dekat Mbok Sari) + Kunyit — menyembuhkan Batuk Kabut + Ruam Luka sekaligus!"
         },
         {
           "herbs": ["daun_sirih", "jahe_merah"],
-          "note": "Tersedia di Starter Pack! Tepat untuk pasien dengan Ruam Luka + Batuk Kabut."
+          "note": "Daun Sirih (Desa/Rumpun Bambu) + Jahe Merah (Bekal Awal/Rumpun Bambu): tepat untuk Ruam Luka + Batuk Kabut."
         },
         {
           "herbs": ["lengkuas", "pegagan"],
@@ -109,11 +109,11 @@
       "example_recipes": [
         {
           "herbs": ["kunyit", "jahe_merah"],
-          "note": "Tersedia di Starter Pack! Antiinflamasi ganda yang kuat dan menghangatkan sendi."
+          "note": "Kunyit (Desa/Bekal Awal) + Jahe Merah (Bekal Awal/Rumpun Bambu): antiinflamasi ganda yang kuat dan menghangatkan sendi."
         },
         {
           "herbs": ["kunyit", "asam_jawa"],
-          "note": "Tersedia di Starter Pack! Meredakan bengkak sekaligus panas tubuh."
+          "note": "Tersedia di desa! Meredakan bengkak sekaligus panas tubuh."
         },
         {
           "herbs": ["lempuyang", "daun_salam"],
@@ -229,7 +229,7 @@
       "example_recipes": [
         {
           "herbs": ["akar_alang_alang", "serai_wangi"],
-          "note": "Penenang alami yang aman dari Zona Aman Stage 1."
+          "note": "Penenang alami dari Hutan Girah: Akar Alang-Alang (Reruntuhan Batu) + Serai (Sarang Babi Hutan)."
         },
         {
           "herbs": ["bunga_melati", "pegagan"],
@@ -238,6 +238,62 @@
         {
           "herbs": ["biji_kecubung", "sambiloto"],
           "note": "RESEP LANJUTAN: Sambiloto (detoks) menetralkan tag toksik Kecubung sehingga aman mengobati Igau + Demam + Racun!"
+        }
+      ]
+    },
+    {
+      "id": "teluh_urat_hitam",
+      "name": "Teluh Urat Hitam",
+      "severity": "berat",
+      "required_tags": [
+        "peluruh_teluh"
+      ],
+      "min_stage": 2,
+      "icon_path": "",
+      "description": "Guratan gelap masih membekas di bawah kulit meski gejala keracunan telah mereda.",
+      "hint_text": "Cari Bangle atau Kayu Secang di Hutan Bambu Barat bersama Bahula.",
+      "example_recipes": [
+        {
+          "herbs": [
+            "bangle",
+            "kayu_secang"
+          ],
+          "note": "Cari Bangle atau Kayu Secang di Hutan Bambu Barat bersama Bahula."
+        },
+        {
+          "herbs": [
+            "bangle",
+            "jeruk_nipis"
+          ],
+          "note": "Cari Bangle atau Kayu Secang di Hutan Bambu Barat bersama Bahula."
+        }
+      ]
+    },
+    {
+      "id": "belenggu_sukma",
+      "name": "Belenggu Sukma",
+      "severity": "berat",
+      "required_tags": [
+        "penjernih_sukma"
+      ],
+      "min_stage": 2,
+      "icon_path": "",
+      "description": "Kesadaran penderita timbul tenggelam. Bayangan teluh bercampur dengan ingatannya.",
+      "hint_text": "Cari Biji Pala atau Kumis Kucing di sekitar Sendang Berkabut bersama Bahula.",
+      "example_recipes": [
+        {
+          "herbs": [
+            "biji_pala",
+            "kumis_kucing"
+          ],
+          "note": "Cari Biji Pala atau Kumis Kucing di sekitar Sendang Berkabut bersama Bahula."
+        },
+        {
+          "herbs": [
+            "biji_pala",
+            "cengkeh"
+          ],
+          "note": "Cari Biji Pala atau Kumis Kucing di sekitar Sendang Berkabut bersama Bahula."
         }
       ]
     },
@@ -295,26 +351,27 @@
       "title": "Contoh Pasien Stage 1 — Demam Membara + Mual & Mulas",
       "required_tags": ["anti_demam", "pencernaan"],
       "recipes": [
-        "Asam Jawa + Kunyit (Starter Pack — USADA UTAMA!)",
-        "Asam Jawa + Temulawak (Starter Pack — USADA UTAMA!)",
-        "Akar Alang-Alang + Kunyit (Panen Zona Aman)"
+        "Asam Jawa + Kunyit (Desa — USADA UTAMA!)",
+        "Asam Jawa + Temulawak (Tepi Sungai — USADA UTAMA!)",
+        "Akar Alang-Alang (Reruntuhan) + Kunyit (Desa)"
       ]
     },
     {
       "title": "Contoh Pasien Stage 1 — Batuk Kabut + Ruam & Luka",
       "required_tags": ["anti_batuk", "antiseptik"],
       "recipes": [
-        "Jahe Merah + Daun Sirih (Starter Pack — USADA UTAMA!)",
-        "Jahe Merah + Kunyit (Starter Pack — USADA UTAMA!)"
+        "Daun Sirih Hijau (Pekarangan Desa dekat Mbok Sari / Rumpun Bambu) + Kunyit (Bekal Awal — USADA UTAMA!)",
+        "Jahe Merah (Bekal Awal/Rumpun Bambu) + Daun Sirih Hijau (Desa / Rumpun Bambu — USADA UTAMA!)",
+        "Jahe Merah (Bekal Awal/Rumpun Bambu) + Kunyit (Bekal Awal — USADA UTAMA!)"
       ]
     },
     {
       "title": "Contoh Multi-Gejala — Demam + Racun Darah + Igau Resah",
       "required_tags": ["anti_demam", "detoks", "penenang"],
       "recipes": [
-        "Sambiloto (Zona Berbahaya) + Akar Alang-Alang (Zona Aman) — 100% Aman!",
-        "Sambiloto (Zona Berbahaya) + Kecubung Gunung (Zona Berbahaya) — Toksik Dinetralkan oleh Detoks Sambiloto!",
-        "Asam Jawa + Temulawak + Akar Alang-Alang (3 Bahan Aman)"
+        "Sambiloto (Reruntuhan / Sarang Babi) + Akar Alang-Alang (Reruntuhan) — 100% Aman!",
+        "Sambiloto + Kecubung Gunung (Sarang Babi) — Toksik Dinetralkan oleh Detoks Sambiloto!",
+        "Asam Jawa (Desa) + Temulawak (Tepi Sungai) + Pegagan (Seberang Sungai) — 3 Bahan Aman"
       ]
     },
     {

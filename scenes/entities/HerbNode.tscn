@@ -24,6 +24,10 @@ polygon = PackedVector2Array(0, -22, 7, -8, 22, -8, 10, 3, 15, 18, 0, 10, -15, 1
 color = Color(0.952941, 0.611765, 0.0705882, 1)
 polygon = PackedVector2Array(0, -10, 8, -4, 7, 7, 0, 10, -7, 7, -8, -4)
 
+[node name="IlustrasiHerbal" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0, -27)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_herb")
 

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="92" viewBox="0 0 56 92" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Soft contact shadow -->
+  <ellipse cx="28" cy="79" rx="22" ry="9" fill="#3a3829" opacity="0.28"/>
+  <!-- 3 clustered palisade logs for vertical / diagonal runs -->
+  <g stroke="#453328" stroke-width="1.9">
+    <path d="M9 71 V21 L17 11 L25 21 V71 Z" fill="#845f40"/>
+    <path d="M20 77 V24 L28 14 L36 24 V77 Z" fill="#9d754f"/>
+    <path d="M31 82 V29 L39 19 L47 29 V82 Z" fill="#8b6545"/>
+  </g>
+  <!-- Warm left-edge highlights -->
+  <path d="M13 23 V67 M24 26 V73 M35 31 V78" fill="none" stroke="#cfa870" stroke-width="1.6" opacity="0.72"/>
+  <path d="M20 25 V68 M31 28 V74 M42 33 V79" fill="none" stroke="#5a3e2b" stroke-width="1.2" opacity="0.65"/>
+  <!-- Diagonal timber lashings -->
+  <path d="M8 35 L48 45 L48 51 L8 41 Z" fill="#77553b" stroke="#453328" stroke-width="1.7"/>
+  <path d="M8 55 L48 65 L48 71 L8 61 Z" fill="#6b4b34" stroke="#453328" stroke-width="1.7"/>
+  <path d="M10 38 L46 47 M10 58 L46 67" fill="none" stroke="#be9761" stroke-width="1.6" opacity="0.72"/>
+  <!-- Base tuft -->
+  <path d="M16 80 Q21 71 26 78 Q30 71 35 81 Z" fill="#5f7249" stroke="#3b4933" stroke-width="1.2"/>
+</svg>
