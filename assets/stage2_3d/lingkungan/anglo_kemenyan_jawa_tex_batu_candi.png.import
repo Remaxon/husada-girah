@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cevuvrva87ihr"
 path.s3tc="res://.godot/imported/anglo_kemenyan_jawa_tex_batu_candi.png-c770695b9f7cd790cfe15a73971212ad.s3tc.ctex"
+path.etc2="res://.godot/imported/anglo_kemenyan_jawa_tex_batu_candi.png-c770695b9f7cd790cfe15a73971212ad.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/anglo_kemenyan_jawa_tex_batu_candi.png"
-dest_files=["res://.godot/imported/anglo_kemenyan_jawa_tex_batu_candi.png-c770695b9f7cd790cfe15a73971212ad.s3tc.ctex"]
+dest_files=["res://.godot/imported/anglo_kemenyan_jawa_tex_batu_candi.png-c770695b9f7cd790cfe15a73971212ad.s3tc.ctex", "res://.godot/imported/anglo_kemenyan_jawa_tex_batu_candi.png-c770695b9f7cd790cfe15a73971212ad.etc2.ctex"]
 
 [params]
 

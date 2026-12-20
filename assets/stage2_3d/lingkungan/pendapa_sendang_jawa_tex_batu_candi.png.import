@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0kt5bfq5hnrx"
 path.s3tc="res://.godot/imported/pendapa_sendang_jawa_tex_batu_candi.png-1fc3ce97b48d865f6f1a73d769df2bc1.s3tc.ctex"
+path.etc2="res://.godot/imported/pendapa_sendang_jawa_tex_batu_candi.png-1fc3ce97b48d865f6f1a73d769df2bc1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/pendapa_sendang_jawa_tex_batu_candi.png"
-dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_batu_candi.png-1fc3ce97b48d865f6f1a73d769df2bc1.s3tc.ctex"]
+dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_batu_candi.png-1fc3ce97b48d865f6f1a73d769df2bc1.s3tc.ctex", "res://.godot/imported/pendapa_sendang_jawa_tex_batu_candi.png-1fc3ce97b48d865f6f1a73d769df2bc1.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cknr7xgf1c2b7"
 path.s3tc="res://.godot/imported/pendapa_sendang_jawa_tex_kayu_ukir.png-58a69b891c2bda69348a0cca8311e70e.s3tc.ctex"
+path.etc2="res://.godot/imported/pendapa_sendang_jawa_tex_kayu_ukir.png-58a69b891c2bda69348a0cca8311e70e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/pendapa_sendang_jawa_tex_kayu_ukir.png"
-dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_kayu_ukir.png-58a69b891c2bda69348a0cca8311e70e.s3tc.ctex"]
+dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_kayu_ukir.png-58a69b891c2bda69348a0cca8311e70e.s3tc.ctex", "res://.godot/imported/pendapa_sendang_jawa_tex_kayu_ukir.png-58a69b891c2bda69348a0cca8311e70e.etc2.ctex"]
 
 [params]
 

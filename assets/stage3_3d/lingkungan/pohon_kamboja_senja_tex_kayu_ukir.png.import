@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cup24k58bu4a7"
 path.s3tc="res://.godot/imported/pohon_kamboja_senja_tex_kayu_ukir.png-7f7bdda5edc4bc8f2b56a8cf241df2c7.s3tc.ctex"
+path.etc2="res://.godot/imported/pohon_kamboja_senja_tex_kayu_ukir.png-7f7bdda5edc4bc8f2b56a8cf241df2c7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage3_3d/lingkungan/pohon_kamboja_senja_tex_kayu_ukir.png"
-dest_files=["res://.godot/imported/pohon_kamboja_senja_tex_kayu_ukir.png-7f7bdda5edc4bc8f2b56a8cf241df2c7.s3tc.ctex"]
+dest_files=["res://.godot/imported/pohon_kamboja_senja_tex_kayu_ukir.png-7f7bdda5edc4bc8f2b56a8cf241df2c7.s3tc.ctex", "res://.godot/imported/pohon_kamboja_senja_tex_kayu_ukir.png-7f7bdda5edc4bc8f2b56a8cf241df2c7.etc2.ctex"]
 
 [params]
 

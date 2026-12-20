@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bba8qh60gabk2"
 path.s3tc="res://.godot/imported/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png-d0802b7e2f9351e34ee12a9d975fbb14.s3tc.ctex"
+path.etc2="res://.godot/imported/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png-d0802b7e2f9351e34ee12a9d975fbb14.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png"
-dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png-d0802b7e2f9351e34ee12a9d975fbb14.s3tc.ctex"]
+dest_files=["res://.godot/imported/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png-d0802b7e2f9351e34ee12a9d975fbb14.s3tc.ctex", "res://.godot/imported/pendapa_sendang_jawa_tex_atap_ijuk_genteng.png-d0802b7e2f9351e34ee12a9d975fbb14.etc2.ctex"]
 
 [params]
 

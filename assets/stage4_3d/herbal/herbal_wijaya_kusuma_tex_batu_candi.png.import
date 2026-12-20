@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dejnxadd10gbf"
 path.s3tc="res://.godot/imported/herbal_wijaya_kusuma_tex_batu_candi.png-694c7b0e63ec5d00727b6e8882298c15.s3tc.ctex"
+path.etc2="res://.godot/imported/herbal_wijaya_kusuma_tex_batu_candi.png-694c7b0e63ec5d00727b6e8882298c15.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage4_3d/herbal/herbal_wijaya_kusuma_tex_batu_candi.png"
-dest_files=["res://.godot/imported/herbal_wijaya_kusuma_tex_batu_candi.png-694c7b0e63ec5d00727b6e8882298c15.s3tc.ctex"]
+dest_files=["res://.godot/imported/herbal_wijaya_kusuma_tex_batu_candi.png-694c7b0e63ec5d00727b6e8882298c15.s3tc.ctex", "res://.godot/imported/herbal_wijaya_kusuma_tex_batu_candi.png-694c7b0e63ec5d00727b6e8882298c15.etc2.ctex"]
 
 [params]
 

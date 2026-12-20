@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://hbg3xpfbx4vg"
 path.s3tc="res://.godot/imported/pilar_segel_durga_tex_batu_candi.png-24d941dac5e8b3edd3c299bdb13b2969.s3tc.ctex"
+path.etc2="res://.godot/imported/pilar_segel_durga_tex_batu_candi.png-24d941dac5e8b3edd3c299bdb13b2969.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage4_3d/lingkungan/pilar_segel_durga_tex_batu_candi.png"
-dest_files=["res://.godot/imported/pilar_segel_durga_tex_batu_candi.png-24d941dac5e8b3edd3c299bdb13b2969.s3tc.ctex"]
+dest_files=["res://.godot/imported/pilar_segel_durga_tex_batu_candi.png-24d941dac5e8b3edd3c299bdb13b2969.s3tc.ctex", "res://.godot/imported/pilar_segel_durga_tex_batu_candi.png-24d941dac5e8b3edd3c299bdb13b2969.etc2.ctex"]
 
 [params]
 

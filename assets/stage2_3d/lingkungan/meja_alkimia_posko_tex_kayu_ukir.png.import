@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://sbyfi17a3cjb"
 path.s3tc="res://.godot/imported/meja_alkimia_posko_tex_kayu_ukir.png-da16651c35da353aa8857d2a714f68c8.s3tc.ctex"
+path.etc2="res://.godot/imported/meja_alkimia_posko_tex_kayu_ukir.png-da16651c35da353aa8857d2a714f68c8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/stage2_3d/lingkungan/meja_alkimia_posko_tex_kayu_ukir.png"
-dest_files=["res://.godot/imported/meja_alkimia_posko_tex_kayu_ukir.png-da16651c35da353aa8857d2a714f68c8.s3tc.ctex"]
+dest_files=["res://.godot/imported/meja_alkimia_posko_tex_kayu_ukir.png-da16651c35da353aa8857d2a714f68c8.s3tc.ctex", "res://.godot/imported/meja_alkimia_posko_tex_kayu_ukir.png-da16651c35da353aa8857d2a714f68c8.etc2.ctex"]
 
 [params]
 
