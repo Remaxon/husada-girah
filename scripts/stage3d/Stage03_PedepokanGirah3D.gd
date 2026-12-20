@@ -76,7 +76,6 @@ var herb_entries: Array[Dictionary] = []
 var enemy_entries: Array[Dictionary] = []
 var dying_enemies: Array[Dictionary] = []
 var projectile_map: Dictionary = {}
-var house_entries: Array[Dictionary] = []
 var signpost_entries: Array[Dictionary] = []
 var torch_lights: Array[OmniLight3D] = []
 
@@ -289,15 +288,14 @@ func _build_world_geometry_3d() -> void:
 				var pend := builder.build_pendapa_sendang_3d()
 				(pend["root"] as Node3D).position = bpos
 				world_3d.add_child(pend["root"])
-				house_entries.append({"roof": pend["roof"], "pos": bpos, "size": pend["size"]})
+				builder.register_building(pend["root"])
 				if pend["light"] != null:
 					torch_lights.append(pend["light"])
 			elif cs.name.begins_with("RumahGirah") and cs.shape is RectangleShape2D:
 				var sz2: Vector2 = (cs.shape as RectangleShape2D).size * PX_TO_M
 				var h_node := builder.build_javanese_house(bpos, sz2, false)
 				world_3d.add_child(h_node)
-				var roof_node := builder.find_node_recursive(h_node, "AtapGroup")
-				house_entries.append({"pos": bpos, "size": sz2, "roof": roof_node})
+				builder.register_building(h_node)
 
 	alchemy_3d = builder.build_meja_alkimia_3d()
 	(alchemy_3d["root"] as Node3D).position = Stage01ToonBuilder3D.map_to_3d(alchemy_station_2d.global_position, 0.0)
@@ -700,7 +698,7 @@ func _spawn_dynamic_entities_3d() -> void:
 		b_root.add_child(b_body)
 		var binst := packed_bahula.instantiate()
 		b_body.add_child(binst)
-		builder.apply_character_glb_materials(binst)
+		builder.apply_character_glb_materials(binst, true)
 		bahula_anim = _find_anim_player(binst)
 		if bahula_anim != null:
 			for aname in bahula_anim.get_animation_list():
@@ -959,8 +957,9 @@ func _process(delta: float) -> void:
 	_sync_dying_enemies(delta)
 	_sync_projectiles_3d()
 	_sync_gates_and_lights(delta)
-	_sync_roof_occlusion(delta)
 	_update_camera_3d(delta)
+	var focus_actor := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
+	builder.update_building_fades(cam_3d, focus_actor.global_position, delta)
 	_sync_nameplates_2d()
 	if "dialogue" in GameManager.modal_sources:
 		quest_arrow_3d.hide()
@@ -1401,21 +1400,6 @@ func _sync_gates_and_lights(delta: float) -> void:
 		var ar := alchemy_3d["ring"] as MeshInstance3D
 		var asc := 0.96 + 0.06 * sin(_elapsed * 2.8)
 		ar.scale = Vector3(asc, 1.0, asc)
-
-
-func _sync_roof_occlusion(delta: float) -> void:
-	var active_2d := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
-	var ap := Stage01ToonBuilder3D.map_to_3d(active_2d.global_position, 0.0)
-	for h in house_entries:
-		var roof := h.get("roof", null) as Node3D
-		if roof == null or not is_instance_valid(roof):
-			continue
-		var hp: Vector3 = h["pos"]
-		var sz: Vector2 = h["size"]
-		var behind: bool = (ap.z < hp.z + sz.y * 0.25 and ap.z > hp.z - sz.y * 1.45 and absf(ap.x - hp.x) < sz.x * 0.85)
-		var target_s := 0.08 if behind else 1.0
-		roof.scale.y = lerpf(roof.scale.y, target_s, minf(1.0, delta * 10.0))
-		roof.visible = (roof.scale.y > 0.12)
 
 
 func _update_camera_3d(delta: float) -> void:

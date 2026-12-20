@@ -118,14 +118,14 @@ horizontal_alignment = 1
 offset_top = 1120.0
 offset_right = 2200.0
 offset_bottom = 1650.0
-color = Color(0.22, 0.34, 0.24, 1)
+color = Color(0.18, 0.14, 0.24, 1)
 
 [node name="SanctuaryMat" type="ColorRect" parent="MapVisuals"]
 offset_left = 580.0
 offset_top = 1145.0
 offset_right = 1620.0
 offset_bottom = 1585.0
-color = Color(0.32, 0.38, 0.26, 0.94)
+color = Color(0.23, 0.18, 0.30, 0.94)
 
 [node name="SanctuaryBorder" type="ColorRect" parent="MapVisuals/SanctuaryMat"]
 layout_mode = 0
@@ -133,7 +133,7 @@ offset_left = 14.0
 offset_top = 14.0
 offset_right = 1026.0
 offset_bottom = 426.0
-color = Color(0.26, 0.32, 0.22, 0.96)
+color = Color(0.20, 0.15, 0.27, 0.96)
 
 [node name="PoskoLabel" type="Label" parent="MapVisuals/SanctuaryMat"]
 layout_mode = 0
@@ -200,7 +200,7 @@ offset_left = -1100.0
 offset_top = -5.0
 offset_right = 1100.0
 offset_bottom = 5.0
-color = Color(0.95, 0.82, 0.34, 0.92)
+color = Color(0.76, 0.44, 0.92, 0.88)
 
 [node name="FogLabel" type="Label" parent="FogBarrier"]
 offset_left = -740.0

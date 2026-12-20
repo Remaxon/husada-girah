@@ -1020,57 +1020,63 @@ func build_altar_dais_3d(center_pos: Vector3) -> Dictionary:
 
 
 func build_mantra_barrier_3d(y_map: float) -> Dictionary:
-	# Garis Batas Lingkaran Mantra Suci Mpu Bharada (y = 1120) — emas lembut + 6 patok batu ukir!
+	# Pembatas Kabut Ungu Teluh berlapis (y = 1120) — murni kabut tanpa patok batu maupun balok emas!
 	var root := Node3D.new()
-	root.name = "BatasMantraSuci3D"
+	root.name = "BatasKabutAula3D"
 	var center := Stage01ToonBuilder3D.map_to_3d(Vector2(1100.0, y_map), 0.0)
 	root.position = center
 
-	var span_m: float = 1340.0 * PX_TO_M  # x = 430..1770
-	var strip := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(span_m, 0.08, 0.38)
-	strip.mesh = sm
-	strip.position = Vector3(0.0, 0.04, 0.0)
-	var strip_mat := make_unshaded_alpha_mat(Color(0.98, 0.84, 0.34, 0.72))
-	strip.material_override = strip_mat
-	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(strip)
+	var fog_shader: Shader = preload("res://scripts/stage3d/Stage04_KabutBatas.gdshader")
+	var span_m: float = 1660.0 * PX_TO_M  # x = 270..1930 (menyusup ke dinding tebing barat-timur)
+	var fog_mats: Array[ShaderMaterial] = []
 
-	var curtain := MeshInstance3D.new()
-	var cm := BoxMesh.new()
-	cm.size = Vector3(span_m, 0.72, 0.06)
-	curtain.mesh = cm
-	curtain.position = Vector3(0.0, 0.38, 0.0)
-	var curtain_mat := make_unshaded_alpha_mat(Color(1.0, 0.90, 0.45, 0.16))
-	curtain.material_override = curtain_mat
-	curtain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(curtain)
+	var curtain_specs := [
+		[-0.85, 1.95, 0.22, 0.0, 0.70],
+		[0.00, 2.55, -0.28, 2.7, 0.82],
+		[0.85, 1.70, 0.34, 5.1, 0.68],
+	]
+	for spec in curtain_specs:
+		var z_off: float = float(spec[0])
+		var h_m: float = float(spec[1])
+		var mesh_i := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(span_m, h_m)
+		mesh_i.mesh = qm
+		mesh_i.position = Vector3(0.0, h_m * 0.5, z_off)
+		mesh_i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var fmat := ShaderMaterial.new()
+		fmat.shader = fog_shader
+		fmat.set_shader_parameter("deep_color", Color("#34114E"))
+		fmat.set_shader_parameter("mist_color", Color("#9B4BE0"))
+		fmat.set_shader_parameter("density", 1.0)
+		fmat.set_shader_parameter("scroll_speed", float(spec[2]))
+		fmat.set_shader_parameter("phase_offset", float(spec[3]))
+		fmat.set_shader_parameter("is_ground_ribbon", 0.0)
+		fmat.set_shader_parameter("base_alpha", float(spec[4]))
+		mesh_i.material_override = fmat
+		root.add_child(mesh_i)
+		fog_mats.append(fmat)
 
-	var post_xs := [-14.0, -9.2, -3.6, 3.6, 9.2, 14.0]
-	for px: float in post_xs:
-		var post := MeshInstance3D.new()
-		var pm := CylinderMesh.new()
-		pm.top_radius = 0.16
-		pm.bottom_radius = 0.24
-		pm.height = 1.05
-		pm.radial_segments = 6
-		post.mesh = pm
-		post.position = Vector3(px, 0.52, 0.0)
-		post.material_override = get_s3_mat("kala_batu_tex")
-		root.add_child(post)
+	var ribbon := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(span_m, 4.4)
+	ribbon.mesh = pm
+	ribbon.position = Vector3(0.0, 0.055, 0.0)
+	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rmat := ShaderMaterial.new()
+	rmat.shader = fog_shader
+	rmat.set_shader_parameter("deep_color", Color("#34114E"))
+	rmat.set_shader_parameter("mist_color", Color("#9B4BE0"))
+	rmat.set_shader_parameter("density", 1.0)
+	rmat.set_shader_parameter("scroll_speed", -0.18)
+	rmat.set_shader_parameter("phase_offset", 1.2)
+	rmat.set_shader_parameter("is_ground_ribbon", 1.0)
+	rmat.set_shader_parameter("base_alpha", 0.74)
+	ribbon.material_override = rmat
+	root.add_child(ribbon)
+	fog_mats.append(rmat)
 
-		var gem := MeshInstance3D.new()
-		var gm := SphereMesh.new()
-		gm.radius = 0.14
-		gm.height = 0.28
-		gem.mesh = gm
-		gem.position = Vector3(px, 1.14, 0.0)
-		gem.material_override = get_s4_mat("emas_nyala")
-		gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(gem)
-
-	return {"root": root, "strip_mat": strip_mat, "curtain_mat": curtain_mat}
+	return {"root": root, "fog_mats": fog_mats, "density": 1.0}
 
 
 func build_oculus_moonbeam_3d(target_pos: Vector3) -> Dictionary:

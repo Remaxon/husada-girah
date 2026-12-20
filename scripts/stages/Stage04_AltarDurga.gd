@@ -83,15 +83,15 @@ func get_layout_data() -> Dictionary:
 	if not _layout_cache.is_empty():
 		return _layout_cache
 
-	# Poligon Lantai Utama Gua Vulkanik (Aula Altar Dewi Durga di Utara + Serambi Mulut Gua Selatan)
+	# Poligon Lantai Utama Gua Vulkanik (Aula Altar Dewi Durga di Utara + Serambi Mulut Gua Selatan — menyambung rapat di y = 1120!)
 	var cave_arena_poly := PackedVector2Array([
-		Vector2(210, 1095), Vector2(160, 790), Vector2(215, 440), Vector2(430, 200),
+		Vector2(210, 1120), Vector2(160, 790), Vector2(215, 440), Vector2(430, 200),
 		Vector2(820, 125), Vector2(1100, 110), Vector2(1380, 125), Vector2(1770, 200),
-		Vector2(1985, 440), Vector2(2040, 790), Vector2(1990, 1095),
+		Vector2(1985, 440), Vector2(2040, 790), Vector2(1990, 1120),
 	])
 	var sanctuary_poly := PackedVector2Array([
-		Vector2(470, 1120), Vector2(1730, 1120), Vector2(1790, 1380),
-		Vector2(1650, 1595), Vector2(550, 1595), Vector2(410, 1380),
+		Vector2(300, 1120), Vector2(1900, 1120), Vector2(1820, 1380),
+		Vector2(1670, 1595), Vector2(530, 1595), Vector2(380, 1380),
 	])
 
 	# Dinding Tebing Basalt Gua melingkar 360° (bukaan Lorong Masuk Selatan di x=960..1240, y=1620)
@@ -152,14 +152,14 @@ func _ready() -> void:
 	var landmark_rects: Array = [
 		{"rect": Rect2(190, 140, 1820, 940), "color": Color(0.18, 0.12, 0.26, 0.92)},
 		{"rect": Rect2(860, 280, 480, 300), "color": Color(0.32, 0.18, 0.42, 0.95)},
-		{"rect": Rect2(760, 1140, 680, 440), "color": Color(0.24, 0.34, 0.24, 0.92)},
+		{"rect": Rect2(760, 1140, 680, 440), "color": Color(0.22, 0.17, 0.30, 0.92)},
 	]
 	game_hud.setup_minimap({
 		"minimap_title": "GUA DURGA (BOSS · U↑)",
 		"minimap_legend": "★ Boss • Emas:Prasasti • Herbal",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
 		"fog_barrier_y": FOG_BARRIER_Y,
-		"safe_bg_color": Color("#3c4637"),
+		"safe_bg_color": Color("#2a2238"),
 		"danger_bg_color": Color("#191024"),
 		"river_rect": Rect2(0, 0, 0, 0),
 		"fence_polylines": get_layout_data()["cliff_polylines"],

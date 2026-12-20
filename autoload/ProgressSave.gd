@@ -151,6 +151,10 @@ static func restore(sim: Node, progress: Dictionary) -> void:
 		var boss := sim.get_node("CalonArangBoss")
 		_apply(boss, BOSS, progress.boss)
 		_apply(sim, ["_repent_finish_timer", "_repent_pending_status"], progress.altar)
+		# The dialog's victory callback is transient. Re-arm the normal handoff
+		# on the first frame, including old saves made inside the final speech.
+		if boss.is_repented and progress.outcome.is_empty() and sim._repent_finish_timer <= 0.0:
+			sim._repent_finish_timer = 0.001
 		boss._refresh_visual()
 		if GameManager.boss_is_vulnerable or boss.is_repented:
 			sim._set_fog_barrier_open(true)

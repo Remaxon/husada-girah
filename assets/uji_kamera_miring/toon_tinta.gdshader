@@ -41,11 +41,15 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef BUILDING_FADE
+	ALPHA = dissolve_alpha;
+#else
 	if (dissolve_alpha < 0.999) {
 		if (dissolve_alpha <= 0.005 || dissolve_alpha < bayer4(FRAGCOORD.xy)) {
 			discard;
 		}
 	}
+#endif
 	vec3 base_rgb = lit_color.rgb;
 	if (use_texture) {
 		vec2 sample_uv = (use_world_uv ? v_world_pos.xz : UV) * uv_scale + uv_scroll * TIME;

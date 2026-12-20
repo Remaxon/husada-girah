@@ -14,6 +14,8 @@ var grass_shader: Shader
 var mat_cache: Dictionary = {}
 var tex_cache: Dictionary = {}
 var outline_materials: Array[ShaderMaterial] = []
+var buildings: Array[Dictionary] = []
+var building_shader: Shader
 
 const TEX_BASE_DIR := "res://assets/stage1_3d/tekstur/"
 
@@ -60,23 +62,28 @@ const ENV_GLB_MAT_MAP := {
 	"M_DaunPisang": "daun_pisang",
 }
 
+# Base, shade, surface response. Only applied to the two playable rigs.
+const HERO_CEL := preload("res://assets/uji_kamera_miring/hero_cel.gdshader")
+const HERO_LOOK := {
+	"M_Kulit_Wira": ["#F2B27D", "#B16A4A", 0],
+	"M_Rambut_Wira": ["#49302B", "#251923", 1],
+	"M_Selempang_Kain": ["#FFF1D9", "#D5AF86", 4],
+	"M_Wdihan_Indigo": ["#475E91", "#273456", 2],
+	"M_Sabuk_Indigo": ["#394467", "#1E213D", 4],
+	"M_Wadah_Bambu": ["#E3A14B", "#91522A", 5],
+	"M_Kulit_Bahula": ["#EBA16B", "#A65B44", 0],
+	"M_Rambut_Bahula": ["#422831", "#211822", 1],
+	"M_Pita_Bahula": ["#F25636", "#A92B28", 4],
+	"M_SabukDada_Bahula": ["#DD4636", "#94212A", 4],
+	"M_Wdihan_Bahula": ["#4A415F", "#31263F", 2],
+	"M_Sabuk_Bahula": ["#963932", "#64202A", 4],
+	"M_Bilah_Logam": ["#ECEEE3", "#829BAC", 3],
+	"M_Hulu_Kayu": ["#CA8140", "#7B4223", 5],
+}
+
 const PALETTE := {
-	"M_Kulit_Wira": ["#E1A46B", "#B37042", 0.16, false, 0.015],
-	"M_Rambut_Wira": ["#362821", "#201713", 0.24, false, 0.014],
-	"M_Selempang_Kain": ["#F0E6D2", "#C4B59B", 0.22, false, 0.011],
-	"M_Wdihan_Indigo": ["#454E65", "#293042", 0.22, false, 0.015],
-	"M_Sabuk_Indigo": ["#363E52", "#202636", 0.22, false, 0.011],
-	"M_Wadah_Bambu": ["#BA8448", "#835527", 0.22, false, 0.014],
 	"M_Mata_Putih": ["#F6F1E8", "#D9D0C2", 0.10, true, 0.0],
 	"M_Mata_Iris": ["#231815", "#1A110E", 0.10, true, 0.0],
-	"M_Kulit_Bahula": ["#D4945E", "#A16238", 0.16, false, 0.015],
-	"M_Rambut_Bahula": ["#2B211D", "#18120F", 0.24, false, 0.014],
-	"M_Pita_Bahula": ["#B83B28", "#7C2015", 0.22, false, 0.011],
-	"M_SabukDada_Bahula": ["#983424", "#641D14", 0.22, false, 0.012],
-	"M_Wdihan_Bahula": ["#353340", "#1E1C26", 0.22, false, 0.015],
-	"M_Sabuk_Bahula": ["#5E2C22", "#3A1812", 0.22, false, 0.012],
-	"M_Bilah_Logam": ["#C4C0B8", "#7B7770", 0.20, false, 0.010],
-	"M_Hulu_Kayu": ["#6D4426", "#422714", 0.22, false, 0.010],
 	"tanah_hutan": ["#556B45", "#3C4F31", 0.12, false, 0.0],
 	"tanah_desa": ["#8A8D55", "#6C7141", 0.12, false, 0.0],
 	"jalan_desa": ["#BC9C6C", "#9A7C52", 0.12, false, 0.0],
@@ -207,6 +214,74 @@ func set_materials_dissolve(mats: Array[ShaderMaterial], alpha: float) -> void:
 				(sm.next_pass as ShaderMaterial).set_shader_parameter("dissolve_alpha", alpha)
 
 
+func register_building(root: Node3D) -> void:
+	# Static world bounds. Keep the cached village materials and other buildings opaque.
+	if building_shader == null:
+		building_shader = Shader.new()
+		building_shader.code = "#define BUILDING_FADE\n" + toon_shader.code
+	var copies := {}
+	var bounds: Array[AABB] = []
+	var mats: Array[ShaderMaterial] = []
+	var slots: Array[Dictionary] = []
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		bounds.append(mi.global_transform * mi.get_aabb())
+		var override_all := mi.material_override != null
+		for surface in range(1 if override_all else mi.mesh.get_surface_count()):
+			var source := mi.get_active_material(surface) as ShaderMaterial
+			if source == null:
+				continue
+			if not copies.has(source):
+				var local := source.duplicate() as ShaderMaterial
+				local.shader = building_shader
+				local.next_pass = null
+				copies[source] = local
+				mats.append(local)
+			slots.append({"mesh": mi, "surface": -1 if override_all else surface,
+				"solid": source, "faded": copies[source]})
+	if bounds.is_empty():
+		return
+	var box := bounds[0]
+	for part in bounds:
+		box = box.merge(part)
+	buildings.append({"box": box, "parts": bounds, "mats": mats, "slots": slots, "alpha": 1.0})
+
+
+func update_building_fades(camera: Camera3D, actor: Vector2, delta: float) -> void:
+	if buildings.is_empty():
+		return
+	var feet := map_to_3d(actor, 0.18)
+	var head := feet + Vector3.UP * 1.45
+	var eye := camera.global_position
+	var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+	var offset := camera.global_basis.z * camera.far
+	var low := feet + offset if ortho else eye
+	var high := head + offset if ortho else eye
+	for building in buildings:
+		var box: AABB = building.box
+		var target := 1.0
+		if box.intersects_segment(feet, low) != null or box.intersects_segment(head, high) != null:
+			for part: AABB in building.parts:
+				if part.intersects_segment(feet, low) != null or part.intersects_segment(head, high) != null:
+					target = 0.16
+					break
+		if building.alpha != target:
+			var was_solid: bool = building.alpha == 1.0
+			building.alpha = move_toward(building.alpha, target, delta * 4.0)
+			# Return fully visible geometry to the opaque pass with its original ink.
+			if was_solid != (building.alpha == 1.0):
+				for slot in building.slots:
+					var material: Material = slot.faded if was_solid else slot.solid
+					if slot.surface < 0:
+						slot.mesh.material_override = material
+					else:
+						slot.mesh.set_surface_override_material(slot.surface, material)
+			for mat in building.mats:
+				mat.set_shader_parameter("dissolve_alpha", building.alpha)
+
+
 static func map_to_3d(pos_2d: Vector2, y_height: float = 0.0) -> Vector3:
 	return Vector3(pos_2d.x * PX_TO_M, y_height, pos_2d.y * PX_TO_M)
 
@@ -319,13 +394,55 @@ func set_outlines_enabled(enabled: bool) -> void:
 			om.set_shader_parameter("outline_width", om.get_meta("orig_w", 0.015) if enabled else 0.0)
 
 
-func apply_character_glb_materials(node: Node) -> void:
+# Wdihan has no UVs. Keep animation weights, normals, indices and the imported
+# mesh intact. Generate cloth coordinates once in the rest pose, never per frame.
+func _cloth_uv(mi: MeshInstance3D) -> void:
+	var source := mi.mesh
+	if source.get_surface_count() != 1 or source.get_blend_shape_count() != 0:
+		return
+	var arrays := source.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var coords := PackedVector2Array()
+	coords.resize(vertices.size())
+	var box := source.get_aabb()
+	var center := box.get_center()
+	for i in vertices.size():
+		var v := vertices[i] - center
+		coords[i] = Vector2(atan2(v.x, v.z) / TAU + 0.5, vertices[i].y - box.position.y)
+	arrays[Mesh.ARRAY_TEX_UV] = coords
+	var cloth := ArrayMesh.new()
+	cloth.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	cloth.surface_set_material(0, source.surface_get_material(0))
+	mi.mesh = cloth
+
+
+func _hero_material(style: Array) -> ShaderMaterial:
+	var lit := Color(style[0])
+	var shade := Color(style[1])
+	var width := 0.007 if style[2] in [0, 1, 2] else 0.005
+	var mat := _make_toon_mat(lit, shade, 0.16, false, width, true)
+	mat.shader = HERO_CEL
+	mat.set_shader_parameter("lit_color", lit)
+	mat.set_shader_parameter("shadow_color", shade)
+	mat.set_shader_parameter("finish", style[2])
+	var ink := mat.next_pass as ShaderMaterial
+	ink.set_shader_parameter("outline_color", shade.lerp(Color("#241420"), 0.75))
+	return mat
+
+
+func apply_character_glb_materials(node: Node, hero := false) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
 			for s_idx in range(mi.mesh.get_surface_count()):
 				var orig := mi.get_active_material(s_idx)
 				var mname := orig.resource_name if orig != null else ""
+				if hero and HERO_LOOK.has(mname):
+					var style: Array = HERO_LOOK[mname]
+					if style[2] == 2:
+						_cloth_uv(mi)
+					mi.set_surface_override_material(s_idx, _hero_material(style))
+					continue
 				var cfg: Variant = null
 				for k in PALETTE.keys():
 					if mname.begins_with(k):
@@ -340,11 +457,11 @@ func apply_character_glb_materials(node: Node) -> void:
 					var sh_d := 0.28 if mname.contains("Kulit") else 0.34
 					mi.set_surface_override_material(s_idx, make_custom_toon_mat(c, sh_d, ow, false, true))
 	for child in node.get_children():
-		apply_character_glb_materials(child)
+		apply_character_glb_materials(child, hero)
 
 
 func apply_wira_glb_materials(node: Node) -> void:
-	apply_character_glb_materials(node)
+	apply_character_glb_materials(node, true)
 
 
 func apply_herb_glb_materials(node: Node, accent_col: Color, is_toxic: bool) -> void:

@@ -236,10 +236,9 @@ func _build_world_geometry_3d() -> void:
 	var pmesh: Node3D = builder.build_polygon_mesh_3d(pdisc, 0.002, mat_plaza, "PelataranAltarUtara")
 	world_3d.add_child(pmesh)
 
-	# 3. Lantai Posko Mantra Suci Mpu Bharada di Selatan (hangat lumut-batu suci — kontras jelas!)
+	# 3. Lantai Serambi Selatan (zona aman disamakan persis dengan batu vulkanik aula agar menyatu dalam gua!)
 	var sanc_poly: PackedVector2Array = layout["sanctuary_poly"]
-	var mat_sanc: ShaderMaterial = builder.make_textured_ground_mat("tex_tanah_desa.png", Color("#8E9C74"), Vector2(0.12, 0.12))
-	var sanc_mesh: Node3D = builder.build_polygon_mesh_3d(sanc_poly, -0.004, mat_sanc, "LantaiPoskoMantra3D")
+	var sanc_mesh: Node3D = builder.build_polygon_mesh_3d(sanc_poly, -0.008, mat_cave, "LantaiPoskoMantra3D")
 	world_3d.add_child(sanc_mesh)
 
 	# 4. Pelataran Jalan Prosesi Batu Tengah (Lorong Masuk Gua Selatan -> Posko -> Altar Calon Arang)
@@ -375,7 +374,7 @@ func _spawn_dynamic_entities_3d() -> void:
 		b_root.add_child(b_body)
 		var binst := packed_bahula.instantiate()
 		b_body.add_child(binst)
-		builder.apply_character_glb_materials(binst)
+		builder.apply_character_glb_materials(binst, true)
 		bahula_anim = _find_anim_player(binst)
 		if bahula_anim != null:
 			for aname in bahula_anim.get_animation_list():
@@ -778,16 +777,28 @@ func _sync_boss_and_atmosphere_3d(delta: float) -> void:
 			oring.scale = Vector3.ONE
 			iring.scale = Vector3.ONE
 
-	# Batas Kabut Aula: PADAM TERBUKA (hijau-emas lembut) saat Calon Arang Stagger / Bertobat!
-	if mantra_barrier_3d.has("curtain_mat") and mantra_barrier_3d.has("strip_mat"):
-		var c_mat := mantra_barrier_3d["curtain_mat"] as StandardMaterial3D
-		var st_mat := mantra_barrier_3d["strip_mat"] as StandardMaterial3D
-		if vuln or repented:
-			c_mat.albedo_color = Color(0.54, 1.0, 0.62, 0.02)
-			st_mat.albedo_color = Color(0.54, 1.0, 0.62, 0.48 + 0.20 * sin(_elapsed * 6.0))
-		else:
-			c_mat.albedo_color = Color(0.76, 0.34, 0.96, 0.22 + 0.07 * sin(_elapsed * 3.4))
-			st_mat.albedo_color = Color(0.98, 0.84, 0.34, 0.72)
+	# Batas Kabut Aula: memudar halus hampir hilang total saat Calon Arang Stagger / Bertobat!
+	if mantra_barrier_3d.has("fog_mats"):
+		var target_d: float = 0.0 if (vuln or repented) else 1.0
+		var cur_d: float = move_toward(float(mantra_barrier_3d.get("density", 1.0)), target_d, delta * 3.0)
+		mantra_barrier_3d["density"] = cur_d
+		var broot := mantra_barrier_3d["root"] as Node3D
+		broot.visible = (cur_d > 0.005)
+		var deep_t := Color("#34114E")
+		var mist_t := Color("#9B4BE0")
+		if phase == 2:
+			deep_t = Color("#3D104C")
+			mist_t = Color("#BC3CD6")
+		elif phase == 3:
+			deep_t = Color("#460E36")
+			mist_t = Color("#DB346E")
+		for fm in (mantra_barrier_3d["fog_mats"] as Array):
+			var sm := fm as ShaderMaterial
+			sm.set_shader_parameter("density", cur_d)
+			var cur_deep: Color = sm.get_shader_parameter("deep_color")
+			var cur_mist: Color = sm.get_shader_parameter("mist_color")
+			sm.set_shader_parameter("deep_color", cur_deep.lerp(deep_t, minf(1.0, delta * 3.0)))
+			sm.set_shader_parameter("mist_color", cur_mist.lerp(mist_t, minf(1.0, delta * 3.0)))
 
 	if altar_dais_3d.has("rune_mat"):
 		var rcol := Color(0.56, 1.0, 0.62, 0.78) if repented else (Color(1.0, 0.88, 0.34, 0.78) if vuln else (Color(1.0, 0.32, 0.56, 0.74) if phase == 3 else Color(0.84, 0.42, 1.0, 0.62)))
@@ -1743,6 +1754,7 @@ func _step_auto_boss(delta: float) -> void:
 		set_meta(&"qg3_fog_reclosed", fog_b != null and fog_b.collision_layer == 2)
 		set_meta(&"qg3_throws", _beam_events_seen)
 		# QG-4: Uji kasus Timer Stagger habis saat Wira berada di dalam aula (y = 820) -> WAJIB Safe Auto-Retreat!
+		_dismiss_bharada_modal()
 		sim_2d.call("simulate_break_pillars")
 		player_tabib.global_position = Vector2(1100, 820)
 		GameManager.boss_vulnerable_timer = 0.05

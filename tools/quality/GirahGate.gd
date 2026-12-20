@@ -83,6 +83,42 @@ func _has_portrait_tex(dlg: CanvasLayer) -> bool:
 	return false
 
 
+func _check_building_fade(stage: Node) -> void:
+	var builder: Stage01ToonBuilder3D = stage.builder
+	var cam: Camera3D = stage.cam_3d
+	var center: Vector2 = stage.get_node("Simulasi2D/GirahBuildingsCollision/PendapaRatnaCol").global_position
+	var back := center - Vector2(0, 86)
+	var front := center + Vector2(0, 170)
+	var original := cam.global_transform
+	var projection := cam.projection
+	var focus := Stage01ToonBuilder3D.map_to_3d(back, 0.85)
+	cam.look_at_from_position(focus + stage.cam_dir * 18.0, focus, Vector3.UP)
+	assert(builder.buildings.size() == 7)
+	for mode in [Camera3D.PROJECTION_ORTHOGONAL, Camera3D.PROJECTION_PERSPECTIVE]:
+		cam.projection = mode
+		builder.update_building_fades(cam, front, 1.0)
+		builder.update_building_fades(cam, back, 0.05)
+		var faded := builder.buildings.filter(func(b): return b.alpha < 1.0)
+		assert(faded.size() == 1 and faded[0].alpha > 0.25)
+		builder.update_building_fades(cam, back, 1.0)
+		assert(not faded[0].mats.is_empty())
+		for building in builder.buildings:
+			for slot in building.slots:
+				var mat: Material = slot.mesh.get_active_material(maxi(0, slot.surface))
+				if building == faded[0]:
+					assert(mat == slot.faded and mat.next_pass == null)
+					assert(is_equal_approx(slot.faded.get_shader_parameter("dissolve_alpha"), 0.16))
+				else:
+					assert(mat == slot.solid)
+		builder.update_building_fades(cam, front, 1.0)
+		assert(faded[0].alpha == 1.0)
+		for slot in faded[0].slots:
+			assert(slot.mesh.get_active_material(maxi(0, slot.surface)) == slot.solid)
+	cam.projection = projection
+	cam.global_transform = original
+	print("GIRAH_BUILDING_FADE_OK")
+
+
 func run() -> void:
 	_check_assets()
 
@@ -158,6 +194,7 @@ func run() -> void:
 			found_history = true
 	assert(found_history, "Ratna clue must be recorded in FieldDesk alerts history")
 	print("GIRAH_INTRO_OK")
+	_check_building_fade(tree.current_scene)
 
 	# 2. Validate every line & overflow check cleanly after intro finished
 	_check_lines(dlg)
@@ -227,6 +264,15 @@ func run() -> void:
 	assert(dlg.mode.is_empty() and not GameManager.is_gameplay_blocked())
 
 	# 5. Stage 4 uses DurgaDialogue (WatesView) cleanly without legacy overlay
+	if display:
+		GameManager.complete_switch_character(GameManager.ActiveCharacter.TABIB)
+		var center: Vector2 = sim.get_node("GirahBuildingsCollision/PendapaRatnaCol").global_position
+		sim.player_tabib.global_position = center - Vector2(0, 86)
+		await tree.create_timer(0.65).timeout
+		await _shot("pendapa_back")
+		sim.player_tabib.global_position = center + Vector2(0, 170)
+		await tree.create_timer(0.65).timeout
+		await _shot("pendapa_front")
 	GameManager.go_to_stage(4)
 	await tree.scene_changed
 	await _wait_frames(4)

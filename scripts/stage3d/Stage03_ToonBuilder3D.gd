@@ -238,6 +238,39 @@ func build_batu_segel_3d(seal_id: int, with_light: bool = true) -> Dictionary:
 	}
 
 
+const RATNA_LOOK := {
+	"M_Ratna_Kulit": ["#EDAA7C", "#AF654B", 0],
+	"M_Ratna_Rambut": ["#412631", "#241823", 1],
+	"M_Ratna_Kain": ["#844993", "#542B67", 4],
+	"M_Ratna_KainGelap": ["#582D69", "#351B48", 4],
+	"M_Ratna_Selendang": ["#FFDA70", "#C48A37", 4],
+	"M_Ratna_Emas": ["#FFE48C", "#C28628", 4],
+	"M_Ratna_Melati": ["#FFFDF2", "#E4D0B3", 4],
+	"M_Ratna_Simpul": ["#FFE2BE", "#C19574", 4],
+	"M_Ratna_Bibir": ["#A5514A", "#713739", 4],
+}
+
+
+func _dress_ratna(inst: Node3D) -> void:
+	var materials := {}
+	for part in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := part as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var key := mi.mesh.surface_get_material(i).resource_name
+			if key not in RATNA_LOOK:
+				if key in ["M_Mata_Putih", "M_Mata_Iris"]:
+					var eye: Array = PALETTE_S3[key]
+					mi.set_surface_override_material(i, _make_toon_mat(Color(eye[0]), Color(eye[1]), 0.1, true, 0.0, true))
+				continue
+			# Only the long skirt has hem coordinates. Keep the bodice plain.
+			if key == "M_Ratna_Kain" and mi.name == &"Ratna_Kain":
+				mi.set_surface_override_material(i, _hero_material(["#78458A", "#482656", 2]))
+				continue
+			if not materials.has(key):
+				materials[key] = _hero_material(RATNA_LOOK[key])
+			mi.set_surface_override_material(i, materials[key])
+
+
 func build_ratna_manggali_3d() -> Dictionary:
 	## Ratna Manggali — GLB Blender ber-rig penuh 2 klip NLA (Diam, Sapa) + selendang emas & sanggul melati!
 	var root := Node3D.new()
@@ -245,12 +278,12 @@ func build_ratna_manggali_3d() -> Dictionary:
 	root.add_child(vis)
 	var anim: AnimationPlayer = null
 	var anim_map: Dictionary = {}
-	var packed := load("res://assets/stage3_3d/karakter/ratna_manggali_p1.glb") as PackedScene
+	var packed := load("res://assets/stage3_3d/karakter/ratna_manggali_p2.glb") as PackedScene
 	if packed != null:
 		var inst := packed.instantiate() as Node3D
 		inst.scale = Vector3(1.04, 1.04, 1.04)
 		vis.add_child(inst)
-		apply_s3_character_materials(inst)
+		_dress_ratna(inst)
 		anim = _find_anim_player_recursive(inst)
 		if anim != null:
 			for aname in anim.get_animation_list():

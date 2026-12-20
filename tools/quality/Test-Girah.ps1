@@ -10,6 +10,6 @@ Write-Output $report
 if ($code -ne 0 -or $report -match '(?im)ERROR:|WARNING:|assertion failed|leaked at exit') {
     throw "Girah checks failed. See $log"
 }
-foreach ($marker in 'GIRAH_ASSETS_OK','GIRAH_LINES_OK','GIRAH_INTRO_OK','GIRAH_REVISIT_OK','GIRAH_STAGE4_SAFE_OK','GIRAH_GATE_PASSED') {
+foreach ($marker in 'GIRAH_ASSETS_OK','GIRAH_LINES_OK','GIRAH_INTRO_OK','GIRAH_BUILDING_FADE_OK','GIRAH_REVISIT_OK','GIRAH_STAGE4_SAFE_OK','GIRAH_GATE_PASSED') {
     if (-not $report.Contains($marker)) { throw "Missing $marker in $log" }
 }

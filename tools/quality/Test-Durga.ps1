@@ -10,6 +10,6 @@ Write-Output $report
 if ($code -ne 0 -or $report -match '(?im)ERROR:|WARNING:|assertion failed|leaked at exit') {
     throw "Durga checks failed. See $log"
 }
-foreach ($marker in 'DURGA_ASSETS_OK','DURGA_LINES_OK','DURGA_INTRO_OK','DURGA_REVISIT_OK','DURGA_PHASES_REPENT_OK','DURGA_GATE_PASSED') {
+foreach ($marker in 'DURGA_ASSETS_OK','DURGA_LINES_OK','DURGA_INTRO_OK','DURGA_REVISIT_OK','DURGA_REPENT_RESUME_OK','DURGA_PHASES_REPENT_OK','DURGA_GATE_PASSED') {
     if (-not $report.Contains($marker)) { throw "Missing $marker in $log" }
 }

@@ -143,6 +143,29 @@ func run() -> void:
 	# 2. Check all lines & overflow cleanly after intro closed
 	_check_lines(dlg)
 
+	# 2b. Verify unified cave floor & pure billowing fog barrier (active -> stagger open -> reseal)
+	var s4_root: Node = tree.current_scene
+	assert(s4_root.mantra_barrier_3d.has("fog_mats") and not s4_root.mantra_barrier_3d.has("strip_mat"), "Barrier must be pure fog without golden strip")
+	assert((s4_root.mantra_barrier_3d["fog_mats"] as Array).size() == 4, "Expected 3 curtains + 1 ground ribbon")
+	assert(float(s4_root.mantra_barrier_3d["density"]) >= 0.95 and (s4_root.mantra_barrier_3d["root"] as Node3D).visible)
+	var old_tabib_pos: Vector2 = sim.player_tabib.global_position
+	sim.player_tabib.global_position = Vector2(1060, 1280)
+	s4_root.proxy_cam_2d.global_position = Vector2(1060, 1210)
+	s4_root.call("_update_camera_3d", 1.0)
+	await _shot("durga_serambi_fog_active")
+
+	sim.simulate_break_pillars()
+	await tree.create_timer(0.55).timeout
+	assert(float(s4_root.mantra_barrier_3d["density"]) <= 0.05 and not (s4_root.mantra_barrier_3d["root"] as Node3D).visible, "Fog barrier must fade out during stagger")
+	await _shot("durga_serambi_fog_open")
+
+	sim._reseal_current_phase()
+	await tree.create_timer(0.55).timeout
+	assert(float(s4_root.mantra_barrier_3d["density"]) >= 0.95 and (s4_root.mantra_barrier_3d["root"] as Node3D).visible, "Fog barrier must return after reseal")
+	sim.player_tabib.global_position = old_tabib_pos
+	sim._start_phase(1, true)
+	await _wait_frames(2)
+
 	# 3. Revisit via Ratna NPC [E] as Wira & HUD button as Bahula + Esc hold skip
 	var ratna_npc: Node = sim.get_node("RatnaManggali")
 	ratna_npc.interact(sim.player_tabib)
@@ -215,6 +238,21 @@ func run() -> void:
 	dlg.body.visible_characters = dlg.raw.length()
 	await _shot("durga_repent_p1")
 
+	# Restore from inside the speech, when the original callback no longer exists.
+	var pre_win_score := ScoreManager.total_score
+	GameManager._save_checkpoint()
+	var mid := GameManager.read_checkpoint()
+	assert(mid.progress.boss.is_repented and mid.progress.altar._repent_finish_timer <= 0.0)
+	assert(GameManager.start_journey(load(GameManager.STAGE_SCENES[4]), mid) == OK)
+	await tree.scene_changed
+	await _wait_frames(5)
+	sim = tree.current_scene.get_node("Simulasi2D")
+	dlg = sim.dialogue
+	hud = sim.game_hud
+	assert(dlg.mode == "speech" and dlg.after == "repent" and dlg.index == 0)
+	assert(GameManager.is_gameplay_blocked() and ScoreManager.total_score == pre_win_score)
+	dlg.body.visible_characters = dlg.raw.length()
+
 	for expected_idx in range(1, 4):
 		key(KEY_E)
 		await _wait_frames(1)
@@ -233,6 +271,16 @@ func run() -> void:
 	for _i in hud.EPILOG_PAGES.size():
 		hud._on_epilog_next_pressed()
 	assert(not hud._epilog_overlay.visible and hud._end_overlay.visible)
+	var won_score := ScoreManager.total_score
+	var won := GameManager.read_checkpoint()
+	assert(won.progress.outcome.won)
+	assert(GameManager.start_journey(load(GameManager.STAGE_SCENES[4]), won) == OK)
+	await tree.scene_changed
+	await _wait_frames(5)
+	sim = tree.current_scene.get_node("Simulasi2D")
+	assert(GameManager.stage_ended and sim.game_hud._end_overlay.visible)
+	assert(sim.dialogue.mode.is_empty() and ScoreManager.total_score == won_score)
+	print("DURGA_REPENT_RESUME_OK")
 	print("DURGA_PHASES_REPENT_OK")
 
 	print("DURGA_GATE_PASSED")

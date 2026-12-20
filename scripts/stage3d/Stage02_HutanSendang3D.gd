@@ -69,7 +69,6 @@ var herb_entries: Array[Dictionary] = []
 var enemy_entries: Array[Dictionary] = []
 var dying_enemies: Array[Dictionary] = []
 var projectile_map: Dictionary = {}  # instance_id -> {"node_2d": Node2D, "root_3d": Node3D}
-var house_entries: Array[Dictionary] = []
 var signpost_entries: Array[Dictionary] = []
 var torch_lights: Array[OmniLight3D] = []
 
@@ -297,7 +296,7 @@ func _build_world_geometry_3d() -> void:
 		var tpos := Stage01ToonBuilder3D.map_to_3d(tp, 0.0)
 		(td["root"] as Node3D).position = tpos
 		world_3d.add_child(td["root"])
-		house_entries.append({"roof": td["roof"], "pos": tpos, "size": td["size"]})
+		builder.register_building(td["root"])
 		if td["light"] != null:
 			torch_lights.append(td["light"])
 
@@ -305,7 +304,7 @@ func _build_world_geometry_3d() -> void:
 	var ppos := Stage01ToonBuilder3D.map_to_3d(Vector2(2045, 2410), 0.0)
 	(pendapa["root"] as Node3D).position = ppos
 	world_3d.add_child(pendapa["root"])
-	house_entries.append({"roof": pendapa["roof"], "pos": ppos, "size": pendapa["size"]})
+	builder.register_building(pendapa["root"])
 	if pendapa["light"] != null:
 		torch_lights.append(pendapa["light"])
 
@@ -709,7 +708,7 @@ func _spawn_dynamic_entities_3d() -> void:
 		b_root.add_child(b_body)
 		var binst := packed_bahula.instantiate()
 		b_body.add_child(binst)
-		builder.apply_character_glb_materials(binst)
+		builder.apply_character_glb_materials(binst, true)
 		bahula_anim = _find_anim_player(binst)
 		if bahula_anim != null:
 			for aname in bahula_anim.get_animation_list():
@@ -968,8 +967,9 @@ func _process(delta: float) -> void:
 	_sync_projectiles()
 	_sync_gates_and_torches()
 	_sync_quest_arrow()
-	_sync_house_occlusion()
 	_update_camera_3d(delta)
+	var focus_actor := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
+	builder.update_building_fades(cam_3d, focus_actor.global_position, delta)
 	_sync_nameplates_2d()
 	if "dialogue" in GameManager.modal_sources:
 		quest_arrow_3d.hide()
@@ -1362,21 +1362,6 @@ func _sync_quest_arrow() -> void:
 	if quest_arrow_3d.visible:
 		var dir2 := best_pos - active_2d.global_position
 		quest_arrow_3d.rotation.y = atan2(dir2.x, dir2.y)
-
-
-func _sync_house_occlusion() -> void:
-	var active_2d := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
-	var ap := Stage01ToonBuilder3D.map_to_3d(active_2d.global_position, 0.0)
-	for h in house_entries:
-		var roof: Node3D = h["roof"]
-		if roof == null:
-			continue
-		var hp: Vector3 = h["pos"]
-		var sz: Vector2 = h["size"]
-		var dx := ap.x - hp.x
-		var dz := ap.z - hp.z
-		var behind := (dz < -sz.y * 0.35 and dz > -(sz.y * 0.5 + 2.0) and dx > -(sz.x * 0.5 + 1.4) and dx < (sz.x * 0.5 + 0.3))
-		roof.visible = not behind
 
 
 func _update_camera_3d(_delta: float) -> void:

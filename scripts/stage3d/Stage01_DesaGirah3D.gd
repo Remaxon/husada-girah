@@ -70,7 +70,6 @@ var patient_entries: Array[Dictionary] = []
 var herb_entries: Array[Dictionary] = []
 var enemy_entries: Array[Dictionary] = []
 var dying_enemies: Array[Dictionary] = []
-var house_entries: Array[Dictionary] = []
 var signpost_entries: Array[Dictionary] = []
 var torch_lights: Array[OmniLight3D] = []
 
@@ -288,8 +287,7 @@ func _build_world_geometry_3d() -> void:
 					var h_pos := Stage01ToonBuilder3D.map_to_3d(cs.position, 0.0)
 					var h_node := builder.build_javanese_house(h_pos, sz2, is_balai)
 					world_3d.add_child(h_node)
-					var roof_node := builder.find_node_recursive(h_node, "AtapGroup")
-					house_entries.append({"pos": h_pos, "size": sz2, "roof": roof_node})
+					builder.register_building(h_node)
 
 	# 8. 2 Jembatan Kayu Penyeberangan Sungai
 	world_3d.add_child(builder.build_bridge(Rect2(2365, 1525, 200, 110)))
@@ -664,7 +662,7 @@ func _spawn_dynamic_entities_3d() -> void:
 	if packed_bahula != null:
 		var b_inst := packed_bahula.instantiate()
 		b_root.add_child(b_inst)
-		builder.apply_character_glb_materials(b_inst)
+		builder.apply_character_glb_materials(b_inst, true)
 		bahula_anim = _find_anim_player(b_inst)
 		if bahula_anim != null:
 			for aname in bahula_anim.get_animation_list():
@@ -912,8 +910,9 @@ func _process(delta: float) -> void:
 	_sync_dying_enemies(delta)
 	_sync_gates_and_torches()
 	_sync_quest_arrow()
-	_sync_house_occlusion()
 	_update_camera_3d(delta)
+	var focus_actor := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
+	builder.update_building_fades(cam_3d, focus_actor.global_position, delta)
 	_sync_nameplates_2d()
 	if "dialogue" in GameManager.modal_sources:
 		quest_arrow_3d.hide()
@@ -1334,24 +1333,6 @@ func _sync_quest_arrow() -> void:
 	if quest_arrow_3d.visible:
 		var dir2 := best_pos - active_2d.global_position
 		quest_arrow_3d.rotation.y = atan2(dir2.x, dir2.y)
-
-
-func _sync_house_occlusion() -> void:
-	# Bila tokoh aktif berdiri tepat di belakang atap rumah (sisi Barat-Laut dari kamera Tenggara),
-	# sembunyikan atap sementara agar Wira/Bahula selalu terlihat jelas!
-	var active_2d := player_tabib if GameManager.active_character == GameManager.ActiveCharacter.TABIB else player_bahula
-	var ap := Stage01ToonBuilder3D.map_to_3d(active_2d.global_position, 0.0)
-	for h in house_entries:
-		var roof: Node3D = h["roof"]
-		if roof == null:
-			continue
-		var hp: Vector3 = h["pos"]
-		var sz: Vector2 = h["size"]
-		var dx := ap.x - hp.x
-		var dz := ap.z - hp.z
-		# Hanya sembunyikan atap saat tokoh benar-benar berjalan tepat di balik dinding utara rumah
-		var behind := (dz < -sz.y * 0.38 and dz > -(sz.y * 0.5 + 2.10) and dx > -(sz.x * 0.5 + 1.55) and dx < (sz.x * 0.5 + 0.20))
-		roof.visible = not behind
 
 
 func _update_camera_3d(_delta: float) -> void:
