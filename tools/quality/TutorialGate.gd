@@ -221,7 +221,27 @@ func run() -> void:
 	_assert_panel_inside_vp(ov.get_coach_panel(), "EXPLAIN_DIAGNOSIS coach")
 	await _capture("02_spotlight_diagnosis.png")
 
-	# Recovery: close diagnosis card without softlock -> guides to OPEN_LONTAR
+	# Regression: klik mouse nyata pada Lewati Tutorial », Kembali, dan Lanjut saat WatesDialogue mode == "patient"
+	var push_click := func(ctrl: Control) -> void:
+		var pos := ctrl.get_global_rect().get_center()
+		for down in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.position = pos
+			ev.pressed = down
+			tree.root.push_input(ev, true)
+	push_click.call(ov.get_skip_button())
+	await _frames(2)
+	assert(ov.is_confirm_visible(), "Clicking Lewati Tutorial » must open confirm modal during patient diagnosis")
+	push_click.call(ov.get("_confirm_cancel_btn") as Control)
+	await _frames(2)
+	assert(not ov.is_confirm_visible(), "Clicking Kembali must close confirm modal")
+	assert(String(GameManager.tutorial_state.get("state", "")) == Steps.EXPLAIN_DIAGNOSIS, "Cancel skip stays on EXPLAIN_DIAGNOSIS")
+	push_click.call(ov.get_action_button())
+	await _frames(3)
+	assert(String(GameManager.tutorial_state.get("state", "")) == Steps.OPEN_LONTAR, "Clicking Lanjut during EXPLAIN_DIAGNOSIS must advance to OPEN_LONTAR")
+
+	# Recovery: close diagnosis card without softlock -> stays cleanly in OPEN_LONTAR
 	sim.dialogue.act("back")
 	await _frames(3)
 	assert(String(GameManager.tutorial_state.get("state", "")) == Steps.OPEN_LONTAR, "Closing diagnosis should advance cleanly to OPEN_LONTAR")

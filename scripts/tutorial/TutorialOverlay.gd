@@ -484,6 +484,19 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _confirm_root.visible:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var pt := (event as InputEventMouseButton).position
+				if _confirm_cancel_btn.get_global_rect().has_point(pt):
+					_play_click()
+					set_confirm_visible(false)
+					skip_cancelled.emit()
+				elif _confirm_skip_btn.get_global_rect().has_point(pt):
+					_play_click()
+					set_confirm_visible(false)
+					skip_confirmed.emit()
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventKey and event.pressed and not event.echo:
 			var code: int = event.keycode if event.keycode else event.physical_keycode
 			if code == KEY_ESCAPE:
@@ -497,6 +510,25 @@ func _input(event: InputEvent) -> void:
 				skip_confirmed.emit()
 				get_viewport().set_input_as_handled()
 		return
+
+	# Tangani klik mouse langsung pada tombol tutorial di _input agar tidak ditelan oleh
+	# WatesDialogue._input() saat panel diagnosis (mode == "patient") sedang terbuka.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var pt := (event as InputEventMouseButton).position
+		if _skip_btn.is_visible_in_tree() and _skip_btn.get_global_rect().has_point(pt):
+			_play_click()
+			skip_requested.emit()
+			get_viewport().set_input_as_handled()
+			return
+		if _coach_shown and _coach_panel.is_visible_in_tree():
+			if not _coach_action_text.is_empty() and _coach_action_btn.is_visible_in_tree() and _coach_action_btn.get_global_rect().has_point(pt):
+				_play_click()
+				action_pressed.emit()
+				get_viewport().set_input_as_handled()
+				return
+			if _coach_panel.get_global_rect().has_point(pt):
+				get_viewport().set_input_as_handled()
+				return
 
 	if _coach_shown and not _coach_action_text.is_empty() and _coach_action_btn.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
