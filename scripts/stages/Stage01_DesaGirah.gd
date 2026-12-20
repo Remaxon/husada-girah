@@ -31,6 +31,7 @@ const ENTITY_ART = preload("res://scripts/stages/Stage01_EntitasVisual.gd")
 
 var dialogue_state := {}
 var dialogue: CanvasLayer
+var tutorial_manager: Node
 var _barrier_warn_cooldown: float = 0.0
 var _environment: Node = null
 
@@ -145,8 +146,12 @@ func _ready() -> void:
 	dialogue = preload("res://scripts/dialogue/WatesDialogue.gd").new()
 	dialogue.name = "DialogDukuhWates"
 	add_child(dialogue)
+	tutorial_manager = preload("res://scripts/tutorial/TutorialManager.gd").new()
+	tutorial_manager.name = "TutorialManager"
+	add_child(tutorial_manager)
 	if get_tree().current_scene == self:
 		dialogue.begin()
+		tutorial_manager.begin()
 
 
 func _process(delta: float) -> void:

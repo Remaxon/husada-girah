@@ -74,7 +74,9 @@ var _stage_entry_inventory: Dictionary = {}
 var _stage_entry_discovered: Dictionary = {}
 var _stage_entry_potions: Array = []
 const ProgressSave = preload("res://autoload/ProgressSave.gd")
+const TutorialSteps = preload("res://scripts/tutorial/TutorialSteps.gd")
 const DEFAULT_SAVE := "user://awal_bab.dat"
+var tutorial_state: Dictionary = TutorialSteps.make_default(false)
 var _checkpoint_path := DEFAULT_SAVE
 var _live_stage: Node
 var _pending_progress := {}
@@ -193,6 +195,8 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	plague_pause_sources.clear()
 	plague_slow_sources.clear()
 	modal_sources.clear()
+	if stage_number != 1 and bool(tutorial_state.get("enabled", false)):
+		tutorial_state["enabled"] = false
 
 	total_patients = patient_count
 	cured_patients = 0
@@ -406,6 +410,8 @@ func is_gameplay_blocked() -> bool:
 
 func add_plague(delta_percent: float) -> void:
 	if stage_ended or (current_stage == 2 and cured_patients >= total_patients and total_patients > 0):
+		return
+	if delta_percent > 0.0 and plague_pause_sources.has("tutorial"):
 		return
 	plague_meter = clampf(plague_meter + delta_percent, 0.0, 100.0)
 	EventBus.plague_meter_updated.emit(plague_meter, is_plague_paused())
@@ -900,6 +906,9 @@ func start_journey(first_stage: PackedScene, checkpoint: Dictionary = {}) -> Err
 		_stage_entry_potions = checkpoint.potions
 		_next_load_mode = "retry"
 		_pending_progress = checkpoint.get("progress", {})
+		tutorial_state = TutorialSteps.make_default(false)
+	else:
+		tutorial_state = TutorialSteps.make_default(true)
 	_save_on_entry = true
 	var result := get_tree().change_scene_to_packed(scene)
 	if result != OK:
@@ -946,6 +955,10 @@ func go_to_stage(stage_number: int, carry_over: bool = false) -> Error:
 		_next_load_mode = "carry_over"
 	else:
 		_next_load_mode = "fresh"
+		tutorial_state = TutorialSteps.make_default(false)
+	if stage_number != 1:
+		tutorial_state["enabled"] = false
+		set_plague_paused("tutorial", false)
 	var scene_path: String = String(STAGE_SCENES[stage_number])
 	_save_on_entry = true
 	var result := get_tree().change_scene_to_file(scene_path)
@@ -957,6 +970,8 @@ func go_to_stage(stage_number: int, carry_over: bool = false) -> Error:
 func prepare_retry_stage() -> void:
 	_next_load_mode = "retry"
 	_save_on_entry = is_instance_valid(_live_stage)
+	if current_stage == 1 and bool(tutorial_state.get("enabled", false)) and not TutorialSteps.is_terminal(tutorial_state):
+		tutorial_state["state"] = TutorialSteps.WAIT_INTRO
 
 
 func enter_main_menu() -> void:

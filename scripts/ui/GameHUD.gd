@@ -121,7 +121,10 @@ var _end_secondary_action: String = "retry"
 
 # Elemen HUD minimalis & menu lipat (Stage 1 / mode lontar)
 var _stage3d_ctrl: Node = null
+var _plague_panel: PanelContainer = null
 var _mini_panel: PanelContainer = null
+var _lontar_btn: Button = null
+var _cauldron_btn: Button = null
 var _diag_toggle_btn: Button
 var _menu_toggle_btn: Button
 var _minimap_open := true
@@ -875,6 +878,7 @@ func _build_minimal_lontar_hud(root: Control) -> void:
 
 	# ===================== 2. TENGAH ATAS: BILAH WABAH & WARGA RAMPING =====================
 	var center_panel := PanelContainer.new()
+	_plague_panel = center_panel
 	center_panel.anchor_left = 0.5
 	center_panel.anchor_right = 0.5
 	center_panel.offset_left = -152.0
@@ -1066,6 +1070,7 @@ func _build_minimal_lontar_hud(root: Control) -> void:
 	dock_panel.add_child(dock_row)
 
 	var lontar_btn := Button.new()
+	_lontar_btn = lontar_btn
 	lontar_btn.text = "L"
 	lontar_btn.tooltip_text = "Buku Lontar Usada [L]"
 	lontar_btn.custom_minimum_size = Vector2(56, 36)
@@ -1077,6 +1082,7 @@ func _build_minimal_lontar_hud(root: Control) -> void:
 	dock_row.add_child(lontar_btn)
 
 	var kuali_btn := Button.new()
+	_cauldron_btn = kuali_btn
 	kuali_btn.text = "R"
 	kuali_btn.tooltip_text = "Kuali Portabel [R]"
 	kuali_btn.custom_minimum_size = Vector2(56, 36)

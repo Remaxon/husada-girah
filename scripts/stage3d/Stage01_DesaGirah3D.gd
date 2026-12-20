@@ -171,6 +171,8 @@ func _ready() -> void:
 		print("UJI_TEMPUR_MULAI | enemies=", enemy_entries.size())
 	else:
 		sim_2d.dialogue.begin()
+		if "tutorial_manager" in sim_2d and sim_2d.tutorial_manager != null:
+			sim_2d.tutorial_manager.begin()
 
 
 func _hook_simulation_2d() -> void:

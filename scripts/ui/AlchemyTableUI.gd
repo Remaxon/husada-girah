@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Only stage scripts open the cauldron. GameManager owns inventory, timers and brewing.
 @export var use_lontar_style := false
 signal open_lontar_requested()
+signal selection_changed()
 
 const Plates = preload("res://scripts/ui/HerbalPlates.gd")
 const Hearth = preload("res://scripts/ui/CauldronHearth.gd")
@@ -47,6 +48,9 @@ var _effects: Label
 var _note: Label
 var _brew_btn: Button
 var _clear_btn: Button
+var _close_btn: Button
+var _filter_prev_btn: Button
+var _filter_next_btn: Button
 var _patient_name: Label
 var _patient_prev: Button
 var _patient_next: Button
@@ -84,7 +88,8 @@ func _ready() -> void:
 	frame.draw.connect(_paint.bind(frame))
 	_label(_panel,Rect2(43,10,305,56),36,GOLD,"Kuali Racik",true,HORIZONTAL_ALIGNMENT_LEFT)
 	_plague = _label(_panel,Rect2(655,15,422,44),14,GOLD,"",false,HORIZONTAL_ALIGNMENT_RIGHT)
-	_button(_panel,Rect2(1102,13,48,48),"×",close_alchemy,31).accessibility_name = "Tutup Kuali"
+	_close_btn = _button(_panel,Rect2(1102,13,48,48),"×",close_alchemy,31)
+	_close_btn.accessibility_name = "Tutup Kuali"
 	_build_pouch()
 	_build_hearth()
 	_build_patient()
@@ -234,9 +239,9 @@ func _paint(c: Control) -> void:
 
 func _build_pouch() -> void:
 	_label(_panel,Rect2(32,84,354,40),24,GOLD,"Kantong Herbal",true)
-	_button(_panel,Rect2(33,122,50,38),"‹",_cycle_filter.bind(-1),27)
+	_filter_prev_btn = _button(_panel,Rect2(33,122,50,38),"‹",_cycle_filter.bind(-1),27)
 	_filter_label = _label(_panel,Rect2(83,122,252,38),16,PAPER)
-	_button(_panel,Rect2(335,122,50,38),"›",_cycle_filter.bind(1),27)
+	_filter_next_btn = _button(_panel,Rect2(335,122,50,38),"›",_cycle_filter.bind(1),27)
 	_place(_panel,_pouch_vbox,Rect2(29,163,360,309))
 	for i in 9:
 		var b := _button(_pouch_vbox,Rect2(120*(i%3),103*floori(i/3.),119,102),"",_pick.bind(i))
@@ -434,6 +439,7 @@ func _refresh_all() -> void:
 	_stock.text = "Botol Ramuan    %d / %d" % [count,GameManager.MAX_READY_POTIONS]
 	for bottle in _bottles:
 		bottle.queue_redraw()
+	selection_changed.emit()
 
 
 func _cycle_filter(step: int) -> void:
@@ -502,6 +508,7 @@ func _refresh_pouch() -> void:
 		_write(card.mark,"!" if toxic else ("◆" if _helps(h) else ""),16,TOXIC if toxic else GOLD)
 		b.queue_redraw()
 	_hint_text()
+	selection_changed.emit()
 
 
 func _hover_card(i: int) -> void:

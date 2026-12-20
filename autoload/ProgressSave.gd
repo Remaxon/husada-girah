@@ -2,6 +2,7 @@ extends RefCounted
 ## Only serialise gameplay values. Never persist nodes, resources or arbitrary objects.
 const MAGIC := 0x48470201
 const MAX_BYTES := 4194304
+const TutorialSteps = preload("res://scripts/tutorial/TutorialSteps.gd")
 const GAME := [
 	"active_character", "herbal_inventory", "bahula_expedition_pouch", "discovered_herbs",
 	"ready_potions", "selected_potion_index", "unbanked_danger_herbs",
@@ -66,6 +67,8 @@ static func capture(sim: Node, outcome: Dictionary) -> Dictionary:
 		progress.sendang_evidence = GameManager.sendang_evidence
 	if "dialogue_state" in sim:
 		progress.dialogue = sim.dialogue_state.duplicate(true)
+	if GameManager.current_stage == 1:
+		progress.tutorial = GameManager.tutorial_state.duplicate(true)
 	if "game_hud" in sim and sim.game_hud.alerts != null:
 		progress.journal = sim.game_hud.alerts.history.duplicate(true)
 	for group in GROUPS:
@@ -90,6 +93,11 @@ static func restore(sim: Node, progress: Dictionary) -> void:
 	if "dialogue_state" in sim:
 		# Older saves already entered the village. Don't replay the opening.
 		sim.dialogue_state = progress.get("dialogue", {"intro":true}).duplicate(true)
+	if progress.has("tutorial"):
+		GameManager.tutorial_state = TutorialSteps.normalize(progress.get("tutorial"))
+	else:
+		# Autosave lama tanpa data tutorial tidak memaksa tutorial utama.
+		GameManager.tutorial_state = TutorialSteps.make_default(false)
 	if "game_hud" in sim and sim.game_hud.alerts != null:
 		var alerts = sim.game_hud.alerts
 		alerts.history.clear()
@@ -192,6 +200,8 @@ static func _valid(data: Variant, legacy: bool) -> bool:
 		if not p.get(key) is Dictionary:
 			return false
 	if p.has("dialogue") and not p.dialogue is Dictionary:
+		return false
+	if p.has("tutorial") and not p.tutorial is Dictionary:
 		return false
 	if not p.game.has_all(GAME) or not p.score.has_all(SCORE):
 		return false
