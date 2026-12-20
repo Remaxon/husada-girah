@@ -29,6 +29,8 @@ const ENTITY_ART = preload("res://scripts/stages/Stage01_EntitasVisual.gd")
 @onready var alchemy_ui: CanvasLayer = $AlchemyTableUI
 @onready var lontar_ui: CanvasLayer = $LontarUsadaUI
 
+var dialogue_state := {}
+var dialogue: CanvasLayer
 var _barrier_warn_cooldown: float = 0.0
 var _environment: Node = null
 
@@ -140,11 +142,11 @@ func _ready() -> void:
 	game_hud.pause_button_pressed.connect(_toggle_pause)
 	game_hud.retry_stage_requested.connect(_on_retry_stage)
 
-	EventBus.feedback_requested.emit(
-		"INFO",
-		"Dukuh Wates dilanda rembesan wabah",
-		"Anda tiba di perbatasan luar wilayah Girah. Periksa Pak Kartono [E] di utara lingkaran dusun (bekal awal: kunyit & asam jawa untuk diracik [R]). Tekan [Tab] untuk mengutus Mpu Bahula menembus Gerbang Dukuh ke hutan."
-	)
+	dialogue = preload("res://scripts/dialogue/WatesDialogue.gd").new()
+	dialogue.name = "DialogDukuhWates"
+	add_child(dialogue)
+	if get_tree().current_scene == self:
+		dialogue.begin()
 
 
 func _process(delta: float) -> void:
@@ -153,7 +155,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if GameManager.stage_ended:
+	if GameManager.stage_ended or "dialogue" in GameManager.modal_sources:
 		return
 
 	if event.is_action_pressed("open_lontar"):

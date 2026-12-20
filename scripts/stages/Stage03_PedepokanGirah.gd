@@ -306,7 +306,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_M:
+		if event.keycode == KEY_G:
 			if game_hud.has_method("open_seal_detail_modal"):
 				game_hud.open_seal_detail_modal()
 			get_viewport().set_input_as_handled()

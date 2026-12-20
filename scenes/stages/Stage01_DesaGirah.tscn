@@ -803,7 +803,7 @@ position = Vector2(1600, 225)
 position = Vector2(1425, 3600)
 sign_title = "Papan Balai Desa Girah"
 short_label = "↗ Gerbang Desa"
-detail_text = "Starter Pack Anda (Kunyit x2, Asam Jawa x2) cukup untuk mengobati Pak Kartono di utara lingkaran desa! Tekan [R] untuk meracik di Kuali Portabel, dan [Tab] untuk mengutus Mpu Bahula ke hutan."
+detail_text = "Bekal awal Jahe Merah ×2 dan Kunyit ×2 dapat digunakan untuk mengobati Mbok Sari. Tekan [R] untuk meracik di Kuali Portabel, dan [Tab] untuk mengutus Mpu Bahula ke hutan."
 
 [node name="Sign02_PerbatasanHutan" parent="Signposts" instance=ExtResource("9_sign")]
 position = Vector2(1465, 2725)
@@ -1060,10 +1060,10 @@ danger_zone_max_y = 2585.0
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="PlayerTabib" parent="Entities" instance=ExtResource("2_tabib")]
-position = Vector2(1260, 3645)
+position = Vector2(805, 3380)
 
 [node name="PlayerBahula" parent="Entities" instance=ExtResource("3_bahula")]
-position = Vector2(1185, 3660)
+position = Vector2(873, 3415)
 
 [node name="LingkunganGirah" parent="Entities" instance=ExtResource("15_lingkungan")]
 
@@ -1071,7 +1071,7 @@ position = Vector2(1185, 3660)
 use_lontar_style = true
 
 [node name="ProxyCamera2D" parent="." instance=ExtResource("11_cam")]
-position = Vector2(1260, 3645)
+position = Vector2(805, 3380)
 
 [node name="GameHUD" parent="." instance=ExtResource("12_hud")]
 use_lontar_style = true

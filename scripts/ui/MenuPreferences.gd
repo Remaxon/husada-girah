@@ -16,6 +16,8 @@ func initialize(plate: Control) -> void:
 	background = plate
 	if OS.get_cmdline_user_args().has("--uji-panels"):
 		path = TEST_PATH
+	elif OS.get_cmdline_user_args().has("--uji-hud"):
+		path = "res://.godot/quality_hud/"+("headless.cfg" if DisplayServer.get_name()=="headless" else "display.cfg")
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.25
 	_save_timer.timeout.connect(_save)
@@ -23,6 +25,8 @@ func initialize(plate: Control) -> void:
 	config.load(path)
 	for key in AUDIO:
 		_apply_audio(key, read(key))
+	if background==null:
+		return
 	background.set_process(read("motion"))
 	if config.has_section_key("menu", "fullscreen"):
 		_set_fullscreen(config.get_value("menu", "fullscreen"))

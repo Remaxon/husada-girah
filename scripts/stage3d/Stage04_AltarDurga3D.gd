@@ -1448,7 +1448,7 @@ func _sync_nameplates_2d() -> void:
 	if nameplate_layer == null:
 		return
 	var modal_up := GameManager.is_gameplay_blocked()
-	nameplate_layer.visible = not modal_up
+	nameplate_layer.visible = not modal_up and (sim_2d.game_hud.desk == null or sim_2d.game_hud.desk.setting("markers"))
 	if modal_up:
 		return
 	var placed: Array[Rect2] = []

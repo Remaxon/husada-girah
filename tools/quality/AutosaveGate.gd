@@ -44,6 +44,10 @@ func write_stage(chapter: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	var sim := tree.current_scene.get_node("Simulasi2D")
+	if chapter == 1:
+		sim.dialogue.finish_lines()
+		GameManager.add_herb("asam_jawa",2)
+	sim.game_hud.alerts.record("Penanda uji","Bab %d" % chapter)
 	var first := GameManager.read_checkpoint()
 	assert(first.stage == chapter and first.progress.game.cured_patients == 0)
 	var herb := sim.get_node("Herbs").get_child(0)
@@ -75,6 +79,7 @@ func write_stage(chapter: int) -> void:
 	await tree.process_frame
 	assert(GameManager.read_checkpoint().progress.game.bahula_hp == 61)
 	if chapter == 1:
+		sim.dialogue.finish_lines()
 		GameManager.plague_meter = 42.0
 		await tree.create_timer(3.2).timeout
 		assert(GameManager.read_checkpoint().progress.game.plague_meter >= 42.0)
@@ -113,6 +118,7 @@ func read_stage(chapter: int) -> void:
 	await tree.process_frame
 	assert(tree.paused and GameManager.current_stage == chapter)
 	var sim := tree.current_scene.get_node("Simulasi2D")
+	assert(["Penanda uji","Bab %d" % chapter] in sim.game_hud.alerts.history)
 	assert(GameManager.tabib_node.position == saved.progress.wira.position)
 	assert(GameManager.bahula_node.position == saved.progress.bahula.position)
 	assert(GameManager.active_character == GameManager.ActiveCharacter.BAHULA)
@@ -242,6 +248,8 @@ func regression() -> void:
 	print("VICTORY_OK")
 	hud._on_end_primary_pressed()
 	await tree.scene_changed
+	while GameManager.changing_chapter:
+		await tree.process_frame
 	assert(GameManager.current_stage == 2 and GameManager.last_load_was_carry_over)
 	assert(GameManager.get_herb_count("kunyit") == 11)
 	print("CARRY_OK")

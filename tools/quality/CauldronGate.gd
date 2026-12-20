@@ -190,9 +190,10 @@ func check_cases() -> void:
 
 func transactions() -> void:
 	var before: Dictionary = GameManager.herbal_inventory.duplicate()
+	var first_id: String = k._entries[0].id
 	click(k._cards[0].button)
 	key(KEY_SPACE)
-	assert(k._selected_slots == ["kunyit","kunyit"] and k._cards[0].button.disabled)
+	assert(k._selected_slots == [first_id,first_id] and k._cards[0].button.disabled)
 	key(KEY_SPACE)
 	assert(k._selected_slots.size() == 2)
 	click(k._slots[1].button)
@@ -203,6 +204,7 @@ func transactions() -> void:
 	k._refresh_all()
 	await bounds()
 	GameManager.herbal_inventory = before
+	GameManager.add_herb("asam_jawa",2)
 	k._refresh_all()
 	mix(["kunyit","asam_jawa"])
 	key(KEY_ENTER)
@@ -288,6 +290,8 @@ func chapter(n: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	sim = tree.current_scene.get_node("Simulasi2D")
+	if n == 1:
+		sim.dialogue.finish_lines()
 	k = sim.get_node("AlchemyTableUI")
 	book = sim.get_node("LontarUsadaUI")
 	if sim.game_hud.is_submodal_open():

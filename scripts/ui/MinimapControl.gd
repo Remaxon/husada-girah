@@ -42,12 +42,21 @@ var projected_footprint := false
 var _blink_time: float = 0.0
 
 
+var source := {}
+var full := false
+var filters := {}
+var center := Vector2.ZERO
+var zoom_level := 1.
+var tracked: Node2D
+var factor := 1.
+
 func _ready() -> void:
-	custom_minimum_size = Vector2(152, 192)
+	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func setup_minimap(config: Dictionary) -> void:
+	source = config
 	if use_lontar_style:
 		safe_bg_color = Color("#827956")
 		danger_bg_color = Color("#43483e")
@@ -96,18 +105,58 @@ func setup_minimap(config: Dictionary) -> void:
 	north_gate_node = config.get("north_gate", null)
 	alchemy_station_node = config.get("alchemy_station", null)
 	camera_node = config.get("camera", null)
+	reset_view()
+
+
+func active() -> Node2D:
+	return tabib_node if GameManager.active_character == GameManager.ActiveCharacter.TABIB else bahula_node
+
+func reset_view() -> void:
+	zoom_level = 1.
+	center = map_size*.5
+	tracked = active()
+	if not full and tracked:
+		center = tracked.global_position
+	_scale_map()
 	queue_redraw()
 
+func _scale_map() -> void:
+	factor = minf(size.x/map_size.x,size.y/map_size.y)*zoom_level if full else size.x/(map_size.x*.23)
+	factor = maxf(.0001,factor)
+
+func focus_player() -> void:
+	if not active():
+		return
+	zoom_level = 3.
+	_scale_map()
+	center = active().global_position
+	queue_redraw()
+
+func zoom_at(point: Vector2, ratio: float) -> void:
+	var offset := point-size*.5
+	var world := center+offset/factor
+	zoom_level = clampf(zoom_level*ratio,1.,6.)
+	_scale_map()
+	center = (world-offset/factor).clamp(Vector2.ZERO,map_size)
+	if zoom_level==1.:
+		center = map_size*.5
+	queue_redraw()
+
+func pan(motion: Vector2) -> void:
+	center = (center-motion/factor).clamp(Vector2.ZERO,map_size)
+	queue_redraw()
 
 func _process(delta: float) -> void:
 	_blink_time += delta
+	if not full and active():
+		tracked = active()
+		center = center.lerp(tracked.global_position,1.-exp(-17.*delta))
+		if center.distance_to(tracked.global_position)<.5:
+			center = tracked.global_position
 	queue_redraw()
 
-
 func _to_mini(world_pos: Vector2) -> Vector2:
-	var sx: float = size.x / maxf(1.0, map_size.x)
-	var sy: float = size.y / maxf(1.0, map_size.y)
-	return Vector2(clampf(world_pos.x * sx, 0.0, size.x), clampf(world_pos.y * sy, 0.0, size.y))
+	return (world_pos-center)*factor+size*.5
 
 
 func _rect_to_mini(world_rect: Rect2) -> Rect2:
@@ -119,6 +168,9 @@ func _rect_to_mini(world_rect: Rect2) -> Rect2:
 func _draw() -> void:
 	if size.x <= 2.0 or size.y <= 2.0:
 		return
+	_scale_map()
+	var bounds := _rect_to_mini(Rect2(Vector2.ZERO,map_size))
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#12221d"))
 
 	# 1. Latar Zona Hutan & Zona Aman Desa
 	var barrier_y_px: float = _to_mini(Vector2(0.0, fog_barrier_y)).y
@@ -127,14 +179,14 @@ func _draw() -> void:
 		north_col = Color(0.24, 0.44, 0.30, 0.96) if not use_lontar_style else Color("#4b5848")
 
 	if village_polygon.size() >= 3:
-		draw_rect(Rect2(Vector2.ZERO, size), north_col, true)
+		draw_rect(bounds,north_col)
 		var vpts := PackedVector2Array()
 		for pt in village_polygon:
 			vpts.append(_to_mini(pt))
 		draw_colored_polygon(vpts, safe_bg_color)
 	else:
-		draw_rect(Rect2(Vector2.ZERO, size), safe_bg_color, true)
-		draw_rect(Rect2(0.0, 0.0, size.x, barrier_y_px), north_col, true)
+		draw_rect(bounds,safe_bg_color)
+		draw_rect(_rect_to_mini(Rect2(0,0,map_size.x,clampf(fog_barrier_y,0,map_size.y))),north_col)
 
 	# 3. Sub-Area / Landmark & Rumpun Bambu
 	for bm in bamboo_rects:
@@ -162,7 +214,7 @@ func _draw() -> void:
 				if rpts.is_empty() or rpts[rpts.size() - 1].distance_squared_to(mp) > 0.25:
 					rpts.append(mp)
 			if rpts.size() >= 2:
-				draw_polyline(rpts, water_col, 5.5, true)
+				draw_polyline(rpts, water_col, maxf(5.5,factor*58.), true)
 		for wp in water_polygons:
 			var wpts := PackedVector2Array()
 			for pt in wp:
@@ -219,7 +271,7 @@ func _draw() -> void:
 		draw_line(Vector2(0.0, barrier_y_px), Vector2(size.x, barrier_y_px), barrier_col, 2.0)
 
 	# 8. Klaster Herbal Hutan (Titik Hijau)
-	if herbs_container != null:
+	if herbs_container != null and filters.get("herbs",true):
 		for child in herbs_container.get_children():
 			if not (child is Node2D):
 				continue
@@ -237,7 +289,7 @@ func _draw() -> void:
 				draw_circle(hpos, 1.8, Color(0.3, 0.62, 0.36, 0.45))
 
 	# 9. Wilayah / Posisi Hewan Buas (Titik Merah)
-	if enemies_container != null:
+	if enemies_container != null and filters.get("enemies",true):
 		for child in enemies_container.get_children():
 			if not (child is Node2D) or not is_instance_valid(child):
 				continue
@@ -249,18 +301,6 @@ func _draw() -> void:
 				draw_circle(epos, 4.6, Color(0.95, 0.18, 0.18, 0.3))
 				draw_circle(epos, 2.7, Color(1.0, 0.22, 0.22, 0.98))
 
-	# 10. Kotak Bidang Pandang Kamera
-	if is_instance_valid(camera_node) and projected_footprint:
-		var viewport_size := camera_node.get_viewport_rect().size
-		var to_world := camera_node.get_canvas_transform().affine_inverse()
-		var footprint := PackedVector2Array()
-		for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN, Vector2.ZERO]:
-			footprint.append(_to_mini(to_world * (corner * viewport_size)))
-		draw_polyline(footprint, Color(1.0, 0.98, 0.85, 0.55), 1.0)
-	elif is_instance_valid(camera_node):
-		var world_view := camera_node.get_viewport_rect().size / camera_node.zoom
-		var cam_center: Vector2 = camera_node.get_screen_center_position()
-		draw_rect(_rect_to_mini(Rect2(cam_center - world_view * 0.5, world_view)), Color(1.0, 0.98, 0.85, 0.38), false, 1.0)
 
 	# 11. Ikon Gerbang Utara (Stage 2)
 	if north_gate_node != null and is_instance_valid(north_gate_node):
@@ -277,7 +317,7 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), Color.WHITE, 1.0)
 
 	# 12. Titik Warga Sakit (Kuning berkedip) / Sembuh (Hijau kecil)
-	if patients_container != null:
+	if patients_container != null and filters.get("people",true):
 		var blink_alpha: float = 0.55 + 0.45 * sin(_blink_time * 6.5)
 		for child in patients_container.get_children():
 			if not (child is Node2D):
@@ -289,7 +329,8 @@ func _draw() -> void:
 			else:
 				if use_lontar_style:
 					var mark := PackedVector2Array([ppos + Vector2(0, -4.6), ppos + Vector2(4, 0), ppos + Vector2(0, 4.6), ppos + Vector2(-4, 0)])
-					draw_colored_polygon(mark, Color(0.98, 0.86, 0.57, 0.64 + 0.36 * blink_alpha))
+					var color := Color("#ffd57e") if child.is_diagnosed else Color("#e1a1ff")
+					draw_colored_polygon(mark,Color(color,.74+.26*blink_alpha))
 				else:
 					draw_circle(ppos, 4.6, Color(1.0, 0.88, 0.16, blink_alpha * 0.5))
 					draw_circle(ppos, 3.0, Color(1.0, 0.92, 0.2, blink_alpha))
@@ -319,19 +360,80 @@ func _draw() -> void:
 		draw_circle(b_pos, 6.2, Color(b_col.r, b_col.g, b_col.b, 0.35))
 		draw_circle(b_pos, 4.0, b_col)
 
-	# 13. Penanda Mpu Bahula (Kotak Oranye-Merah Berbingkai Putih)
-	if bahula_node != null and is_instance_valid(bahula_node):
-		var bpos: Vector2 = _to_mini(bahula_node.global_position)
-		draw_rect(Rect2(bpos - Vector2(4.2, 4.2), Vector2(8.4, 8.4)), Color.WHITE, true)
-		draw_rect(Rect2(bpos - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color(1.0, 0.42, 0.14, 1.0), true)
+	# 13. Penanda tujuan, rekan, dan arah gerak tokoh aktif.
+	if full:
+		_landmarks()
+	else:
+		_objective()
+	var player := active()
+	if player:
+		var other := bahula_node if player==tabib_node else tabib_node
+		if other:
+			var ally := _to_mini(other.global_position)
+			draw_circle(ally,5,Color("#0e2322"))
+			draw_circle(ally,3.7,Color("#82ceff"))
+		var p := _to_mini(player.global_position)
+		var dir: Vector2 = player.last_move_dir if player==tabib_node else player.facing_dir
+		dir = dir.normalized() if dir.length_squared()>.01 else Vector2.UP
+		draw_circle(p,10,Color("#102020bf"))
+		draw_colored_polygon(PackedVector2Array([p+dir*10,p-dir*6+dir.orthogonal()*6,p-dir*3,p-dir*6-dir.orthogonal()*6]),Color("#ffedaf"))
+	if _north_symbol:
+		draw_circle(Vector2(17,17),13,Color("#102020dd"))
+		draw_texture_rect(_north_symbol,Rect2(7,7,20,20),false)
 
-	# 14. Penanda Tabib Wira (Lingkaran Cyan-Hijau Berbingkai Putih)
-	if tabib_node != null and is_instance_valid(tabib_node):
-		var tpos: Vector2 = _to_mini(tabib_node.global_position)
-		draw_circle(tpos, 4.6, Color.WHITE)
-		draw_circle(tpos, 3.3, Color(0.15, 0.94, 0.76, 1.0))
+func _objective() -> void:
+	var target := north_gate_node if GameManager.north_gate_unlocked else boss_node
+	if not target and patients_container:
+		for patient in patients_container.get_children():
+			if not patient.is_cured and (not target or center.distance_squared_to(patient.global_position)<center.distance_squared_to(target.global_position)):
+				target = patient
+	if not target and seals_container:
+		for seal in seals_container.get_children():
+			if (not seal.is_destroyed if "is_destroyed" in seal else seal.is_active):
+				target = seal
+				break
+	if not target:
+		return
+	var v := _to_mini(target.global_position)-size*.5
+	var radius := size.x*.5-10.
+	if maxf(absf(v.x),absf(v.y))<radius:
+		return
+	var tip := size*.5+v*radius/maxf(absf(v.x),absf(v.y))
+	var d := v.normalized()
+	draw_circle(tip,8,Color("#12221dea"))
+	draw_colored_polygon(PackedVector2Array([tip+d*6,tip-d*4+d.orthogonal()*4,tip-d*4-d.orthogonal()*4]),Color("#ffdb8b"))
 
-	# 15. Bingkai luar minimap
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.88, 0.72, 0.22, 0.92), false, 1.5)
-	if _north_symbol != null:
-		draw_texture_rect(_north_symbol, Rect2(5, 5, 18, 18), false)
+func _landmarks() -> void:
+	# Keep captions away from interactive markers, even during pan and zoom.
+	var occupied: Array[Rect2] = [Rect2(3,3,28,28)]
+	for actor in [tabib_node,bahula_node,boss_node,sanctuary_node,north_gate_node,alchemy_station_node]:
+		if is_instance_valid(actor):
+			occupied.append(Rect2(_to_mini(actor.global_position)-Vector2(10,10),Vector2(20,20)))
+	for group in [patients_container,herbs_container,enemies_container,seals_container]:
+		if is_instance_valid(group):
+			for unit in group.get_children():
+				if unit is Node2D:
+					occupied.append(Rect2(_to_mini(unit.global_position)-Vector2(6,6),Vector2(12,12)))
+	var areas := {
+		1:[["Gerbang Utara",1600,442],["Reruntuhan",688,876],["Rumpun Bambu",746,1810],["Sungai",2420,1940],["Dukuh Wates",1600,3200]],
+		2:[["Gerbang Utara",1600,432],["Hutan Bambu",660,1560],["Sendang",2460,1050],["Posko",1560,2580]],
+		3:[["Mulut Gua",1600,425],["Pedepokan",1600,1780],["Desa Girah",1600,3270]],
+		4:[["Altar Durga",1100,260],["Serambi",1100,1380]]
+	}
+	for row in areas.get(GameManager.current_stage,[]):
+		var point := _to_mini(Vector2(row[1],row[2]))
+		var font := get_theme_default_font()
+		var width := font.get_string_size(row[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+		if not Rect2(Vector2.ZERO,size).has_point(point):
+			continue
+		for offset in [Vector2.ZERO,Vector2(0,-23),Vector2(0,23),Vector2(0,-44),Vector2(0,44),Vector2(width*.65,0),Vector2(-width*.65,0)]:
+			var anchor: Vector2 = point+offset
+			var rect := Rect2(anchor-Vector2(width*.5+6,12),Vector2(width+12,24))
+			if not Rect2(Vector2.ZERO,size).encloses(rect):
+				continue
+			if occupied.any(func(other: Rect2): return other.intersects(rect)):
+				continue
+			occupied.append(rect.grow(3))
+			draw_rect(rect,Color("#0c1c17de"))
+			draw_string(font,anchor+Vector2(-width*.5,5),row[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ffedbf"))
+			break

@@ -13,7 +13,7 @@
       "example_recipes": [
         {
           "herbs": ["asam_jawa", "akar_alang_alang"],
-          "note": "Kombinasi penyejuk klasik: Asam Jawa (Desa/Bekal Awal) + Akar Alang-Alang (Reruntuhan Batu)."
+          "note": "Kombinasi penyejuk klasik: Asam Jawa (Desa) + Akar Alang-Alang (Reruntuhan Batu)."
         },
         {
           "herbs": ["sambiloto", "meniran"],
@@ -65,7 +65,7 @@
         },
         {
           "herbs": ["kunyit", "asam_jawa"],
-          "note": "Tersedia di Bekal Awal! Cocok untuk mual yang disertai demam atau radang."
+          "note": "Tersedia di desa! Cocok untuk mual yang disertai demam atau radang."
         },
         {
           "herbs": ["daun_jambu_biji", "temu_kunci"],
@@ -89,7 +89,7 @@
         },
         {
           "herbs": ["daun_sirih", "jahe_merah"],
-          "note": "Daun Sirih (Desa/Rumpun Bambu) + Jahe Merah (Rumpun Bambu): tepat untuk Ruam Luka + Batuk Kabut."
+          "note": "Daun Sirih (Desa/Rumpun Bambu) + Jahe Merah (Bekal Awal/Rumpun Bambu): tepat untuk Ruam Luka + Batuk Kabut."
         },
         {
           "herbs": ["lengkuas", "pegagan"],
@@ -109,11 +109,11 @@
       "example_recipes": [
         {
           "herbs": ["kunyit", "jahe_merah"],
-          "note": "Kunyit (Desa/Bekal Awal) + Jahe Merah (Rumpun Bambu): antiinflamasi ganda yang kuat dan menghangatkan sendi."
+          "note": "Kunyit (Desa/Bekal Awal) + Jahe Merah (Bekal Awal/Rumpun Bambu): antiinflamasi ganda yang kuat dan menghangatkan sendi."
         },
         {
           "herbs": ["kunyit", "asam_jawa"],
-          "note": "Tersedia di Bekal Awal! Meredakan bengkak sekaligus panas tubuh."
+          "note": "Tersedia di desa! Meredakan bengkak sekaligus panas tubuh."
         },
         {
           "herbs": ["lempuyang", "daun_salam"],
@@ -295,7 +295,7 @@
       "title": "Contoh Pasien Stage 1 — Demam Membara + Mual & Mulas",
       "required_tags": ["anti_demam", "pencernaan"],
       "recipes": [
-        "Asam Jawa + Kunyit (Bekal Awal Desa — USADA UTAMA!)",
+        "Asam Jawa + Kunyit (Desa — USADA UTAMA!)",
         "Asam Jawa + Temulawak (Tepi Sungai — USADA UTAMA!)",
         "Akar Alang-Alang (Reruntuhan) + Kunyit (Desa)"
       ]
@@ -305,8 +305,8 @@
       "required_tags": ["anti_batuk", "antiseptik"],
       "recipes": [
         "Daun Sirih Hijau (Pekarangan Desa dekat Mbok Sari / Rumpun Bambu) + Kunyit (Bekal Awal — USADA UTAMA!)",
-        "Jahe Merah (Rumpun Bambu) + Daun Sirih Hijau (Desa / Rumpun Bambu — USADA UTAMA!)",
-        "Jahe Merah (Rumpun Bambu) + Kunyit (Bekal Awal — USADA UTAMA!)"
+        "Jahe Merah (Bekal Awal/Rumpun Bambu) + Daun Sirih Hijau (Desa / Rumpun Bambu — USADA UTAMA!)",
+        "Jahe Merah (Bekal Awal/Rumpun Bambu) + Kunyit (Bekal Awal — USADA UTAMA!)"
       ]
     },
     {

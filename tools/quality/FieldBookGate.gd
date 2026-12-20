@@ -160,6 +160,8 @@ func chapter(n: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	sim = tree.current_scene.get_node("Simulasi2D")
+	if n == 1:
+		sim.dialogue.finish_lines()
 	book = sim.get_node("LontarUsadaUI")
 	kettle = sim.get_node("AlchemyTableUI")
 	if sim.game_hud.is_submodal_open():
@@ -192,8 +194,8 @@ func chapter(n: int) -> void:
 		GameManager.herbal_inventory = saved
 		book._current_category = "stage"
 		assert(book.Data.missing(["daun_sirih","kunyit"]).contains("Kurang"))
-		assert(book.Data.missing(["daun_sirih","jahe_merah"]).contains("Jahe Merah"))
-		assert(book.Data.missing(["kunyit","asam_jawa"]) == "Siap diracik")
+		assert(book.Data.missing(["daun_sirih","asam_jawa"]).contains("Asam Jawa"))
+		assert(book.Data.missing(["kunyit","jahe_merah"]) == "Siap diracik")
 	book.close_lontar()
 	if n != 4:
 		for p in sim.get_node("Patients").get_children():
@@ -230,6 +232,7 @@ func chapter(n: int) -> void:
 				await tree.create_timer(.5).timeout
 			book.close_lontar()
 			var p = sim.get_node("Patients").get_child(1)
+			GameManager.add_herb("asam_jawa")
 			assert(GameManager.brew_potion_into_pouch(["kunyit","asam_jawa"]).ok)
 			p._apply_selected_potion()
 			book.open_lontar(3)

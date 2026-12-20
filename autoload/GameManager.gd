@@ -36,11 +36,11 @@ const SAFE_CORRIDOR_MAX_X: float = 1684.0
 ## saat lanjut normal antar-stage, stok herbal & penemuan dibawa lanjut via Carry-Over).
 const STARTER_HERBS: Dictionary = {
 	"kunyit": 2,
-	"asam_jawa": 2,
+	"jahe_merah": 2,
 }
 
 const STAGE_STARTER_HERBS: Dictionary = {
-	1: {"kunyit": 2, "asam_jawa": 2},
+	1: STARTER_HERBS,
 	2: {"kunyit": 2, "asam_jawa": 2, "jahe_merah": 2, "temulawak": 2, "daun_sirih": 2},
 	3: {"kunyit": 2, "jahe_merah": 2, "temulawak": 2, "sambiloto": 2, "bunga_melati": 2, "brotowali": 2},
 	4: {"jahe_merah": 2, "kencur": 2, "bunga_melati": 2, "brotowali": 2, "sambiloto": 2, "cengkeh": 2},
@@ -885,9 +885,35 @@ func start_journey(first_stage: PackedScene, checkpoint: Dictionary = {}) -> Err
 	return result
 
 
-func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
-	if not STAGE_SCENES.has(stage_number):
+var changing_chapter := false
+
+
+func advance_chapter(stage_number: int) -> void:
+	if changing_chapter or returning_to_menu or not stage_ended or not STAGE_SCENES.has(stage_number):
 		return
+	changing_chapter = true
+	var tree := get_tree()
+	var mist := preload("res://scripts/ui/UsadaMist.gd").new()
+	add_child(mist)
+	await mist.cover_gameplay(tree.current_scene)
+	if go_to_stage(stage_number, true) != OK:
+		mist.restore_gameplay()
+	else:
+		await tree.scene_changed
+		var was_paused := tree.paused
+		tree.paused = true
+		await tree.process_frame
+		var reveal := mist.create_tween()
+		reveal.tween_method(mist._clear, 0.0, 1.0, 1.5)
+		await reveal.finished
+		tree.paused = was_paused
+	mist.queue_free()
+	changing_chapter = false
+
+
+func go_to_stage(stage_number: int, carry_over: bool = false) -> Error:
+	if not STAGE_SCENES.has(stage_number):
+		return ERR_INVALID_PARAMETER
 	if carry_over:
 		bank_pouch_silently()
 		_carry_inventory = herbal_inventory.duplicate(true)
@@ -898,8 +924,10 @@ func go_to_stage(stage_number: int, carry_over: bool = false) -> void:
 		_next_load_mode = "fresh"
 	var scene_path: String = String(STAGE_SCENES[stage_number])
 	_save_on_entry = true
-	if get_tree().change_scene_to_file(scene_path) != OK:
+	var result := get_tree().change_scene_to_file(scene_path)
+	if result != OK:
 		_save_on_entry = false
+	return result
 
 
 func prepare_retry_stage() -> void:

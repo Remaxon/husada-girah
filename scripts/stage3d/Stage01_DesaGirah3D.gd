@@ -170,6 +170,8 @@ func _ready() -> void:
 	elif args.has("--uji-tempur"):
 		_auto_combat_test = true
 		print("UJI_TEMPUR_MULAI | enemies=", enemy_entries.size())
+	else:
+		sim_2d.dialogue.begin()
 
 
 func _hook_simulation_2d() -> void:
@@ -913,6 +915,11 @@ func _process(delta: float) -> void:
 	_sync_house_occlusion()
 	_update_camera_3d(delta)
 	_sync_nameplates_2d()
+	if "dialogue" in GameManager.modal_sources:
+		quest_arrow_3d.hide()
+		wira_ring.hide()
+		bahula_3d.ring.hide()
+		cam_hint_panel.hide()
 	if _cam_toast_timer > 0.0:
 		_cam_toast_timer -= delta
 		if _cam_toast_timer <= 0.0 and cam_hint_panel != null:
@@ -1533,7 +1540,7 @@ func _sync_nameplates_2d() -> void:
 	if nameplate_layer == null:
 		return
 	var blocked: bool = GameManager.is_gameplay_blocked()
-	nameplate_layer.visible = not blocked
+	nameplate_layer.visible = not blocked and (sim_2d.game_hud.desk == null or sim_2d.game_hud.desk.setting("markers"))
 	if blocked:
 		return
 

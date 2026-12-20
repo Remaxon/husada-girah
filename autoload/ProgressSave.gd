@@ -61,6 +61,10 @@ static func capture(sim: Node, outcome: Dictionary) -> Dictionary:
 		"bahula": _take(GameManager.bahula_node, BAHULA),
 		"outcome": outcome,
 	}
+	if "dialogue_state" in sim:
+		progress.dialogue = sim.dialogue_state.duplicate(true)
+	if "game_hud" in sim and sim.game_hud.alerts != null:
+		progress.journal = sim.game_hud.alerts.history.duplicate(true)
 	for group in GROUPS:
 		var container := sim.get_node_or_null(group)
 		if container == null:
@@ -80,6 +84,16 @@ static func capture(sim: Node, outcome: Dictionary) -> Dictionary:
 
 
 static func restore(sim: Node, progress: Dictionary) -> void:
+	if "dialogue_state" in sim:
+		# Older saves already entered the village. Don't replay the opening.
+		sim.dialogue_state = progress.get("dialogue", {"intro":true}).duplicate(true)
+	if "game_hud" in sim and sim.game_hud.alerts != null:
+		var alerts = sim.game_hud.alerts
+		alerts.history.clear()
+		if progress.get("journal") is Array:
+			for row in progress.journal.slice(0,100):
+				if row is Array and row.size()==2 and row[0] is String and row[1] is String:
+					alerts.history.append(row)
 	_apply(GameManager, GAME, progress.game)
 	_apply(ScoreManager, SCORE, progress.score)
 	_apply(GameManager.tabib_node, WIRA, progress.wira)
@@ -144,6 +158,8 @@ static func _valid(data: Variant, legacy: bool) -> bool:
 	for key in ["game", "score", "wira", "bahula", "outcome", "Herbs"]:
 		if not p.get(key) is Dictionary:
 			return false
+	if p.has("dialogue") and not p.dialogue is Dictionary:
+		return false
 	if not p.game.has_all(GAME) or not p.score.has_all(SCORE):
 		return false
 	for field in GAME:

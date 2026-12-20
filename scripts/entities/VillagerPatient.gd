@@ -11,6 +11,8 @@ extends Node2D
 @onready var symptom_label: Label = $SymptomLabel
 @onready var burst_particles: CPUParticles2D = $BurstParticles
 
+signal conversation_requested(patient: Node, actor: Node)
+
 var current_symptoms: Array[String] = []
 var original_symptom_count: int = 0
 var is_diagnosed: bool = false
@@ -32,6 +34,12 @@ func can_interact(_actor: Node) -> bool:
 
 
 func get_interaction_prompt(actor: Node) -> String:
+	if conversation_requested.has_connections():
+		if actor.name == "PlayerBahula" or is_cured:
+			return "[E] Sapa %s" % patient_name
+		if not is_diagnosed:
+			return "[E] Periksa %s" % patient_name
+		return "[E] %s %s" % ["Periksa kembali" if GameManager.ready_potions.is_empty() else "Pilih ramuan untuk", patient_name]
 	if actor.name == "PlayerBahula":
 		return "[Tab] Kembalikan ke Tabib Wira untuk memeriksa %s" % patient_name
 	if is_cured:
@@ -45,6 +53,9 @@ func get_interaction_prompt(actor: Node) -> String:
 
 
 func interact(actor: Node) -> void:
+	if conversation_requested.has_connections():
+		conversation_requested.emit(self, actor)
+		return
 	if actor.name == "PlayerBahula":
 		EventBus.feedback_requested.emit(
 			"INFO",
@@ -81,10 +92,12 @@ func interact(actor: Node) -> void:
 		)
 
 
-func _diagnose() -> void:
+func _diagnose(quiet := false) -> void:
 	is_diagnosed = true
 	GameManager.register_patient_diagnosed(patient_id, patient_name, current_symptoms)
 	_refresh_visual()
+	if quiet:
+		return
 
 	var req_tags: Array[String] = AlchemyDatabase.get_required_tags_for_symptoms(current_symptoms)
 	EventBus.feedback_requested.emit(
@@ -99,10 +112,10 @@ func _diagnose() -> void:
 	_spawn_floating_text("TERDIAGNOSA!", Color(1.0, 0.9, 0.35))
 
 
-func _apply_selected_potion() -> void:
+func _apply_selected_potion() -> Dictionary:
 	var potion: Dictionary = GameManager.consume_selected_potion()
 	if potion.is_empty():
-		return
+		return {}
 
 	var herb_ids: Array = potion.get("herb_ids", [])
 	var eval_res: Dictionary = AlchemyDatabase.evaluate_potion(herb_ids, current_symptoms)
@@ -138,6 +151,7 @@ func _apply_selected_potion() -> void:
 			GameManager.add_plague(5.0)
 			ScoreManager.record_brew_failure(is_tox)
 			EventBus.feedback_requested.emit(status, title, message)
+	return eval_res
 
 
 func _refresh_visual() -> void:

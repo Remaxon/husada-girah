@@ -12,6 +12,9 @@ extends Area2D
 @onready var state_label: Label = $StateLabel
 @onready var enter_trigger: Area2D = $EnterTrigger
 
+signal passage_requested
+signal locked_examined
+
 var is_unlocked: bool = false
 var _pulse_time: float = 0.0
 var _triggered_complete: bool = false
@@ -58,6 +61,7 @@ func get_interaction_prompt(_actor: Node) -> String:
 
 func interact(_actor: Node) -> void:
 	if not is_unlocked:
+		locked_examined.emit()
 		EventBus.audio_cue_requested.emit(&"gerbang_terkunci")
 		var msg: String = "Jalan menuju %s (%s) masih tertutup kabut tebal. Sembuhkan seluruh %d pasien di %s terlebih dahulu (%d/%d sembuh)." % [
 			target_stage_label.capitalize(),
@@ -106,6 +110,15 @@ func _on_enter_body_entered(body: Node2D) -> void:
 
 func _complete_stage() -> void:
 	if _triggered_complete:
+		return
+	if passage_requested.has_connections():
+		passage_requested.emit()
+		return
+	confirm_passage()
+
+
+func confirm_passage() -> void:
+	if _triggered_complete or not is_unlocked:
 		return
 	_triggered_complete = true
 	GameManager.complete_stage_at_gate()

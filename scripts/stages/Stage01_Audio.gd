@@ -30,6 +30,7 @@ const CUES := {
 var _ui_roots: Array[Node]
 var _pause_open := false
 var _book_open := false
+var _dialogue_open := false
 var _cauldron_open := false
 var _stage_over := false
 var _voices: Array[AudioStreamPlayer]
@@ -111,8 +112,14 @@ func _on_cauldron(open: bool) -> void:
 	_update_music_level()
 
 
+func dialogue_volume(active: bool) -> void:
+	_dialogue_open = active
+	_update_music_level()
+
+
 func _update_music_level() -> void:
-	music.volume_db = -8.0 if _stage_over else (-4.0 if _book_open or _cauldron_open else 0.0)
+	if not _stage_over:
+		music.volume_db = -4.0 if _book_open or _cauldron_open or _dialogue_open else 0.0
 
 
 func _on_herb_collected(_herb: String, _count: int, first: bool) -> void:
@@ -137,7 +144,9 @@ func _finish(cue: StringName) -> void:
 	_stage_over = true
 	_pause_open = false
 	music.stream_paused = false
-	_update_music_level()
+	var tail := create_tween()
+	tail.tween_property(music, "volume_db", -55., .65)
+	tail.tween_callback(music.stop)
 	_play_effect(cue)
 
 

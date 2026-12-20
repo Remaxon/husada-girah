@@ -89,7 +89,7 @@
         4
       ],
       "zone_type": "danger",
-      "location_label": "Stage 1: Hutan Rumpun Bambu (Barat — Mpu Bahula)",
+      "location_label": "Stage 1: Hutan Rumpun Bambu (Barat — Mpu Bahula) + Bekal Awal",
       "color": "#C0392B",
       "icon_path": "res://assets/icons/herbs/jahe_merah.png",
       "educational_note": "Mengandung gingerol & shogaol tinggi yang menghangatkan tubuh, melancarkan darah, dan melegakan batuk."
@@ -846,7 +846,7 @@
         4
       ],
       "zone_type": "safe",
-      "location_label": "Stage 1: Pekarangan Tenggara Desa (Zona Aman) + Bekal Awal",
+      "location_label": "Stage 1: Pekarangan Tenggara Desa (Zona Aman)",
       "color": "#7E5109",
       "icon_path": "res://assets/icons/herbs/asam_jawa.png",
       "educational_note": "Pasangan klasik kunyit (kunir asem); membantu menyejukkan suhu demam, melancarkan pencernaan, dan meredakan radang."
