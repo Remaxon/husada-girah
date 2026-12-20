@@ -104,6 +104,9 @@ var total_seals: int = 0
 var deactivated_seals: int = 0
 var seal_states: Dictionary = {}
 var north_gate_unlocked: bool = false
+enum Evidence { UNKNOWN, SEARCH, LOCATED, VERIFIED }
+var sendang_evidence := Evidence.UNKNOWN
+const SENDANG_BONUS := 300
 var diagnosed_patients: Dictionary = {}
 var last_diagnosed_patient_id: String = ""
 var stage_ended: bool = false
@@ -199,6 +202,7 @@ func reset_for_stage(stage_number: int, initial_plague: float, plague_rate: floa
 	for idx in range(1, seal_count + 1):
 		seal_states[idx] = true
 	north_gate_unlocked = false
+	sendang_evidence = Evidence.UNKNOWN
 	diagnosed_patients.clear()
 	last_diagnosed_patient_id = ""
 
@@ -328,6 +332,9 @@ func _sync_next_potion_uid() -> void:
 	var max_uid: int = 0
 	for p in ready_potions:
 		if typeof(p) == TYPE_DICTIONARY:
+			# Rebuild cached effects for bottles carried from older databases.
+			if current_stage >= 2 and p.has("herb_ids"):
+				p.tags = AlchemyDatabase.get_combined_tags(p.herb_ids)
 			max_uid = maxi(max_uid, int(p.get("uid", 0)))
 	_next_potion_uid = max_uid + 1
 
@@ -398,7 +405,7 @@ func is_gameplay_blocked() -> bool:
 
 
 func add_plague(delta_percent: float) -> void:
-	if stage_ended:
+	if stage_ended or (current_stage == 2 and cured_patients >= total_patients and total_patients > 0):
 		return
 	plague_meter = clampf(plague_meter + delta_percent, 0.0, 100.0)
 	EventBus.plague_meter_updated.emit(plague_meter, is_plague_paused())
@@ -694,11 +701,28 @@ func simulate_next_seal() -> int:
 	return 0
 
 
+func confirm_sendang_evidence() -> void:
+	if current_stage != 2 or stage_ended or sendang_evidence != Evidence.LOCATED:
+		return
+	sendang_evidence = Evidence.VERIFIED
+	ScoreManager.total_score += SENDANG_BONUS
+	EventBus.score_updated.emit(ScoreManager.total_score, SENDANG_BONUS, ScoreManager.current_streak, "Penyelidikan bejana")
+	EventBus.feedback_requested.emit("GOOD", "Bukti teluh ditemukan  +300", "Bahula menemukan sisa ritual di tepi Sendang Berkabut. Jejak cairan hitam mengarah ke air.")
+	_check_stage_unlock_conditions(false, false)
+	_save_checkpoint()
+
+
 func _check_stage_unlock_conditions(from_patient: bool, from_seal: bool) -> void:
 	var patients_done: bool = (total_patients <= 0) or (cured_patients >= total_patients)
 	var seals_done: bool = (total_seals <= 0) or (deactivated_seals >= total_seals)
 
 	if patients_done and seals_done and not north_gate_unlocked and not stage_ended:
+		if current_stage == 2 and sendang_evidence != Evidence.VERIFIED:
+			if sendang_evidence == Evidence.UNKNOWN:
+				sendang_evidence = Evidence.SEARCH
+			set_plague_paused("sendang_recovered", true)
+			EventBus.feedback_requested.emit("INFO", "5/5 pulih · Selidiki sendang", "Wabah berhenti. Gunakan Bahula [Tab] dan periksa tepian barat Sendang Berkabut di timur laut [M].")
+			return
 		north_gate_unlocked = true
 		EventBus.plague_meter_updated.emit(plague_meter, true)
 		EventBus.all_patients_cured.emit()
@@ -1031,9 +1055,12 @@ func _trigger_bahula_retreat() -> void:
 	bahula_hp = int(bahula_max_hp * 0.5)
 
 	var lost_note: String = ""
-	if get_bahula_pouch_total() > 0:
-		var pouch_keys: Array = bahula_expedition_pouch.keys()
-		var lost_id: String = String(pouch_keys[pouch_keys.size() - 1])
+	var pouch_keys := bahula_expedition_pouch.keys()
+	if current_stage == 2:
+		pouch_keys = pouch_keys.filter(func(id):
+			return not AlchemyDatabase.is_sendang_herb(id))
+	if not pouch_keys.is_empty():
+		var lost_id: String = String(pouch_keys.back())
 		var new_cnt: int = int(bahula_expedition_pouch[lost_id]) - 1
 		if new_cnt <= 0:
 			bahula_expedition_pouch.erase(lost_id)
@@ -1043,14 +1070,15 @@ func _trigger_bahula_retreat() -> void:
 		lost_note = " 1x %s terjatuh dari Kantong Bahula saat mundur." % AlchemyDatabase.get_herb_name(lost_id)
 	unbanked_danger_herbs.clear()
 
-	add_plague(12.0)
+	var penalty := 8 if current_stage == 2 else 12
+	add_plague(penalty)
 	EventBus.bahula_hp_changed.emit(bahula_hp, bahula_max_hp)
 	EventBus.bahula_retreated.emit(bahula_retreat_cooldown)
 	var enemy_source: String = "antek teluh hutan" if current_stage == 2 else ("Murid Teluh & Roh Lipyakara" if current_stage == 3 else ("Calon Arang & pengawal Altar Durga" if current_stage == 4 else "hewan buas"))
 	EventBus.feedback_requested.emit(
 		"TOXIC",
 		"MUNDUR DARURAT (TACTICAL RETREAT)",
-		"HP Mpu Bahula habis akibat serangan %s! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +12%%).%s" % [enemy_source, lost_note]
+		"HP Mpu Bahula habis akibat serangan %s! Mpu Bahula mundur ke Zona Aman (cooldown 5 dtk, Wabah +%d%%).%s" % [enemy_source, penalty, lost_note]
 	)
 
 

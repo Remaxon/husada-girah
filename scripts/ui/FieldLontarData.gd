@@ -55,8 +55,19 @@ static func records() -> Array:
 			status = "Selesai" if done else ("Aktif" if known else "Terkunci")
 		elif known:
 			status = "Sembuh" if done else ("Pulih sebagian" if symptoms.size() < entry.symptoms.size() else "Diperiksa")
+		var options: Array = entry.options if known else []
+		# Avoid sending Bahula back out when the teluh has already been removed.
+		if known and not done and symptoms.size() < entry.symptoms.size():
+			if entry.id == "patient_s2_4" and "teluh_urat_hitam" not in symptoms:
+				options = [["temulawak","jahe_merah"],["jeruk_nipis","daun_saga"]]
+			elif entry.id == "patient_s2_5" and "belenggu_sukma" not in symptoms:
+				options = [["cengkeh","pegagan"],["lempuyang","ketumbar"]]
+			elif symptoms == ["teluh_urat_hitam"]:
+				options = [["bangle","kayu_secang"],["bangle","jeruk_nipis"],["kayu_secang","jeruk_nipis"]]
+			elif symptoms == ["belenggu_sukma"]:
+				options = [["biji_pala","kumis_kucing"],["biji_pala","cengkeh"],["kumis_kucing","pegagan"]]
 		result.append({"id":entry.id, "name":name, "known":known, "done":done, "status":status,
-			"symptoms":symptoms, "options":entry.options if known else []})
+			"symptoms":symptoms, "options":options})
 	return result
 
 

@@ -6,9 +6,18 @@ const PAPER := Color("#f3e9d6")
 const DIM := Color("#c9c5ae")
 const MATCH := Color("#b1e5ad")
 const PATH := "res://assets/dialogue/wates/"
+const SENDANG_PATH := "res://assets/dialogue/sendang/"
+const SENDANG_ACTORS := ["patient_s2_4", "patient_s2_5"]
+const GIRAH_PATH := "res://assets/dialogue/girah/"
+const GIRAH_ACTORS := ["ratna"]
+const DURGA_PATH := "res://assets/dialogue/durga/"
+const DURGA_ACTORS := ["calon_arang"]
 const NAMES := {"wira":"Tabib Wira", "bahula":"Mpu Bahula", "patient_1":"Pak Kartono",
-	"patient_2":"Mbok Sari", "patient_3":"Nyi Warni", "patient_4":"Kang Jaka"}
-const SICK := {"patient_1":"lemah", "patient_2":"sakit", "patient_3":"menggigil", "patient_4":"ketakutan"}
+	"patient_2":"Mbok Sari", "patient_3":"Nyi Warni", "patient_4":"Kang Jaka",
+	"patient_s2_4":"Mbok Ranti", "patient_s2_5":"Ki Jaya",
+	"ratna":"Ratna Manggali", "calon_arang":"Calon Arang"}
+const SICK := {"patient_1":"lemah", "patient_2":"sakit", "patient_3":"menggigil", "patient_4":"ketakutan",
+	"patient_s2_4":"sakit", "patient_s2_5":"sakit"}
 const BASE := Vector2(1280,720)
 var canvas := Control.new()
 var backdrop := ShaderMaterial.new()
@@ -72,9 +81,12 @@ func _art(parent: Node, rect: Rect2) -> TextureRect:
 
 
 func _texture(actor: String, expression: String) -> Texture2D:
-	var file := PATH+actor+"_"+expression+".png"
+	var base := SENDANG_PATH if actor in SENDANG_ACTORS else (GIRAH_PATH if actor in GIRAH_ACTORS else (DURGA_PATH if actor in DURGA_ACTORS else PATH))
+	var file := base+actor+"_"+expression+".png"
 	# Keep recent expressions warm without loading every portrait on entering the stage.
 	if not _textures.has(file):
+		if not ResourceLoader.exists(file):
+			return null
 		if _textures.size() >= 10:
 			_textures.erase(_textures.keys()[0])
 		_textures[file] = load(file)
@@ -215,6 +227,10 @@ func portrait(side: int, actor: String, expression: String, lit: bool) -> void:
 		now.texture = null
 		return
 	var tex := _texture(actor,expression)
+	if tex == null:
+		root.visible = false
+		now.texture = null
+		return
 	if p.tween:
 		p.tween.kill()
 	var change: bool = now.texture != null and now.texture != tex and p.get("actor","")==actor
@@ -222,7 +238,7 @@ func portrait(side: int, actor: String, expression: String, lit: bool) -> void:
 	old.flip_h = now.flip_h
 	old.modulate.a = 1.
 	now.texture = tex
-	now.flip_h = actor=="bahula" and side==0
+	now.flip_h = actor in ["bahula", "ratna"] and side==0
 	now.modulate.a = 0. if change else 1.
 	p.actor = actor
 	p.tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
@@ -327,33 +343,43 @@ func patient_card(patient: Node, bottle: int, note: String) -> void:
 	var choosing := bottle >= 0 and bottle < ready.size()
 	card("Konfirmasi Pengobatan" if choosing else "Hasil Pemeriksaan")
 	var id: String = patient.patient_id
-	var pic := _art(sheet,Rect2(45,105,226,338))
-	pic.texture = _texture(id,"penuh_harap" if choosing and id in ["patient_2","patient_3"] else SICK[id])
-	_label(sheet,Rect2(302,100,650,42),patient.patient_name,29,GOLD,true)
-	_label(sheet,Rect2(302,148,300,31),"Gejala aktif",18,DIM)
-	_label(sheet,Rect2(652,148,309,31),"Khasiat dibutuhkan",18,DIM)
+	var has_portrait: bool = SICK.has(id)
+	var x0: int = 302 if has_portrait else 56
+	var full_w: int = 660 if has_portrait else 912
+	var sym_w: int = 330 if has_portrait else 420
+	var eff_x: int = 652 if has_portrait else 500
+	var eff_w: int = 310 if has_portrait else 468
+	if has_portrait:
+		var pic := _art(sheet,Rect2(45,105,226,338))
+		pic.texture = _texture(id,"penuh_harap" if choosing and id in ["patient_2","patient_3"] else SICK[id])
+	_label(sheet,Rect2(x0,100,650 if has_portrait else 912,42),patient.patient_name,29,GOLD,true)
+	_label(sheet,Rect2(x0,148,300 if has_portrait else 420,31),"Gejala aktif",18,DIM)
+	_label(sheet,Rect2(eff_x,148,309 if has_portrait else 468,31),"Khasiat dibutuhkan",18,DIM)
 	var potion: Dictionary = ready[bottle] if choosing else {}
 	var y := 185
 	for sid in patient.current_symptoms:
 		var tags := AlchemyDatabase.get_required_tags_for_symptoms([sid])
 		var ok := choosing and tags.all(func(tag): return tag in potion.tags)
-		_label(sheet,Rect2(302,y,330,45),AlchemyDatabase.get_symptom_name(sid),19)
-		var effect := AlchemyDatabase.get_tag_label(tags[0])
+		_label(sheet,Rect2(x0,y,sym_w,45),AlchemyDatabase.get_symptom_name(sid),19)
+		var tag_labels := PackedStringArray()
+		for t in tags:
+			tag_labels.append(AlchemyDatabase.get_tag_label(t))
+		var effect := " + ".join(tag_labels)
 		if choosing:
 			effect = ("✓  " if ok else "–  ")+effect
-		_label(sheet,Rect2(652,y,310,45),effect,19,MATCH if ok else GOLD)
+		_label(sheet,Rect2(eff_x,y,eff_w,45),effect,19,MATCH if ok else GOLD)
 		y += 46
 	if choosing:
 		if ready.size()>1:
-			option("prev",Rect2(302,336,48,52),"‹")
-			option("next",Rect2(918,336,48,52),"›")
-		_label(sheet,Rect2(360,330,550,65),"%d / %d    %s" % [bottle+1,ready.size(),potion.label],18,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+			option("prev",Rect2(x0,336,48,52),"‹")
+			option("next",Rect2(918 if has_portrait else 920,336,48,52),"›")
+		_label(sheet,Rect2(360 if has_portrait else 118,330,550 if has_portrait else 788,65),"%d / %d    %s" % [bottle+1,ready.size(),potion.label],18,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		var result := AlchemyDatabase.evaluate_potion(potion.herb_ids,patient.current_symptoms)
 		var verdict: String = preload("res://scripts/ui/AlchemyTableUI.gd").VERDICT[result.status]
-		_label(sheet,Rect2(302,399,670,45),verdict,21,MATCH if result.status in ["GOOD","PERFECT"] else GOLD,true,HORIZONTAL_ALIGNMENT_CENTER)
+		_label(sheet,Rect2(x0,399,670 if has_portrait else 912,45),verdict,21,MATCH if result.status in ["GOOD","PERFECT"] else GOLD,true,HORIZONTAL_ALIGNMENT_CENTER)
 		option("give",Rect2(726,478,252,51),"Enter   Berikan ramuan",true)
 	else:
-		_label(sheet,Rect2(302,334,660,107),note,18,PAPER)
+		_label(sheet,Rect2(x0,334,full_w,107),note,18,PAPER)
 		option("brew",Rect2(726,478,252,51),"R   Buka Kuali",true)
 	option("back",Rect2(44,478,200,51),"Esc   Kembali")
 	option("book",Rect2(315,478,284,51),"L   Lontar Usada")

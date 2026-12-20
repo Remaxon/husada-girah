@@ -160,10 +160,12 @@ func chapter(n: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	sim = tree.current_scene.get_node("Simulasi2D")
-	if n == 1:
+	if n in [1, 3, 4]:
 		sim.dialogue.finish_lines()
 	book = sim.get_node("LontarUsadaUI")
 	kettle = sim.get_node("AlchemyTableUI")
+	if n == 3:
+		sim.game_hud.open_seal_detail_modal()
 	if sim.game_hud.is_submodal_open():
 		var previous: Array = GameManager.modal_sources.duplicate()
 		key(KEY_L)

@@ -36,6 +36,8 @@ const ENTITY_ART = preload("res://scripts/stages/Stage03_EntitasVisual.gd")
 var _fog_warn_cooldown: float = 0.0
 var _fog_cleared: bool = false
 var _environment: Node = null
+var dialogue: CanvasLayer
+var dialogue_state := {}
 var _layout_cache: Dictionary = {}
 
 
@@ -276,13 +278,11 @@ func _ready() -> void:
 	game_hud.retry_stage_requested.connect(_on_retry_stage)
 	game_hud.simulate_patient_requested.connect(_on_simulate_next_patient)
 
-	if not GameManager.is_restoring_progress():
-		call_deferred("_open_intro_ratna_dialog")
-
-
-func _open_intro_ratna_dialog() -> void:
-	if game_hud != null and game_hud.has_method("open_ratna_dialog"):
-		game_hud.open_ratna_dialog()
+	dialogue = preload("res://scripts/dialogue/GirahDialogue.gd").new()
+	dialogue.name = "DialogGirah"
+	add_child(dialogue)
+	if get_tree().current_scene == self:
+		dialogue.begin()
 
 
 func _process(delta: float) -> void:
@@ -291,7 +291,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if GameManager.stage_ended:
+	if GameManager.stage_ended or "dialogue" in GameManager.modal_sources:
 		return
 
 	if event.is_action_pressed("open_lontar"):

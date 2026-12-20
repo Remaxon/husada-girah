@@ -127,6 +127,7 @@ func get_current_breakdown(final_plague_percent: float) -> Dictionary:
 		"accuracy_bonus_points": accuracy_bonus_points,
 		"streak_bonus_points": streak_bonus_points,
 		"discovery_points": discovery_points,
+		"investigation_points": GameManager.SENDANG_BONUS if current_stage == 2 and GameManager.sendang_evidence == GameManager.Evidence.VERIFIED else 0,
 		"seal_bonus_points": seal_bonus_points,
 		"boss_bonus_points": boss_bonus_points,
 		"plague_efficiency_points": plague_efficiency_points,

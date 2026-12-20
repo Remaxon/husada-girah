@@ -156,6 +156,8 @@ func _ready() -> void:
 		])
 	elif args.has("--uji-profil-stage4"):
 		_auto_profile_mode = true
+	else:
+		sim_2d.dialogue.begin()
 
 
 func _hook_simulation_2d() -> void:
@@ -497,6 +499,12 @@ func _process(delta: float) -> void:
 	_sync_penawar_beam_3d(delta)
 	_update_camera_3d(delta)
 	_sync_nameplates_2d()
+	if "dialogue" in GameManager.modal_sources:
+		quest_arrow_3d.hide()
+		wira_ring.hide()
+		bahula_3d.ring.hide()
+	if ratna_3d.has("ring") and ratna_3d["ring"] != null:
+		(ratna_3d["ring"] as Node3D).visible = not ("dialogue" in GameManager.modal_sources)
 
 	if _auto_shot_mode:
 		_step_auto_shots(delta)
@@ -1599,6 +1607,8 @@ func _find_anim_player(node: Node) -> AnimationPlayer:
 # ===================== UJI OTOMATIS QUALITY GATE STAGE 4 3D =====================
 
 func _dismiss_bharada_modal() -> void:
+	if sim_2d != null and "dialogue" in sim_2d and sim_2d.dialogue != null and sim_2d.dialogue.has_method("finish_lines"):
+		sim_2d.dialogue.finish_lines()
 	var hud := sim_2d.get_node_or_null("GameHUD")
 	if hud != null and hud.has_method("close_bharada_dialog"):
 		hud.call("close_bharada_dialog")

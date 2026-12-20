@@ -510,13 +510,13 @@ initial_symptoms = PackedStringArray("igau_resah", "demam_panas")
 position = Vector2(1170, 2770)
 patient_id = "patient_s2_4"
 patient_name = "Mbok Ranti"
-initial_symptoms = PackedStringArray("racun_darah", "batuk_kabut")
+initial_symptoms = PackedStringArray("racun_darah", "batuk_kabut", "teluh_urat_hitam")
 
 [node name="Patient05_Jaya" parent="Patients" instance=ExtResource("4_villager")]
 position = Vector2(1945, 2465)
 patient_id = "patient_s2_5"
 patient_name = "Ki Jaya (Penjaga)"
-initial_symptoms = PackedStringArray("nyeri_kepala", "igau_resah")
+initial_symptoms = PackedStringArray("nyeri_kepala", "igau_resah", "belenggu_sukma")
 
 [node name="Herbs" type="Node2D" parent="."]
 [node name="Herb01_TemuIreng" parent="Herbs" instance=ExtResource("5_herb")]
@@ -632,8 +632,8 @@ position = Vector2(720, 3550)
 herb_id = "lengkuas"
 ready_texture = ExtResource("herb_lengkuas_siap")
 harvested_texture = ExtResource("herb_lengkuas_dipanen")
-harvest_amount = 2
-respawn_time = 65.0
+harvest_amount = 3
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb14_TemuKunciSelatan" parent="Herbs" instance=ExtResource("5_herb")]
@@ -641,8 +641,8 @@ position = Vector2(1160, 3860)
 herb_id = "temu_kunci"
 ready_texture = ExtResource("herb_temu_kunci_siap")
 harvested_texture = ExtResource("herb_temu_kunci_dipanen")
-harvest_amount = 2
-respawn_time = 65.0
+harvest_amount = 3
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb15_DaunKelorSelatan" parent="Herbs" instance=ExtResource("5_herb")]
@@ -650,8 +650,8 @@ position = Vector2(2160, 3760)
 herb_id = "daun_kelor"
 ready_texture = ExtResource("herb_daun_kelor_siap")
 harvested_texture = ExtResource("herb_daun_kelor_dipanen")
-harvest_amount = 2
-respawn_time = 65.0
+harvest_amount = 3
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb16_LadaHitamSungai" parent="Herbs" instance=ExtResource("5_herb")]
@@ -659,8 +659,8 @@ position = Vector2(2850, 3260)
 herb_id = "lada_hitam"
 ready_texture = ExtResource("herb_lada_hitam_siap")
 harvested_texture = ExtResource("herb_lada_hitam_dipanen")
-harvest_amount = 2
-respawn_time = 65.0
+harvest_amount = 3
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb17_BrotowaliBambu" parent="Herbs" instance=ExtResource("5_herb")]
@@ -669,7 +669,7 @@ herb_id = "brotowali"
 ready_texture = ExtResource("herb_brotowali_siap")
 harvested_texture = ExtResource("herb_brotowali_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb18_BangleBambu" parent="Herbs" instance=ExtResource("5_herb")]
@@ -678,7 +678,7 @@ herb_id = "bangle"
 ready_texture = ExtResource("herb_bangle_siap")
 harvested_texture = ExtResource("herb_bangle_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb19_KayuSecangBambu" parent="Herbs" instance=ExtResource("5_herb")]
@@ -687,7 +687,7 @@ herb_id = "kayu_secang"
 ready_texture = ExtResource("herb_kayu_secang_siap")
 harvested_texture = ExtResource("herb_kayu_secang_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb20_BijiPalaSendang" parent="Herbs" instance=ExtResource("5_herb")]
@@ -696,7 +696,7 @@ herb_id = "biji_pala"
 ready_texture = ExtResource("herb_biji_pala_siap")
 harvested_texture = ExtResource("herb_biji_pala_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb21_KumisKucingSendang" parent="Herbs" instance=ExtResource("5_herb")]
@@ -705,7 +705,7 @@ herb_id = "kumis_kucing"
 ready_texture = ExtResource("herb_kumis_kucing_siap")
 harvested_texture = ExtResource("herb_kumis_kucing_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Herb22_KecubungSendang" parent="Herbs" instance=ExtResource("5_herb")]
@@ -714,7 +714,25 @@ herb_id = "biji_kecubung"
 ready_texture = ExtResource("herb_biji_kecubung_siap")
 harvested_texture = ExtResource("herb_biji_kecubung_dipanen")
 harvest_amount = 2
-respawn_time = 65.0
+respawn_time = 75.0
+is_danger_zone = true
+
+[node name="Herb23_BangleBarat" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(565, 1550)
+herb_id = "bangle"
+ready_texture = ExtResource("herb_bangle_siap")
+harvested_texture = ExtResource("herb_bangle_dipanen")
+harvest_amount = 2
+respawn_time = 60.0
+is_danger_zone = true
+
+[node name="Herb24_PalaSelatan" parent="Herbs" instance=ExtResource("5_herb")]
+position = Vector2(1960, 1440)
+herb_id = "biji_pala"
+ready_texture = ExtResource("herb_biji_pala_siap")
+harvested_texture = ExtResource("herb_biji_pala_dipanen")
+harvest_amount = 2
+respawn_time = 60.0
 is_danger_zone = true
 
 [node name="Enemies" type="Node2D" parent="."]

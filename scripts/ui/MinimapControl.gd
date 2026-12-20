@@ -361,6 +361,17 @@ func _draw() -> void:
 		draw_circle(b_pos, 4.0, b_col)
 
 	# 13. Penanda tujuan, rekan, dan arah gerak tokoh aktif.
+	if source.has("ritual"):
+		var vessel = source.ritual
+		if GameManager.sendang_evidence==GameManager.Evidence.SEARCH:
+			var zone := _to_mini(vessel.SEARCH_CENTER)
+			draw_circle(zone,315.*factor,Color("#efcb8030"))
+			draw_arc(zone,315.*factor,0.,TAU,64,Color("#ffdb8b"),1.6,true)
+		elif GameManager.sendang_evidence>=GameManager.Evidence.LOCATED:
+			var at := _to_mini(vessel.global_position)
+			var gold := Color("#ffdb8b") if GameManager.sendang_evidence==GameManager.Evidence.LOCATED else Color("#92e9bf")
+			draw_circle(at,9.,Color("#102020"))
+			draw_polyline(PackedVector2Array([at+Vector2.UP*7,at+Vector2.RIGHT*6,at+Vector2.DOWN*7,at+Vector2.LEFT*6,at+Vector2.UP*7]),gold,2.,true)
 	if full:
 		_landmarks()
 	else:
@@ -392,9 +403,10 @@ func _objective() -> void:
 			if (not seal.is_destroyed if "is_destroyed" in seal else seal.is_active):
 				target = seal
 				break
-	if not target:
+	var waypoint: Vector2 = source.ritual.target() if source.has("ritual") else Vector2.ZERO
+	if not target and waypoint==Vector2.ZERO:
 		return
-	var v := _to_mini(target.global_position)-size*.5
+	var v := _to_mini(waypoint if waypoint!=Vector2.ZERO else target.global_position)-size*.5
 	var radius := size.x*.5-10.
 	if maxf(absf(v.x),absf(v.y))<radius:
 		return
@@ -406,6 +418,8 @@ func _objective() -> void:
 func _landmarks() -> void:
 	# Keep captions away from interactive markers, even during pan and zoom.
 	var occupied: Array[Rect2] = [Rect2(3,3,28,28)]
+	if source.has("ritual") and GameManager.sendang_evidence>=GameManager.Evidence.LOCATED:
+		occupied.append(Rect2(_to_mini(source.ritual.global_position)-Vector2(10,10),Vector2(20,20)))
 	for actor in [tabib_node,bahula_node,boss_node,sanctuary_node,north_gate_node,alchemy_station_node]:
 		if is_instance_valid(actor):
 			occupied.append(Rect2(_to_mini(actor.global_position)-Vector2(10,10),Vector2(20,20)))

@@ -129,6 +129,18 @@ func objectives() -> void:
 	elif GameManager.north_gate_unlocked:
 		heading = "Lewati Gerbang Utara"
 		goal = "Seluruh warga telah sembuh. Ikuti penanda gerbang di peta untuk melanjutkan perjalanan."
+	elif stage==2:
+		heading = "Pulihkan pengungsi di posko"
+		goal = "Periksa pengungsi [E] untuk mencari petunjuk. Utus Bahula [Tab] untuk menelusuri jejak teluh."
+		if GameManager.cured_patients==GameManager.total_patients:
+			heading = "Selidiki Sendang Berkabut"
+			goal = "Wabah berhenti. Gunakan Bahula [Tab], ikuti jalur timur laut dan periksa bejana di tepi barat sendang [E]."
+		elif sim.ritual.needs_west():
+			goal = "Cari Bangle atau Kayu Secang di Hutan Bambu Barat untuk meluruhkan teluh Mbok Ranti."
+		elif "belenggu_sukma" in GameManager.diagnosed_patients.get("patient_s2_5",{}).get("symptoms",[]):
+			goal = "Untuk Ki Jaya, cari Biji Pala atau Kumis Kucing di Sendang Berkabut. Bawa hasil panen kembali ke Wira."
+		elif GameManager.sendang_evidence==GameManager.Evidence.VERIFIED:
+			goal = "Bukti sudah dicatat. Kembali ke posko dan periksa pengungsi yang masih sakit."
 	elif stage==3:
 		goal = "Sembuhkan warga dan hancurkan ketiga segel yang mengunci gerbang. Buka detail segel untuk memeriksa kemajuan."
 		progress += "    ·    %d / %d   segel hancur"%[GameManager.deactivated_seals,GameManager.total_seals]
@@ -145,6 +157,10 @@ func objectives() -> void:
 		var mark := "✓" if entry.done else ("◆" if entry.known else "◇")
 		label(screen,Rect2(825,250+i*49,342,48),mark+"    "+entry.name,18,GREEN if entry.done else PAPER)
 	rule(screen,826,233,332)
+	if stage==2:
+		var clues := ["◇   Selidiki asal teluh","◇   Cari asap di tepi barat sendang","◇   Periksa bejana bersama Bahula [E]","✓   Bukti teluh ditemukan   +300"]
+		rule(screen,826,507,332)
+		label(screen,Rect2(825,516,342,64),clues[GameManager.sendang_evidence],17,GOLD)
 
 func residents() -> void:
 	var records := Data.records()
@@ -156,13 +172,15 @@ func residents() -> void:
 		button("select"+str(i),Rect2(110,224+i*58,282,49),("✓   " if item.done else "")+item.name,i==selected)
 	var row: Dictionary = records[selected]
 	var x := 453
-	if stage==1:
+	if PORTRAITS.SICK.has(row.id):
 		var pic := TextureRect.new()
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.texture_filter = TEXTURE_FILTER_LINEAR
-		var expression: String = "lega" if row.done else PORTRAITS.SICK[row.id]
-		pic.texture = load(PORTRAITS.PATH+row.id+"_"+expression+".png")
+		var is_sendang: bool = row.id in PORTRAITS.SENDANG_ACTORS
+		var expression: String = ("sembuh" if is_sendang else "lega") if row.done else PORTRAITS.SICK[row.id]
+		var base: String = PORTRAITS.SENDANG_PATH if is_sendang else PORTRAITS.PATH
+		pic.texture = load(base+row.id+"_"+expression+".png")
 		place(screen,pic,Rect2(418,229,218,328))
 		x = 673
 	var w := 1155-x
@@ -479,6 +497,9 @@ func atlas() -> void:
 	label(screen,Rect2(282,287,135,40),"●  Rekan",17,Color("#82ceff"))
 	label(screen,Rect2(116,328,320,36),"TAMPILKAN DI PETA",14,MUTED)
 	map_legend()
+	if stage==2:
+		var note := ["Cari petunjuk dari pengungsi","○  Area pencarian di timur laut","◇  Lokasi bejana ritual","✓  Bukti teluh ditemukan"]
+		label(screen,Rect2(116,548,322,36),note[GameManager.sendang_evidence],16,GOLD)
 	if stage==4:
 		label(screen,Rect2(115,501,295,48),"●    Calon Arang",18,Color("#ed87c6"))
 	panel(screen,Rect2(445,151,724,428),Color("#152821"))

@@ -151,6 +151,8 @@ func _ready() -> void:
 		var out_dir_b := ProjectSettings.globalize_path("res://docs/studi_blender_jalur1/uji_border_stage3")
 		DirAccess.make_dir_recursive_absolute(out_dir_b)
 		print("UJI_BORDER_STAGE3_MULAI")
+	else:
+		sim_2d.dialogue.begin()
 
 
 func _hook_simulation_2d() -> void:
@@ -960,6 +962,12 @@ func _process(delta: float) -> void:
 	_sync_roof_occlusion(delta)
 	_update_camera_3d(delta)
 	_sync_nameplates_2d()
+	if "dialogue" in GameManager.modal_sources:
+		quest_arrow_3d.hide()
+		wira_ring.hide()
+		bahula_3d.ring.hide()
+	if ratna_3d.has("ring") and ratna_3d["ring"] != null:
+		(ratna_3d["ring"] as Node3D).visible = not ("dialogue" in GameManager.modal_sources)
 
 	if _auto_shot_mode:
 		_step_auto_shots()
@@ -1791,6 +1799,8 @@ func _blocks_se_sightline(pt: Vector2, targets: Array[Vector2]) -> bool:
 # ===================== UJI OTOMATIS STAGE 3 3D =====================
 
 func _dismiss_intro_modal() -> void:
+	if sim_2d != null and "dialogue" in sim_2d and sim_2d.dialogue != null and sim_2d.dialogue.has_method("finish_lines"):
+		sim_2d.dialogue.finish_lines()
 	var hud := sim_2d.get_node_or_null("GameHUD")
 	if hud != null and hud.has_method("close_ratna_dialog"):
 		hud.call("close_ratna_dialog")

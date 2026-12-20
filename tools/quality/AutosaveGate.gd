@@ -44,8 +44,9 @@ func write_stage(chapter: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	var sim := tree.current_scene.get_node("Simulasi2D")
-	if chapter == 1:
+	if chapter in [1, 3, 4]:
 		sim.dialogue.finish_lines()
+	if chapter == 1:
 		GameManager.add_herb("asam_jawa",2)
 	sim.game_hud.alerts.record("Penanda uji","Bab %d" % chapter)
 	var first := GameManager.read_checkpoint()

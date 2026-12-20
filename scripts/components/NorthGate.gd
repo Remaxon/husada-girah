@@ -46,6 +46,8 @@ func can_interact(_actor: Node) -> bool:
 func get_interaction_prompt(_actor: Node) -> String:
 	if is_unlocked:
 		return "[E] Masuk Gerbang Utara → %s: %s" % [target_stage_label.capitalize(), target_stage_name]
+	if GameManager.current_stage == 2 and GameManager.sendang_evidence != GameManager.Evidence.VERIFIED:
+		return "[E] Gapura terkunci · Bukti teluh belum ditemukan"
 	if GameManager.total_seals > 0:
 		return "[E] Periksa Gerbang Utara (Pasien %d/%d • Segel %d/%d)" % [
 			GameManager.cured_patients,
@@ -80,6 +82,13 @@ func interact(_actor: Node) -> void:
 				GameManager.deactivated_seals,
 				GameManager.total_seals
 			]
+		if GameManager.current_stage == 2:
+			msg = "Pulihkan kelima pengungsi di posko (%d/5)." % GameManager.cured_patients
+			if GameManager.sendang_evidence != GameManager.Evidence.VERIFIED:
+				if GameManager.sendang_evidence == GameManager.Evidence.UNKNOWN:
+					GameManager.sendang_evidence = GameManager.Evidence.SEARCH
+					GameManager._schedule_save()
+				msg += " Periksa tepian barat Sendang Berkabut bersama Bahula [M]."
 		EventBus.feedback_requested.emit(
 			"FAIL",
 			"GERBANG UTARA TERKUNCI KABUT TELUH",

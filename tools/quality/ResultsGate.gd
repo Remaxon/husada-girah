@@ -60,7 +60,7 @@ func bind_scene() -> void:
 	hud = sim.game_hud
 	bag = hud._inventory_overlay
 	result = hud._end_overlay
-	if n==1:
+	if n in [1, 3, 4]:
 		sim.dialogue.finish_lines()
 	hud.close_active_submodal()
 	await tree.process_frame

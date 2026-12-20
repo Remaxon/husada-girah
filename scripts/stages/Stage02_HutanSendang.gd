@@ -3,8 +3,8 @@ extends Node2D
 ## - Posko Tengah Asimetris (Zona Aman): 5 Pengungsi Girah, Meja Alkimia Posko (jeda Wabah 0%), 12 Herbal Aman,
 ##   dibatasi alami oleh Kolam Sendang Hulu di Tenggara & Pagar Bambu dengan 3 Gerbang Terarah.
 ## - Gerbang Selatan -> Hutan Perbatasan Selatan (Tier 1, sambungan Stage 1: 2x Babi Hutan + 2x Ular + 4 Herbal).
-## - Gerbang Barat -> Labirin Hutan Bambu Pekat (Tier 2: 2x Penjaga Rimbun + 3 Herbal).
-## - Gerbang Utara -> Sendang Berkabut & Jalur Lingkar Utara (Tier 3: 2x Murid Teluh + 3 Herbal + Gapura Stage 3).
+## - Gerbang Barat -> Labirin Hutan Bambu Pekat (Tier 2: 2x Penjaga Rimbun + 4 titik herbal).
+## - Gerbang Utara -> Sendang Berkabut & Jalur Lingkar Utara (Tier 3: 2x Murid Teluh + 4 titik herbal + Gapura Stage 3).
 
 const MAP_WIDTH: int = 3200
 const MAP_HEIGHT: int = 4220
@@ -12,7 +12,7 @@ const POSKO_CENTER: Vector2 = Vector2(1560.0, 2420.0)
 const POSKO_GATE_SOUTH: Vector2 = Vector2(1560.0, 2940.0)
 const POSKO_GATE_WEST: Vector2 = Vector2(960.0, 2400.0)
 const POSKO_GATE_NORTH: Vector2 = Vector2(1620.0, 1875.0)
-const STAGE2_PLAGUE_RATE: float = 0.20
+const STAGE2_PLAGUE_RATE: float = 0.125
 
 @export var use_environment_art: bool = false
 
@@ -35,6 +35,9 @@ const STAGE2_PLAGUE_RATE: float = 0.20
 
 var _fog_warn_cooldown: float = 0.0
 var _fog_cleared: bool = false
+var dialogue_state := {}
+var dialogue: CanvasLayer
+var ritual := preload("res://scripts/stages/SendangEvidence.gd").new()
 var _layout_cache: Dictionary = {}
 
 
@@ -188,6 +191,8 @@ func _ready() -> void:
 	var patient_count: int = patients_container.get_child_count()
 	GameManager.reset_for_stage(2, 20.0, STAGE2_PLAGUE_RATE, patient_count)
 	GameManager.register_players(player_tabib, player_bahula)
+	ritual.name = "BejanaRitual"
+	add_child(ritual)
 
 	var layout: Dictionary = get_layout_data()
 	var posko_poly: PackedVector2Array = layout["posko_polygon"]
@@ -212,6 +217,7 @@ func _ready() -> void:
 
 	game_hud.setup_minimap({
 		"minimap_title": "PULAU SENDANG (U↑)",
+		"ritual": ritual,
 		"minimap_legend": "◆ Warga • Herbal ▲ Musuh",
 		"map_size": Vector2(MAP_WIDTH, MAP_HEIGHT),
 		"fog_barrier_y": 1875.0,
@@ -259,8 +265,14 @@ func _ready() -> void:
 	EventBus.feedback_requested.emit(
 		"INFO",
 		"Pulau Sendang — Posko Pengungsi Girah",
-		"5 pengungsi berlindung di Posko Tengah tepi Sendang Hulu.%s Periksa warga [E], racik di Meja Alkimia Posko [E] (jeda 0%%), lalu utus Bahula [Tab] lewat 3 gerbang: Selatan (Hewan Buas), Barat (Bambu), & Utara (Sendang Berkabut)!" % carry_note
+		"Pulihkan lima pengungsi dan selidiki asal teluh.%s Periksa warga [E]. Buka Catatan Perjalanan [J] untuk melihat petunjuk Bahula." % carry_note
 	)
+
+	dialogue = preload("res://scripts/dialogue/SendangDialogue.gd").new()
+	dialogue.name = "DialogSendang"
+	add_child(dialogue)
+	if get_tree().current_scene == self:
+		dialogue.begin()
 
 
 func _process(delta: float) -> void:
@@ -269,7 +281,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if GameManager.stage_ended:
+	if GameManager.stage_ended or "dialogue" in GameManager.modal_sources:
 		return
 
 	if event.is_action_pressed("open_lontar"):

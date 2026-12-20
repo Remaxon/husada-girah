@@ -114,7 +114,7 @@ func _check_content(t: int, i: int) -> void:
 func _inspect() -> void:
 	for t in 3:
 		_click(book.tabs[t])
-		var total: int = [40,12,21][t]
+		var total: int = [40,14,21][t]
 		assert(book.entries.size() == total)
 		var i := 0
 		while i < total:
@@ -200,6 +200,6 @@ func run() -> void:
 	assert(not FileAccess.file_exists(GameManager._checkpoint_path))
 	music = null
 	await tree.create_timer(1.0).timeout
-	assert(checked == (292 if display else 73))
+	assert(checked == (300 if display else 75))
 	print("ARCHIVE_GATE_PASSED ",checked)
 	menu._quit_game()

@@ -2224,6 +2224,8 @@ func _on_patient_cured(_patient_id: String, cured_count: int, total_count: int) 
 			else:
 				_patient_counter_label.text = "Fase Boss: %d/%d (%d Perisai Hancur)" % [GameManager.boss_phase, GameManager.boss_max_phases, broken]
 			_patient_counter_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42))
+		elif GameManager.current_stage==2 and cured_count==total_count and not GameManager.north_gate_unlocked:
+			_patient_counter_label.text = "5/5 · Bukti [J]"
 		elif GameManager.north_gate_unlocked:
 			_patient_counter_label.text = ("%d/%d ✓ → Utara" % [cured_count, total_count]) if use_lontar_style else ("Warga: %d/%d ✓ → GERBANG UTARA!" % [cured_count, total_count])
 			_patient_counter_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
@@ -2300,6 +2302,15 @@ func open_stage4_ratna_dialog() -> void:
 
 
 func open_bharada_dialog() -> void:
+	var dlg: Node = _stage_ratna_dialogue()
+	if dlg != null:
+		if not String(dlg.get("mode")).is_empty():
+			return
+		close_seal_detail_modal()
+		close_inventory_modal()
+		close_epilog_overlay()
+		dlg.call("open_ratna")
+		return
 	if _bharada_dialog_overlay == null or GameManager.stage_ended:
 		return
 	close_active_submodal()
@@ -2311,6 +2322,9 @@ func open_bharada_dialog() -> void:
 
 
 func close_bharada_dialog() -> void:
+	var dlg: Node = _stage_ratna_dialogue()
+	if dlg != null and dlg.has_method("close_ratna"):
+		dlg.call("close_ratna")
 	if _bharada_dialog_overlay == null or not _bharada_dialog_overlay.visible:
 		return
 	_bharada_dialog_overlay.visible = false
@@ -2530,7 +2544,26 @@ func close_inventory_modal() -> void:
 	GameManager.set_modal_open("inventory_modal", false)
 
 
+func _stage_ratna_dialogue() -> Node:
+	var sim_parent: Node = get_parent()
+	if sim_parent != null and "dialogue" in sim_parent:
+		var dlg: Node = sim_parent.dialogue
+		if dlg != null and dlg.has_method("open_ratna"):
+			return dlg
+	return null
+
+
 func open_ratna_dialog() -> void:
+	var dlg: Node = _stage_ratna_dialogue()
+	if dlg != null:
+		if not String(dlg.get("mode")).is_empty():
+			return
+		close_seal_detail_modal()
+		close_inventory_modal()
+		close_bharada_dialog()
+		close_epilog_overlay()
+		dlg.call("open_ratna")
+		return
 	if _ratna_dialog_overlay == null or GameManager.stage_ended:
 		return
 	close_active_submodal()
@@ -2542,6 +2575,9 @@ func open_ratna_dialog() -> void:
 
 
 func close_ratna_dialog() -> void:
+	var dlg: Node = _stage_ratna_dialogue()
+	if dlg != null and dlg.has_method("close_ratna"):
+		dlg.call("close_ratna")
 	if _ratna_dialog_overlay == null or not _ratna_dialog_overlay.visible:
 		return
 	_ratna_dialog_overlay.visible = false

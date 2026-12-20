@@ -10,7 +10,7 @@ const LORE := ["",
 	"Kebijaksanaan Mpu Bharada, ketangguhan Bahula, dan khasiat Wijaya Kusuma mengembalikan kedamaian Desa Girah."]
 const SCORES := {"cure_points":"Penyembuhan warga","accuracy_bonus_points":"Akurasi Usada",
 	"streak_bonus_points":"Akurasi beruntun","discovery_points":"Penemuan herbal",
-	"seal_bonus_points":"Pembukaan segel","boss_bonus_points":"Pertarungan akhir",
+	"investigation_points":"Penyelidikan bejana","seal_bonus_points":"Pembukaan segel","boss_bonus_points":"Pertarungan akhir",
 	"plague_efficiency_points":"Efisiensi wabah","penalty_points":"Penalti gagal atau toksik"}
 const ROSE := Color("#f1a797")
 var data: Dictionary
@@ -213,6 +213,8 @@ func breakdown() -> void:
 	label(screen,Rect2(110,154,490,48),"Perolehan poin",26,GOLD,true)
 	var y := 215
 	for key in SCORES:
+		if key=="investigation_points" and chapter!=2:
+			continue
 		if value(key)==0 and ((key=="seal_bonus_points" and chapter!=3) or (key=="boss_bonus_points" and chapter!=4) or (key=="cure_points" and chapter==4)):
 			continue
 		var amount := value(key)*(-1 if key=="penalty_points" else 1)

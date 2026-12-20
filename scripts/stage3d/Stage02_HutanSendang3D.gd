@@ -108,6 +108,9 @@ func _ready() -> void:
 	_init_nameplate_layer()
 	_build_world_geometry_3d()
 	_spawn_dynamic_entities_3d()
+	var vessel := preload("res://scripts/stage3d/SendangVessel.gd").new()
+	vessel.position = Stage01ToonBuilder3D.map_to_3d(sim_2d.ritual.global_position,0.04)
+	world_3d.add_child(vessel)
 	_update_camera_3d(1.0)
 	_sync_nameplates_2d()
 	_update_hint_label(false)
@@ -129,6 +132,8 @@ func _ready() -> void:
 		_auto_profile_mode = true
 	elif args.has("--uji-tempur-stage2"):
 		_auto_combat_s2_mode = true
+	else:
+		sim_2d.dialogue.begin()
 
 
 func _hook_simulation_2d() -> void:
@@ -818,7 +823,7 @@ func _spawn_dynamic_entities_3d() -> void:
 			patient_entries.append(p3d)
 			p_idx += 1
 
-	# 5. 22 Herbal 3D
+	# 5. 24 titik panen untuk 22 jenis herbal
 	for h in herbs_2d.get_children():
 		if h is Node2D:
 			var h2 := h as Node2D
@@ -966,6 +971,10 @@ func _process(delta: float) -> void:
 	_sync_house_occlusion()
 	_update_camera_3d(delta)
 	_sync_nameplates_2d()
+	if "dialogue" in GameManager.modal_sources:
+		quest_arrow_3d.hide()
+		wira_ring.hide()
+		bahula_3d.ring.hide()
 
 	if _cam_toast_timer > 0.0:
 		_cam_toast_timer -= delta
@@ -1335,7 +1344,11 @@ func _sync_quest_arrow() -> void:
 	quest_arrow_3d.position = Stage01ToonBuilder3D.map_to_3d(active_2d.global_position, 0.0)
 	var best_pos := north_gate_2d.global_position
 	var best_dist := INF
-	if not GameManager.north_gate_unlocked:
+	var investigation: Vector2 = sim_2d.ritual.target()
+	if investigation!=Vector2.ZERO:
+		best_pos = investigation
+		best_dist = active_2d.global_position.distance_to(best_pos)
+	elif not GameManager.north_gate_unlocked:
 		for d in patient_entries:
 			var p2_ref: Variant = d["node_2d"]
 			if is_instance_valid(p2_ref) and not bool((p2_ref as Node2D).get("is_cured")):

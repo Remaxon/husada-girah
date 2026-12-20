@@ -290,7 +290,7 @@ func chapter(n: int) -> void:
 	await tree.scene_changed
 	await tree.process_frame
 	sim = tree.current_scene.get_node("Simulasi2D")
-	if n == 1:
+	if n in [1, 3, 4]:
 		sim.dialogue.finish_lines()
 	k = sim.get_node("AlchemyTableUI")
 	book = sim.get_node("LontarUsadaUI")

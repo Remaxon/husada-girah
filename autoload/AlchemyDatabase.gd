@@ -108,6 +108,11 @@ func get_herbs_by_category(category_id: String) -> Array:
 	return result
 
 
+func is_sendang_herb(herb_id: String) -> bool:
+	var tags: Array = get_herb(herb_id).get("effect_tags", [])
+	return "peluruh_teluh" in tags or "penjernih_sukma" in tags
+
+
 func get_herb_name(herb_id: String) -> String:
 	var herb: Dictionary = get_herb(herb_id)
 	return String(herb.get("name", herb_id))

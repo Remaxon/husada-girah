@@ -35,7 +35,11 @@ func can_interact(_actor: Node) -> bool:
 
 func get_interaction_prompt(actor: Node) -> String:
 	if conversation_requested.has_connections():
-		if actor.name == "PlayerBahula" or is_cured:
+		if actor.name == "PlayerBahula":
+			if GameManager.current_stage == 1:
+				return "[E] Sapa %s" % patient_name
+			return "[Tab] Kembalikan ke Tabib Wira untuk memeriksa %s" % patient_name
+		if is_cured:
 			return "[E] Sapa %s" % patient_name
 		if not is_diagnosed:
 			return "[E] Periksa %s" % patient_name

@@ -99,8 +99,9 @@ func herbs() -> void:
 		place(slot,Icon.make(h,34),Rect2(11,5,34,34))
 		var toxic: bool = "toksik" in h.effect_tags
 		var sacred: bool = "suci_teluh" in h.effect_tags
-		var mark := "!   " if toxic else ("✦   " if sacred else "")
-		label(slot,Rect2(56,1,279,43),mark+h.name,17,WARN if toxic else (GOLD if sacred else PAPER))
+		var special := AlchemyDatabase.is_sendang_herb(h.id)
+		var mark := "!   " if toxic else ("✦   " if sacred else ("◇   " if special else ""))
+		label(slot,Rect2(56,1,279,43),mark+h.name,17,WARN if toxic else (GOLD if sacred else (Color("#92C6B4") if special else PAPER)))
 		label(slot,Rect2(337,1,57,43),"×%d"%stock(h),17,GOLD,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	if count>1:
 		button("prev",Rect2(110,549,43,36),"‹")

@@ -60,7 +60,10 @@ static func capture(sim: Node, outcome: Dictionary) -> Dictionary:
 		"wira": _take(GameManager.tabib_node, WIRA),
 		"bahula": _take(GameManager.bahula_node, BAHULA),
 		"outcome": outcome,
+		"sendang_revision": 1,
 	}
+	if GameManager.current_stage == 2:
+		progress.sendang_evidence = GameManager.sendang_evidence
 	if "dialogue_state" in sim:
 		progress.dialogue = sim.dialogue_state.duplicate(true)
 	if "game_hud" in sim and sim.game_hud.alerts != null:
@@ -94,7 +97,33 @@ static func restore(sim: Node, progress: Dictionary) -> void:
 			for row in progress.journal.slice(0,100):
 				if row is Array and row.size()==2 and row[0] is String and row[1] is String:
 					alerts.history.append(row)
+	# Old checkpoints predate the extra symptoms. Never undo a cure or a partial treatment.
+	if GameManager.current_stage == 2 and not progress.has("sendang_revision"):
+		progress.game.plague_rate_per_sec = sim.STAGE2_PLAGUE_RATE
+		for patient in sim.get_node("Patients").get_children():
+			var saved: Dictionary = progress.Patients.get(String(patient.name), {})
+			if saved.is_empty() or saved.is_cured:
+				continue
+			for symptom in patient.initial_symptoms:
+				if symptom in ["teluh_urat_hitam", "belenggu_sukma"] and symptom not in saved.current_symptoms:
+					saved.current_symptoms.append(symptom)
+			if progress.game.diagnosed_patients.has(patient.patient_id):
+				progress.game.diagnosed_patients[patient.patient_id].symptoms = saved.current_symptoms.duplicate()
+		progress.sendang_revision = 1
 	_apply(GameManager, GAME, progress.game)
+	if GameManager.current_stage == 2:
+		# Keep completed legacy reports intact. An unfinished run still needs evidence.
+		if not progress.outcome.is_empty() and progress.game.north_gate_unlocked:
+			GameManager.sendang_evidence = GameManager.Evidence.VERIFIED
+		else:
+			var fallback := GameManager.Evidence.SEARCH if not GameManager.diagnosed_patients.is_empty() else GameManager.Evidence.UNKNOWN
+			GameManager.sendang_evidence = clampi(int(progress.get("sendang_evidence",fallback)),0,GameManager.Evidence.VERIFIED)
+			var healed := GameManager.cured_patients >= GameManager.total_patients
+			GameManager.north_gate_unlocked = healed and GameManager.sendang_evidence == GameManager.Evidence.VERIFIED
+			if healed and not GameManager.north_gate_unlocked:
+				if GameManager.sendang_evidence == GameManager.Evidence.UNKNOWN:
+					GameManager.sendang_evidence = GameManager.Evidence.SEARCH
+				GameManager.set_plague_paused("sendang_recovered",true)
 	_apply(ScoreManager, SCORE, progress.score)
 	_apply(GameManager.tabib_node, WIRA, progress.wira)
 	_apply(GameManager.bahula_node, BAHULA, progress.bahula)

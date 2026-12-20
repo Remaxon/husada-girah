@@ -51,6 +51,16 @@
       "color": "#A0522D",
       "description": "Analgesik alami — mengurangi sakit kepala hebat, pegal, dan kejang otot."
     },
+    "peluruh_teluh": {
+      "label": "Peluruh Teluh",
+      "color": "#92C6B4",
+      "description": "Dalam permainan, meluruhkan pengaruh Teluh Urat Hitam."
+    },
+    "penjernih_sukma": {
+      "label": "Penjernih Sukma",
+      "color": "#92C6B4",
+      "description": "Dalam permainan, membebaskan kesadaran dari Belenggu Sukma."
+    },
     "suci_teluh": {
       "label": "Penawar Suci",
       "color": "#D4A017",
@@ -260,7 +270,8 @@
       "effect_tags": [
         "anti_demam",
         "anti_nyeri",
-        "penenang"
+        "penenang",
+        "peluruh_teluh"
       ],
       "rarity": "tidak_umum",
       "stages": [
@@ -268,7 +279,7 @@
         3
       ],
       "zone_type": "danger",
-      "location_label": "Stage 2: Labirin Hutan Bambu Barat Laut (Penjaga Rimbun · Bahula)",
+      "location_label": "Stage 2: Labirin Hutan Bambu Barat dan Barat Laut (Penjaga Rimbun · Bahula)",
       "color": "#B9770E",
       "icon_path": "res://assets/icons/herbs/bangle.png",
       "educational_note": "Rimpang aromatik tajam dalam tradisi Usada untuk meredakan demam, sakit kepala, dan menenangkan rasa gelisah."
@@ -460,7 +471,8 @@
       "category": "daun_berkhasiat",
       "effect_tags": [
         "detoks",
-        "anti_radang"
+        "anti_radang",
+        "penjernih_sukma"
       ],
       "rarity": "tidak_umum",
       "stages": [
@@ -571,7 +583,8 @@
       "effect_tags": [
         "sirkulasi",
         "antiseptik",
-        "imunitas"
+        "imunitas",
+        "peluruh_teluh"
       ],
       "rarity": "tidak_umum",
       "stages": [
@@ -814,7 +827,8 @@
       "effect_tags": [
         "penenang",
         "pencernaan",
-        "anti_nyeri"
+        "anti_nyeri",
+        "penjernih_sukma"
       ],
       "rarity": "tidak_umum",
       "stages": [
@@ -822,7 +836,7 @@
         3
       ],
       "zone_type": "danger",
-      "location_label": "Stage 2: Tepi Sendang Berkabut Utara (Murid Teluh · Bahula)",
+      "location_label": "Stage 2: Tepi Sendang Berkabut Utara dan Selatan (Murid Teluh · Bahula)",
       "color": "#873600",
       "icon_path": "res://assets/icons/herbs/biji_pala.png",
       "educational_note": "Rempah bernilai tinggi asal Nusantara; dalam takaran tepat efektif menenangkan insomnia/igau, meredakan mulas, dan mengurangi nyeri."

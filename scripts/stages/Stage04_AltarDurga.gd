@@ -75,6 +75,8 @@ var _flame_time: float = 0.0
 var _layout_cache: Dictionary = {}
 var _repent_finish_timer: float = -1.0
 var _repent_pending_status: String = "PERFECT"
+var dialogue: CanvasLayer
+var dialogue_state := {}
 
 
 func get_layout_data() -> Dictionary:
@@ -197,15 +199,11 @@ func _ready() -> void:
 		game_hud.boss_sim_phase_requested.connect(simulate_break_boss_phase)
 
 	_start_phase(GameManager.opening_boss_phase(), true)
-	if not GameManager.is_restoring_progress():
-		call_deferred("_open_intro_stage4_ratna_briefing")
-
-
-func _open_intro_stage4_ratna_briefing() -> void:
-	if game_hud != null and game_hud.has_method("open_stage4_ratna_dialog"):
-		game_hud.open_stage4_ratna_dialog()
-	elif game_hud != null and game_hud.has_method("open_bharada_dialog"):
-		game_hud.open_bharada_dialog()
+	dialogue = preload("res://scripts/dialogue/DurgaDialogue.gd").new()
+	dialogue.name = "DialogDurga"
+	add_child(dialogue)
+	if get_tree().current_scene == self:
+		dialogue.begin()
 
 
 func _process(delta: float) -> void:
@@ -223,7 +221,12 @@ func _process(delta: float) -> void:
 		_repent_finish_timer -= delta
 		if _repent_finish_timer <= 0.0:
 			_repent_finish_timer = -1.0
-			GameManager.record_boss_phase_broken(3, GameManager.boss_active_symptoms.size(), _repent_pending_status)
+			if dialogue != null and dialogue.has_method("play_repentance"):
+				dialogue.play_repentance(func() -> void:
+					GameManager.record_boss_phase_broken(3, GameManager.boss_active_symptoms.size(), _repent_pending_status)
+				)
+			else:
+				GameManager.record_boss_phase_broken(3, GameManager.boss_active_symptoms.size(), _repent_pending_status)
 		return
 
 	if GameManager.is_boss_stage and GameManager.boss_is_vulnerable and not GameManager.is_gameplay_blocked():
@@ -238,7 +241,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if GameManager.stage_ended:
+	if GameManager.stage_ended or "dialogue" in GameManager.modal_sources:
 		return
 
 	if event.is_action_pressed("open_lontar"):
@@ -424,6 +427,8 @@ func attempt_throw_penawar_to_boss() -> void:
 				"Penawar Suci mengenai Calon Arang dan mengikis 1/3 amarah Lipyakara! Bersiap menghadapi Fase %d." % (broken_phase + 1)
 			)
 			_start_phase(broken_phase + 1, false)
+			if dialogue != null and dialogue.has_method("play_phase_transition"):
+				dialogue.play_phase_transition(broken_phase + 1)
 		else:
 			_clear_minions()
 			_clear_active_hazards_and_projectiles()
