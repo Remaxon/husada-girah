@@ -116,25 +116,14 @@ func apply_s2_env_materials(node: Node) -> void:
 		apply_s2_env_materials(child)
 
 
-func build_herb_s2_3d(herb_name: String, flower_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
+func build_herb_s2_3d(_herb_name: String, _flower_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
 	var root := Node3D.new()
 	var bush := Node3D.new()
 	root.add_child(bush)
-	var glb_path: String = String(HERB_GLB_MAP_S2.get(herb_id, HERB_GLB_MAP.get(herb_id, "res://assets/stage1_3d/herbal/herbal_rimpang.glb")))
-	var packed := load(glb_path) as PackedScene
-	if packed != null:
-		var inst := packed.instantiate()
-		var sc_h := 1.28 if is_toxic else 1.22
-		inst.scale = Vector3(sc_h, sc_h, sc_h)
-		bush.add_child(inst)
-		apply_herb_glb_materials(inst, flower_col, is_toxic)
-	else:
-		var m_leaf := get_mat("daun_desa")
-		var m_fl := make_custom_toon_mat(flower_col, 0.25, 0.010)
-		_add_sphere(bush, Vector3(0.0, 0.22, 0.0), 0.24, m_leaf, Vector3(1.2, 0.72, 1.2))
-		_add_sphere(bush, Vector3(0.0, 0.42, 0.0), 0.12, m_fl)
-
-	root.add_child(make_contact_shadow(0.48, 0.30))
+	var spec: Dictionary = HerbSpecimen3D.build_specimen(herb_id, 2, is_toxic, false, false)
+	bush.add_child(spec["specimen_mesh"])
+	root.add_child(spec["mound"])
+	root.add_child(make_contact_shadow(0.48, 0.34))
 	var ready_ring := make_ground_ring(
 		0.76 if is_toxic else 0.62,
 		Color(0.86, 0.28, 0.96, 0.90) if is_toxic else Color(0.72, 0.96, 0.50, 0.66)
@@ -143,10 +132,20 @@ func build_herb_s2_3d(herb_name: String, flower_col: Color, is_toxic: bool, herb
 	var toxic_ring: MeshInstance3D = ready_ring if is_toxic else null
 
 	var lbl := Label3D.new()
-	lbl.position = Vector3(0.0, 1.24, 0.0)
+	lbl.position = Vector3(0.0, 1.32, 0.0)
 	lbl.visible = false
 	root.add_child(lbl)
-	return {"root": root, "bush": bush, "ready_ring": ready_ring, "toxic_ring": toxic_ring, "label": lbl}
+	return {
+		"root": root,
+		"bush": bush,
+		"ready_ring": ready_ring,
+		"toxic_ring": toxic_ring,
+		"label": lbl,
+		"herb_id": herb_id,
+		"specimen_mesh": spec["specimen_mesh"],
+		"specimen_mat": spec["specimen_mat"],
+		"mound": spec["mound"],
+	}
 
 
 func make_water_mat_s2(is_misty: bool, use_flow_uv: bool = true) -> ShaderMaterial:

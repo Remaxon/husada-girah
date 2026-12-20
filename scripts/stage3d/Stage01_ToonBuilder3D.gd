@@ -1019,26 +1019,14 @@ func build_patient_3d(patient_name: String, idx: int) -> Dictionary:
 	return {"root": root, "body": vis, "aura": aura, "label": lbl}
 
 
-func build_herb_3d(herb_name: String, flower_col: Color, is_toxic: bool, herb_id: String = "kunyit") -> Dictionary:
+func build_herb_3d(herb_name: String, _flower_col: Color, is_toxic: bool, herb_id: String = "kunyit") -> Dictionary:
 	var root := Node3D.new()
 	var bush := Node3D.new()
 	root.add_child(bush)
-	var glb_path: String = String(HERB_GLB_MAP.get(herb_id, "res://assets/stage1_3d/herbal/herbal_rimpang.glb"))
-	var packed := load(glb_path) as PackedScene
-	if packed != null:
-		var inst := packed.instantiate()
-		var sc_h := 1.34 if herb_id in ["daun_sirih", "pegagan"] else 1.22
-		inst.scale = Vector3(sc_h, sc_h, sc_h)
-		bush.add_child(inst)
-		apply_herb_glb_materials(inst, flower_col, is_toxic)
-	else:
-		var m_leaf := get_mat("daun_desa")
-		var m_fl := make_custom_toon_mat(flower_col, 0.25, 0.010)
-		for off in [Vector3(-0.24, 0.20, -0.10), Vector3(0.22, 0.18, 0.12), Vector3(0.0, 0.24, 0.0), Vector3(-0.12, 0.16, 0.20)]:
-			_add_sphere(bush, off, 0.22, m_leaf, Vector3(1.15, 0.72, 1.15))
-		for off in [Vector3(0.0, 0.40, 0.0), Vector3(0.16, 0.34, 0.10), Vector3(-0.16, 0.33, -0.08)]:
-			_add_sphere(bush, off, 0.10, m_fl)
-	root.add_child(make_contact_shadow(0.48, 0.30))
+	var spec: Dictionary = HerbSpecimen3D.build_specimen(herb_id, 1, is_toxic, false, false)
+	bush.add_child(spec["specimen_mesh"])
+	root.add_child(spec["mound"])
+	root.add_child(make_contact_shadow(0.48, 0.34))
 
 	# Cincin penanda lembut di dasar setiap herbal siap panen agar tidak pernah tersamar di rumput/bambu!
 	var ready_ring := make_ground_ring(0.74 if is_toxic else 0.62, Color(0.86, 0.28, 0.96, 0.88) if is_toxic else Color(0.74, 0.96, 0.44, 0.66))
@@ -1046,14 +1034,24 @@ func build_herb_3d(herb_name: String, flower_col: Color, is_toxic: bool, herb_id
 	var toxic_ring: MeshInstance3D = ready_ring if is_toxic else null
 
 	var lbl := Label3D.new()
-	lbl.position = Vector3(0.0, 1.24, 0.0)
+	lbl.position = Vector3(0.0, 1.32, 0.0)
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 26
 	lbl.outline_size = 7
 	lbl.text = herb_name + (" [!TOKSIK]" if is_toxic else "")
 	lbl.modulate = Color(0.95, 0.68, 1.0) if is_toxic else Color(0.86, 0.98, 0.78)
 	root.add_child(lbl)
-	return {"root": root, "bush": bush, "ready_ring": ready_ring, "toxic_ring": toxic_ring, "label": lbl}
+	return {
+		"root": root,
+		"bush": bush,
+		"ready_ring": ready_ring,
+		"toxic_ring": toxic_ring,
+		"label": lbl,
+		"herb_id": herb_id,
+		"specimen_mesh": spec["specimen_mesh"],
+		"specimen_mat": spec["specimen_mat"],
+		"mound": spec["mound"],
+	}
 
 
 func build_boar_3d() -> Dictionary:

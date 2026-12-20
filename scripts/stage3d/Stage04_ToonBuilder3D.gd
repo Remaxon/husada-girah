@@ -750,27 +750,57 @@ func build_sacred_sanctuary_3d(pos: Vector3) -> Dictionary:
 	}
 
 
-func build_herb_s4_3d(herb_name: String, herb_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
-	# Herbal ke-40 spesial: Bunga Wijaya Kusuma (GLB Blender 5.3 mekar purnama!)
-	if herb_id == "bunga_wijayakusuma":
-		var root := Node3D.new()
+func build_herb_s4_3d(_herb_name: String, _herb_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
+	var is_wijaya: bool = (herb_id == "bunga_wijayakusuma")
+	var is_sacred: bool = herb_id in ["daun_bidara", "kayu_cendana", "bunga_kenanga"]
+	var root := Node3D.new()
+	if is_wijaya:
 		root.name = "WijayaKusuma3D"
-		var bush := Node3D.new()
-		root.add_child(bush)
-		var loaded_glb := false
-		var packed := load("res://assets/stage4_3d/herbal/herbal_wijaya_kusuma.glb") as PackedScene
-		if packed != null:
-			var inst := packed.instantiate() as Node3D
-			inst.scale = Vector3(1.28, 1.28, 1.28)
-			bush.add_child(inst)
-			apply_s4_env_materials(inst)
-			loaded_glb = true
+	var bush := Node3D.new()
+	root.add_child(bush)
+	var spec: Dictionary = HerbSpecimen3D.build_specimen(herb_id, 4, is_toxic, is_sacred, is_wijaya)
+	bush.add_child(spec["specimen_mesh"])
+	root.add_child(spec["mound"])
+
+	if is_wijaya:
+		var glow := OmniLight3D.new()
+		glow.position = Vector3(0.0, 0.85, 0.0)
+		glow.light_color = Color(1.0, 0.90, 0.56)
+		glow.light_energy = 0.65
+		glow.omni_range = 3.2
+		glow.shadow_enabled = false
+		root.add_child(glow)
 		var ring := make_ground_ring(0.76, Color(1.0, 0.92, 0.40, 0.88))
 		root.add_child(ring)
-		root.add_child(make_contact_shadow(0.46))
-		return {"root": root, "bush": bush, "ready_ring": ring, "is_glb": loaded_glb}
+		root.add_child(make_contact_shadow(0.48, 0.36))
+		return {
+			"root": root,
+			"bush": bush,
+			"ready_ring": ring,
+			"herb_id": herb_id,
+			"specimen_mesh": spec["specimen_mesh"],
+			"specimen_mat": spec["specimen_mat"],
+			"mound": spec["mound"],
+			"is_glb": true,
+			"is_specimen": true,
+		}
 
-	return build_herb_s3_3d(herb_name, herb_col, is_toxic, herb_id)
+	root.add_child(make_contact_shadow(0.48, 0.34))
+	var ring_col: Color = Color(0.88, 0.28, 0.98, 0.90) if is_toxic else (
+		Color(1.0, 0.86, 0.40, 0.80) if is_sacred else Color(0.68, 0.94, 0.52, 0.65)
+	)
+	var ready_ring := make_ground_ring(0.76 if is_toxic else (0.68 if is_sacred else 0.60), ring_col)
+	root.add_child(ready_ring)
+	return {
+		"root": root,
+		"bush": bush,
+		"ready_ring": ready_ring,
+		"herb_id": herb_id,
+		"specimen_mesh": spec["specimen_mesh"],
+		"specimen_mat": spec["specimen_mat"],
+		"mound": spec["mound"],
+		"is_specimen": true,
+	}
 
 
 func build_bayangan_kabut_3d() -> Dictionary:

@@ -1083,7 +1083,7 @@ func _sync_herbs() -> void:
 		var h2 := h2_ref as Node2D
 		var ready_h: bool = bool(h2.get("is_ready_to_harvest"))
 		var bush: Node3D = d["bush"]
-		bush.scale = Vector3.ONE if ready_h else Vector3(0.45, 0.22, 0.45)
+		HerbSpecimen3D.sync_state(d, ready_h, _elapsed)
 		var r_ring: MeshInstance3D = d.get("ready_ring", null)
 		if r_ring != null:
 			r_ring.visible = ready_h
@@ -1559,7 +1559,7 @@ func _sync_nameplates_2d() -> void:
 		if is_instance_valid(d["node_2d"]):
 			var ready_h: bool = bool((d["node_2d"] as Node2D).get("is_ready_to_harvest"))
 			var col := Color("#E678FF") if bool(d["is_toxic"]) else Color("#C9F7A8")
-			_place_nameplate(d["np"], (d["root"] as Node3D).position + Vector3(0.0, 1.25, 0.0), String(d["name"]), col, 0.96 if ready_h else 0.42, 14.0, placed)
+			_place_nameplate(d["np"], (d["root"] as Node3D).position + Vector3(0.0, 1.32, 0.0), String(d["name"]), col, 0.96 if ready_h else 0.42, 14.0, placed)
 
 	for s in signpost_entries:
 		_place_nameplate(s["np"], s["pos_3d"], String(s["text"]), Color("#F2DEC0"), 0.92, 12.0, placed)

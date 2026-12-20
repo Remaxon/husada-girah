@@ -468,6 +468,10 @@ func _spawn_dynamic_entities_3d() -> void:
 			"root": hd["root"],
 			"bush": hd["bush"],
 			"ready_ring": hd["ready_ring"],
+			"herb_id": hid,
+			"specimen_mesh": hd["specimen_mesh"],
+			"specimen_mat": hd["specimen_mat"],
+			"mound": hd["mound"],
 			"name": hname,
 			"is_toxic": is_tox,
 			"is_wijaya": is_wijaya,
@@ -905,13 +909,7 @@ func _sync_herbs_3d() -> void:
 			continue
 		var h2 := d["node_2d"] as Node2D
 		var ready_h: bool = bool(h2.get("is_ready_to_harvest"))
-		var bush := d["bush"] as Node3D
-		if bool(d.get("is_wijaya", false)) and ready_h:
-			var pulse := 1.0 + 0.06 * sin(_elapsed * 3.6 + float(d["phase"]))
-			bush.scale = Vector3(pulse, pulse, pulse)
-			bush.rotation.y += 0.008
-		else:
-			bush.scale = Vector3.ONE if ready_h else Vector3(0.45, 0.35, 0.45)
+		HerbSpecimen3D.sync_state(d, ready_h, _elapsed)
 		(d["ready_ring"] as MeshInstance3D).visible = ready_h
 
 
@@ -1548,7 +1546,7 @@ func _sync_nameplates_2d() -> void:
 			var ready_h: bool = bool((d["node_2d"] as Node2D).get("is_ready_to_harvest"))
 			var is_w: bool = bool(d.get("is_wijaya", false))
 			var col := Color("#FFF080") if is_w else (Color("#E678FF") if bool(d["is_toxic"]) else Color("#C9F7A8"))
-			_place_nameplate(d["np"] as Dictionary, (d["root"] as Node3D).position + Vector3(0.0, 1.25, 0.0), String(d["name"]), col, 0.98 if ready_h else 0.40, 22.0 if is_w else 14.0, placed)
+			_place_nameplate(d["np"] as Dictionary, (d["root"] as Node3D).position + Vector3(0.0, 1.38 if is_w else 1.32, 0.0), String(d["name"]), col, 0.98 if ready_h else 0.40, 22.0 if is_w else 14.0, placed)
 
 
 # ===================== KONTROL KAMERA PUBLIK =====================

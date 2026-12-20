@@ -169,30 +169,29 @@ func apply_s3_env_materials(node: Node, unique_seal_mats: Array[ShaderMaterial] 
 		apply_s3_env_materials(child, unique_seal_mats)
 
 
-func build_herb_s3_3d(herb_name: String, flower_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
+func build_herb_s3_3d(_herb_name: String, _flower_col: Color, is_toxic: bool, herb_id: String) -> Dictionary:
 	var root := Node3D.new()
 	var bush := Node3D.new()
 	root.add_child(bush)
-	var glb_path: String = String(HERB_GLB_MAP_S3.get(herb_id, HERB_GLB_MAP_S2.get(herb_id, "res://assets/stage1_3d/herbal/herbal_rimpang.glb")))
-	var packed := load(glb_path) as PackedScene
-	if packed != null:
-		var inst := packed.instantiate()
-		var sc_h := 1.28 if is_toxic else 1.22
-		inst.scale = Vector3(sc_h, sc_h, sc_h)
-		bush.add_child(inst)
-		apply_herb_glb_materials(inst, flower_col, is_toxic)
-	else:
-		_add_sphere(bush, Vector3(0.0, 0.22, 0.0), 0.24, get_mat("daun_desa"), Vector3(1.2, 0.72, 1.2))
-		_add_sphere(bush, Vector3(0.0, 0.42, 0.0), 0.12, make_custom_toon_mat(flower_col, 0.25, 0.010))
-
-	root.add_child(make_contact_shadow(0.48, 0.32))
 	var is_sacred: bool = herb_id in ["daun_bidara", "kayu_cendana", "bunga_kenanga"]
+	var spec: Dictionary = HerbSpecimen3D.build_specimen(herb_id, 3, is_toxic, is_sacred, false)
+	bush.add_child(spec["specimen_mesh"])
+	root.add_child(spec["mound"])
+	root.add_child(make_contact_shadow(0.48, 0.34))
 	var ring_col: Color = Color(0.88, 0.28, 0.98, 0.90) if is_toxic else (
 		Color(1.0, 0.86, 0.40, 0.80) if is_sacred else Color(0.68, 0.94, 0.52, 0.65)
 	)
 	var ready_ring := make_ground_ring(0.76 if is_toxic else (0.68 if is_sacred else 0.60), ring_col)
 	root.add_child(ready_ring)
-	return {"root": root, "bush": bush, "ready_ring": ready_ring}
+	return {
+		"root": root,
+		"bush": bush,
+		"ready_ring": ready_ring,
+		"herb_id": herb_id,
+		"specimen_mesh": spec["specimen_mesh"],
+		"specimen_mat": spec["specimen_mat"],
+		"mound": spec["mound"],
+	}
 
 
 func build_batu_segel_3d(seal_id: int, with_light: bool = true) -> Dictionary:

@@ -889,6 +889,10 @@ func _spawn_dynamic_entities_3d() -> void:
 			"root": hd["root"],
 			"bush": hd["bush"],
 			"ready_ring": hd["ready_ring"],
+			"herb_id": hid,
+			"specimen_mesh": hd["specimen_mesh"],
+			"specimen_mat": hd["specimen_mat"],
+			"mound": hd["mound"],
 			"name": hname,
 			"is_toxic": is_tox,
 			"np": _create_nameplate(hname, Color("#E678FF") if is_tox else Color("#C9F7A8"), 11),
@@ -1177,7 +1181,7 @@ func _sync_herbs_3d() -> void:
 			continue
 		var h2 := d["node_2d"] as Node2D
 		var ready_h: bool = bool(h2.get("is_ready_to_harvest"))
-		(d["bush"] as Node3D).scale = Vector3.ONE if ready_h else Vector3(0.45, 0.35, 0.45)
+		HerbSpecimen3D.sync_state(d, ready_h, _elapsed)
 		(d["ready_ring"] as MeshInstance3D).visible = ready_h
 
 
@@ -1611,7 +1615,7 @@ func _sync_nameplates_2d() -> void:
 		if is_instance_valid(d["node_2d"]):
 			var ready_h: bool = bool((d["node_2d"] as Node2D).get("is_ready_to_harvest"))
 			var col := Color("#E678FF") if bool(d["is_toxic"]) else Color("#C9F7A8")
-			_place_nameplate(d["np"], (d["root"] as Node3D).position + Vector3(0.0, 1.25, 0.0), String(d["name"]), col, 0.96 if ready_h else 0.42, 14.0, placed)
+			_place_nameplate(d["np"], (d["root"] as Node3D).position + Vector3(0.0, 1.32, 0.0), String(d["name"]), col, 0.96 if ready_h else 0.42, 14.0, placed)
 
 	for s in signpost_entries:
 		_place_nameplate(s["np"], s["pos_3d"], String(s["text"]), Color("#F2DEC0"), 0.92, 12.0, placed)

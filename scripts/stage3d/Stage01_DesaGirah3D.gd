@@ -1069,8 +1069,7 @@ func _sync_herbs() -> void:
 		var h2: Node2D = h2_ref as Node2D
 		var ready_h: bool = bool(h2.get("is_ready_to_harvest"))
 		var bush: Node3D = d["bush"]
-		var lbl: Label3D = d["label"]
-		bush.scale = Vector3.ONE if ready_h else Vector3(0.45, 0.22, 0.45)
+		HerbSpecimen3D.sync_state(d, ready_h, _elapsed)
 		var r_ring: MeshInstance3D = d.get("ready_ring", null)
 		if r_ring != null:
 			r_ring.visible = ready_h
@@ -1595,7 +1594,7 @@ func _sync_nameplates_2d() -> void:
 		var dist_h: float = r.position.distance_to(focus_3d)
 		_place_nameplate(
 			d.get("np", {}),
-			r.position + Vector3(0.0, 1.22, 0.0),
+			r.position + Vector3(0.0, 1.32, 0.0),
 			String(d.get("name", "")),
 			Color(d.get("np_col", Color("#C9F7A8"))),
 			placed_rects,
