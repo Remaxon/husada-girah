@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Husada Girah — Gim Edukasi Alkimia Herbal &amp; Kisah Calon Arang</title>
+  <meta name="description" content="Husada Girah adalah gim edukasi 3D miring tactical action-adventure &amp; herbal alchemy berlatar kisah Calon Arang di Kerajaan Kahuripan. Dibangun dengan Godot Engine 4.7.">
+  <meta name="theme-color" content="#0b1d19">
+
+  <meta property="og:title" content="Husada Girah — Gim Edukasi Alkimia Herbal &amp; Kisah Calon Arang">
+  <meta property="og:description" content="Racik 40 herbal Nusantara dari Lontar Usada, sembuhkan warga terdampak wabah, dan hadapi Calon Arang dalam 4 bab cerita.">
+  <meta property="og:image" content="https://remaxon.github.io/husada-girah/assets/hero_banner.jpg">
+  <meta property="og:url" content="https://remaxon.github.io/husada-girah/">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#tentang">Lewati ke konten utama</a>
+
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Beranda Husada Girah">
+        <img src="assets/favicon.svg" alt="" width="34" height="34">
+        <span class="brand-name">HUSADA GIRAH</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primary-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Navigasi utama">
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#bab">4 Bab</a>
+        <a href="#tokoh">Tokoh</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#kontrol">Kontrol</a>
+        <a href="#tim">Tim</a>
+        <a class="btn btn-sm btn-primary" href="https://github.com/Remaxon/husada-girah/releases/latest" target="_blank" rel="noopener noreferrer">
+          Unduh <span data-release-tag>v1.0.0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="tentang">
+      <canvas id="firefly-canvas" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>Rilis <strong data-release-tag>v1.0.0</strong> · Windows 64-bit</span>
+          </div>
+          <h1 class="hero-title">Husada Girah</h1>
+          <p class="hero-subtitle">Gim Edukasi 3D Miring · Tactical Action-Adventure &amp; Herbal Alchemy</p>
+          <p class="hero-desc">
+            Berlatar kisah rakyat <strong>Calon Arang</strong> di Kerajaan Kahuripan, Anda berperan sebagai <strong>Tabib Wira</strong> dan <strong>Mpu Bahula</strong>. Jelajahi hutan berkabut, pelajari <em>Lontar Usada</em>, padukan 40 herbal Nusantara di Kuali Racik, dan hentikan wabah sebelum menelan seluruh desa.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/Remaxon/husada-girah/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Unduh untuk Windows (.zip)</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/Remaxon/husada-girah" target="_blank" rel="noopener noreferrer">
+              Lihat Repository GitHub
+            </a>
+          </div>
+
+          <dl class="hero-stats" aria-label="Ringkasan konten gim">
+            <div class="stat-item">
+              <dt>Bab Cerita</dt>
+              <dd>4</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Herbal Nusantara</dt>
+              <dd>40</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Gejala &amp; Khasiat</dt>
+              <dd>14</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Engine</dt>
+              <dd>Godot 4.7</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-frame corner-ornament">
+          <div class="hero-frame-inner">
+            <img src="assets/hero_banner.jpg" alt="Kuali Usada bercahaya hijau di tengah hutan bambu berkabut pada layar utama Husada Girah" width="1279" height="720">
+          </div>
+          <figcaption class="hero-caption">
+            <span class="caption-diamond" aria-hidden="true">◆</span>
+            <span>Menu Utama — Hutan Bambu &amp; Kuali Usada</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Fitur Utama -->
+    <section class="section" id="fitur">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Pilar Permainan</p>
+          <h2>Belajar Pengobatan Tradisional Lewat Aksi &amp; Strategi</h2>
+          <p class="section-desc">Setiap keputusan memengaruhi laju Wabah Meter — diagnosa tepat, racik kombinasi herbal yang aman, dan kelola peran dua tokoh di medan yang berbeda.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+              </svg>
+            </div>
+            <h3>Alkimia 40 Herbal &amp; 14 Gejala</h3>
+            <p>Setiap tanaman memiliki khasiat khas seperti Pelega Napas atau Antiseptik Luka. Satu ramuan dapat memenuhi beberapa kebutuhan gejala sekaligus, lengkap dengan validasi keamanan racikan.</p>
+          </article>
+
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <h3>Lontar Usada &amp; Kuali Racik</h3>
+            <p>Rujuk <em>Lontar Usada</em> untuk mengenali khasiat herbal dan rekomendasi pengobatan pasien, lalu padukan bahan di antarmuka <em>Kuali Racik</em> dengan umpan balik kecocokan langsung.</p>
+          </article>
+
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 3h5v5"></path>
+                <path d="M4 20 21 3"></path>
+                <path d="M21 16v5h-5"></path>
+                <path d="M15 15l6 6"></path>
+                <path d="M4 4l5 5"></path>
+              </svg>
+            </div>
+            <h3>Duet Taktis Wira &amp; Bahula</h3>
+            <p>Alihkan kendali seketika dengan <kbd>Tab</kbd>. <strong>Tabib Wira</strong> fokus mendiagnosis dan meracik obat di zona aman, sementara <strong>Mpu Bahula</strong> memanen herbal dan menebas musuh di hutan berkabut.</p>
+          </article>
+
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+            </div>
+            <h3>Tutorial Interaktif &amp; Autosave</h3>
+            <p>Panduan interaktif dengan sorotan <em>spotlight</em> dan panah daun lontar emas menuntun pemain baru hingga penyembuhan pertama, dengan penyimpanan otomatis yang aman melanjutkan progres.</p>
+          </article>
+
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3>Dialog Cel-Shaded &amp; Cutscene</h3>
+            <p>Potret ekspresi karakter bergaya ilustrasi cel-shaded menemani pemeriksaan warga, ditemani cutscene sinematik untuk prolog, pembuka bab puncak, dan akhir cerita.</p>
+          </article>
+
+          <article class="card corner-ornament">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <h3>Audio &amp; BGM Orisinal 3 Fase</h3>
+            <p>Nuansa seruling dan instrumen petik menemani zona aman, berganti ketegangan di hutan berkabut, hingga eskalasi orkestra intens tiga fase saat menghadapi Calon Arang.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Bab -->
+    <section class="section section-alt" id="bab">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Perjalanan 4 Bab</p>
+          <h2>Dari Dukuh Wates Menuju Gua Altar Durga</h2>
+          <p class="section-desc">Setiap bab diselesaikan secara linear — menyingkap asal-usul wabah dari perbatasan desa hingga puncak konfrontasi melawan Calon Arang.</p>
+        </div>
+
+        <div class="stage-tabs" role="tablist" aria-label="Pilih bab permainan">
+          <button class="stage-tab active" type="button" role="tab" aria-selected="true" aria-controls="stage-panel" data-stage="0">
+            <span class="tab-num">Bab 1</span>
+            <span class="tab-name">Dukuh Wates</span>
+          </button>
+          <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-panel" data-stage="1">
+            <span class="tab-num">Bab 2</span>
+            <span class="tab-name">Sendang Hulu</span>
+          </button>
+          <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-panel" data-stage="2">
+            <span class="tab-num">Bab 3</span>
+            <span class="tab-name">Desa Girah</span>
+          </button>
+          <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-panel" data-stage="3">
+            <span class="tab-num">Bab 4</span>
+            <span class="tab-name">Gua Altar Durga</span>
+          </button>
+        </div>
+
+        <div class="stage-panel corner-ornament" id="stage-panel" role="tabpanel">
+          <div class="stage-media">
+            <img id="stage-image" src="assets/screen_stage1.jpg" alt="Suasana Dukuh Wates · Perbatasan Girah pada Bab 1" width="1280" height="720">
+          </div>
+          <div class="stage-info">
+            <span class="stage-kicker" id="stage-kicker">Bab 1 · Pengenalan Usada</span>
+            <h3 id="stage-title">Dukuh Wates · Perbatasan Girah</h3>
+            <p id="stage-desc">Wabah kabut mulai menjalar di perbatasan desa. Bersama tutorial interaktif, Tabib Wira belajar mendiagnosis Mbok Sari, membaca Lontar Usada, meracik ramuan di Kuali, dan bekerja sama dengan Mpu Bahula untuk menjaga pasokan herbal.</p>
+            <ul class="stage-highlights" id="stage-highlights">
+              <li>Tutorial interaktif berbasis tindakan langsung (Wabah Meter dijeda)</li>
+              <li>Zona aman desa berhadapan dengan hutan bambu di perbatasan</li>
+              <li>Penyembuhan perdana warga dengan validasi kombinasi herbal</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tokoh Utama -->
+    <section class="section" id="tokoh">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Tokoh Utama</p>
+          <h2>Mereka yang Terlibat dalam Kabut Girah</h2>
+          <p class="section-desc">Empat figur sentral dengan potret ilustrasi ekspresif yang menghidupkan dialog dan alur konflik cerita.</p>
+        </div>
+
+        <div class="characters-grid">
+          <article class="char-card corner-ornament">
+            <div class="char-portrait">
+              <img src="assets/portrait_wira.png" alt="Potret Tabib Wira" width="280" height="420" loading="lazy">
+            </div>
+            <div class="char-body">
+              <span class="char-role">Tabib · Zona Aman</span>
+              <h3>Tabib Wira</h3>
+              <p>Ahli usada yang memeriksa gejala warga, menelaah catatan Lontar Usada, dan meracik ramuan penyembuh di Kuali.</p>
+            </div>
+          </article>
+
+          <article class="char-card corner-ornament">
+            <div class="char-portrait">
+              <img src="assets/portrait_bahula.png" alt="Potret Mpu Bahula" width="280" height="420" loading="lazy">
+            </div>
+            <div class="char-body">
+              <span class="char-role">Pelindung · Eksplorasi</span>
+              <h3>Mpu Bahula</h3>
+              <p>Pendamping tangkas yang menembus hutan berkabut, memanen herbal liar, serta menangkis ancaman makhluk kabut dengan kerisnya.</p>
+            </div>
+          </article>
+
+          <article class="char-card corner-ornament">
+            <div class="char-portrait">
+              <img src="assets/portrait_ratna.png" alt="Potret Ratna Manggali" width="280" height="420" loading="lazy">
+            </div>
+            <div class="char-body">
+              <span class="char-role">Putri Girah · Penunjuk Jalan</span>
+              <h3>Ratna Manggali</h3>
+              <p>Putri Calon Arang yang terjebak di antara bakti kepada ibunya dan kepedulian terhadap warga yang menderita akibat wabah.</p>
+            </div>
+          </article>
+
+          <article class="char-card corner-ornament">
+            <div class="char-portrait">
+              <img src="assets/portrait_calon_arang.png" alt="Potret Calon Arang" width="280" height="420" loading="lazy">
+            </div>
+            <div class="char-body">
+              <span class="char-role">Pertarungan Puncak · 3 Fase</span>
+              <h3>Calon Arang</h3>
+              <p>Sosok sakti dari Girah yang murkanya membangkitkan kabut wabah hingga puncak pertarungan di Gua Altar Durga.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri -->
+    <section class="section section-alt" id="galeri">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Galeri Cuplikan</p>
+          <h2>Tangkapan Layar Langsung dari Dalam Gim</h2>
+          <p class="section-desc">Klik salah satu cuplikan untuk melihat ukuran penuh.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <button class="gallery-item" type="button" data-full="assets/screen_main_menu.jpg" data-caption="Menu Utama — Latar hutan bambu berkabut dengan animasi partikel dan kuali alkimia">
+            <img src="assets/screen_main_menu.jpg" alt="Menu utama Husada Girah" width="1280" height="720" loading="lazy">
+            <span>Menu Utama Hutan Bambu</span>
+          </button>
+
+          <button class="gallery-item" type="button" data-full="assets/screen_lontar.jpg" data-caption="Lontar Usada — Rujukan khasiat 40 herbal Nusantara dan rekomendasi kombinasi racikan">
+            <img src="assets/screen_lontar.jpg" alt="Antarmuka Lontar Usada di dalam gim" width="1280" height="720" loading="lazy">
+            <span>Lontar Usada In-Game</span>
+          </button>
+
+          <button class="gallery-item" type="button" data-full="assets/screen_kuali.jpg" data-caption="Kuali Racik — Padukan 2–3 herbal sesuai gejala pasien dengan indikator kecocokan langsung">
+            <img src="assets/screen_kuali.jpg" alt="Antarmuka Kuali Racik herbal" width="1280" height="720" loading="lazy">
+            <span>Kuali Racik Alkimia</span>
+          </button>
+
+          <button class="gallery-item" type="button" data-full="assets/screen_dialogue.jpg" data-caption="Dialog Cel-Shaded — Pemeriksaan warga Dukuh Wates dengan potret ekspresi karakter">
+            <img src="assets/screen_dialogue.jpg" alt="Tampilan dialog pemeriksaan Mbok Sari" width="1280" height="720" loading="lazy">
+            <span>Dialog &amp; Pemeriksaan Warga</span>
+          </button>
+
+          <button class="gallery-item" type="button" data-full="assets/screen_tutorial.jpg" data-caption="Tutorial Interaktif — Sorotan spotlight dan panah daun lontar emas menuntun pemain memilih herbal">
+            <img src="assets/screen_tutorial.jpg" alt="Tutorial interaktif saat memilih herbal di Kuali" width="1280" height="720" loading="lazy">
+            <span>Tutorial Interaktif Stage 1</span>
+          </button>
+
+          <button class="gallery-item" type="button" data-full="assets/screen_stage4.jpg" data-caption="Bab 4 · Gua Altar Durga — Zona persiapan berbatu gelap berbatasan langsung dengan kabut ungu altar">
+            <img src="assets/screen_stage4.jpg" alt="Zona aman Bab 4 Gua Altar Durga dengan kabut ungu" width="1280" height="720" loading="lazy">
+            <span>Gua Altar Durga &amp; Kabut</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kontrol & Instalasi -->
+    <section class="section" id="kontrol">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Panduan Bermain</p>
+          <h2>Kontrol Keyboard &amp; Cara Instalasi</h2>
+          <p class="section-desc">Seluruh kendali disesuaikan untuk PC (keyboard &amp; mouse) pada Windows 64-bit.</p>
+        </div>
+
+        <div class="play-grid">
+          <div class="panel corner-ornament">
+            <h3>Kontrol Utama</h3>
+            <div class="controls-list">
+              <div class="control-row">
+                <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <small>atau</small> <kbd>Panah</kbd></span>
+                <span class="action">Bergerak</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>Shift</kbd></span>
+                <span class="action">Lari</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>E</kbd></span>
+                <span class="action">Interaksi · Periksa Warga · Petik Herbal</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>L</kbd></span>
+                <span class="action">Buka Lontar Usada</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>R</kbd></span>
+                <span class="action">Buka Kuali Racik</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>Tab</kbd></span>
+                <span class="action">Ganti Karakter (Wira ↔ Bahula)</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>Spasi</kbd></span>
+                <span class="action">Tebas Keris (Mpu Bahula)</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>Klik Kanan</kbd></span>
+                <span class="action">Hindari / Dash</span>
+              </div>
+              <div class="control-row">
+                <span class="keys"><kbd>Esc</kbd></span>
+                <span class="action">Menu Jeda &amp; Pengaturan</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel corner-ornament">
+            <h3>Cara Unduh &amp; Jalankan</h3>
+            <ol class="install-steps">
+              <li>
+                <strong>Unduh file rilis</strong>
+                <span>Klik tombol unduh untuk mendapatkan <code>HusadaGirah-v1.0-Windows.zip</code> dari halaman GitHub Releases.</span>
+              </li>
+              <li>
+                <strong>Ekstrak seluruh isi <code>.zip</code></strong>
+                <span>Ekstrak ke satu folder khusus — jangan dijalankan langsung dari dalam arsip <code>.zip</code>.</span>
+              </li>
+              <li>
+                <strong>Jalankan <code>HusadaGirah.exe</code></strong>
+                <span>Pastikan file <code>HusadaGirah.pck</code> tetap berada satu folder berdampingan dengan <code>HusadaGirah.exe</code>.</span>
+              </li>
+            </ol>
+
+            <div class="spec-box">
+              <div class="spec-title">Kebutuhan Sistem Minimum</div>
+              <ul>
+                <li><strong>OS:</strong> Windows 10 / 11 (64-bit)</li>
+                <li><strong>Grafis:</strong> Mendukung OpenGL 3.3 (GL Compatibility)</li>
+                <li><strong>Resolusi Dasar:</strong> 1280 × 720 (jendela / layar penuh)</li>
+                <li><strong>Ruang Disk:</strong> ± 250 MB setelah diekstrak</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner CTA -->
+    <section class="section cta-section" id="unduh">
+      <div class="container">
+        <div class="cta-card corner-ornament">
+          <p class="eyebrow">Siap Bermain?</p>
+          <h2>Unduh Husada Girah <span data-release-tag>v1.0.0</span></h2>
+          <p>Gratis, tanpa instalasi rumit — cukup ekstrak dan mainkan di Windows 64-bit.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/Remaxon/husada-girah/releases/latest" target="_blank" rel="noopener noreferrer">
+              Unduh Versi Terbaru
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/Remaxon/husada-girah/releases" target="_blank" rel="noopener noreferrer">
+              Semua Catatan Rilis
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tim -->
+    <section class="section section-alt" id="tim">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Kredit Pengembangan</p>
+          <h2>Tim &amp; Teknologi</h2>
+          <p class="section-desc">Dikembangkan sebagai gim edukasi cerita rakyat Nusantara menggunakan Godot Engine 4.7.</p>
+        </div>
+
+        <div class="team-grid">
+          <article class="team-card corner-ornament">
+            <span class="team-role">Concept, Lead Dev &amp; 3D Art</span>
+            <h3>Dino Andriano</h3>
+            <p>Konsep asli &amp; arahan kreatif, desain sistem alkimia &amp; tutorial, pemrograman inti, pemodelan 3D &amp; animasi, UI/UX, musik &amp; audio, serta pengujian otomatis.</p>
+          </article>
+
+          <article class="team-card corner-ornament">
+            <span class="team-role">Folklore Research &amp; Cinematics</span>
+            <h3>Ahmad Khoirul Anam</h3>
+            <p>Riset sejarah &amp; cerita rakyat Calon Arang, arahan seni &amp; aset awal, serta penyutradaraan, animasi, dan integrasi seluruh cutscene sinematik.</p>
+          </article>
+
+          <article class="team-card corner-ornament">
+            <span class="team-role">Level Blockout &amp; QA Testing</span>
+            <h3>Febrian Abdulloh Jamil</h3>
+            <p>Blockout awal Bab 2–4 (Sendang Hulu, Desa Girah, Gua Altar Durga), evaluasi prototipe, serta pengujian manual, gameplay, dan pelaporan bug.</p>
+          </article>
+        </div>
+
+        <div class="tech-strip" aria-label="Teknologi utama">
+          <span class="tech-pill">Godot Engine 4.7</span>
+          <span class="tech-pill">GDScript</span>
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">Blender</span>
+          <span class="tech-pill">FFmpeg</span>
+          <span class="tech-pill">Blender Studio CC0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-wrap">
+      <div class="footer-brand">
+        <img src="assets/favicon.svg" alt="" width="28" height="28">
+        <div>
+          <strong>Husada Girah</strong>
+          <span>Gim Edukasi Cerita Rakyat Calon Arang · Godot Engine 4.7</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Remaxon/husada-girah" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://github.com/Remaxon/husada-girah/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="#top">Kembali ke Atas ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <button class="lightbox-btn lightbox-close" id="lightbox-close" type="button" aria-label="Tutup tampilan gambar">×</button>
+    <button class="lightbox-btn lightbox-prev" id="lightbox-prev" type="button" aria-label="Gambar sebelumnya">‹</button>
+    <figure class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox-btn lightbox-next" id="lightbox-next" type="button" aria-label="Gambar berikutnya">›</button>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
