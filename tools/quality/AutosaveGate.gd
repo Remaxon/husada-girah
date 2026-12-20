@@ -233,8 +233,23 @@ func regression() -> void:
 	menu._right_drawer_body.get_child(-1).pressed.emit()
 	await tree.create_timer(1.6).timeout
 	check_mist_sound()
+	var mist := GameManager.get_child(-1)
+	while not mist.has_node("Prologue"):
+		await tree.process_frame
+	var prologue = mist.get_node("Prologue")
+	for clip in ["P-01.ogv", "P-02.ogv", "P-03.ogv"]:
+		while prologue._skip.disabled:
+			await tree.process_frame
+		assert(prologue._video.stream.resource_path.get_file() == clip)
+		assert(prologue._video.is_playing() and not menu._music.playing)
+		assert(GameManager.read_checkpoint().progress.game.herbal_inventory.kunyit == 14)
+		prologue._skip.pressed.emit()
+		# A simultaneous finish must not skip the next clip.
+		prologue._video.finished.emit()
 	await tree.scene_changed
 	await tree.process_frame
+	assert(not is_instance_valid(prologue))
+	print("PROLOGUE_SKIP_OK")
 	while tree.paused:
 		await tree.process_frame
 	assert(GameManager.get_herb_count("kunyit") == 2)

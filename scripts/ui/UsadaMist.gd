@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Lives under GameManager across the scene swap in either direction.
 signal failed
 
+const Prologue = preload("res://scripts/ui/Prologue.gd")
 const DIVE := 2.55
 const REVEAL := 1.85
 const SURFACE := Vector2(846, 318)
@@ -54,9 +55,28 @@ func start(background: TextureRect, music: AudioStreamPlayer, first_stage: Packe
 	await dive.finished
 	# Let a completely opaque frame reach the screen before instantiating the world.
 	await tree.process_frame
-	if GameManager.start_journey(first_stage, checkpoint) != OK:
+	var ready_to_start := true
+	if checkpoint.is_empty():
+		# Hanya Permainan Baru. Lanjutkan tetap memakai checkpoint secara langsung.
+		music.stop()
+		_suction.stop()
+		_veil.hide()
+		background.hide()
+		set_process_input(false)
+		var prologue := Prologue.new()
+		add_child(prologue)
+		ready_to_start = await prologue.play()
+		prologue.hide()
+		prologue.queue_free()
+		set_process_input(true)
+		background.show()
+		_veil.show()
+
+	if not ready_to_start or GameManager.start_journey(first_stage, checkpoint) != OK:
 		_approach(0.0, background)
 		music.volume_db = -7.0
+		if not music.playing:
+			music.play()
 		failed.emit()
 		queue_free()
 		return
