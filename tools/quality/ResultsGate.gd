@@ -147,6 +147,18 @@ func report(win: bool) -> void:
 			ScoreManager.discovery_points = 900
 			ScoreManager.streak_bonus_points = 500
 		GameManager.trigger_stage_clear_simulation()
+		if n == 4:
+			var ending := GameManager.cutscene
+			assert(ending != null and ending.video.stream.resource_path.ends_with("Ending.ogv"))
+			GameManager.trigger_stage_clear_simulation()
+			assert(GameManager.cutscene == ending and not result.started)
+			await tree.process_frame
+			key(KEY_E)
+			while GameManager.cutscene != null:
+				await tree.process_frame
+			print("ENDING_ONCE_OK")
+		else:
+			assert(GameManager.cutscene == null)
 	else:
 		GameManager.add_plague(100.)
 		if n==1:
@@ -155,6 +167,7 @@ func report(win: bool) -> void:
 			sim.dialogue.finish_lines()
 	await tree.process_frame
 	await tree.process_frame
+	assert(GameManager.cutscene == null and not tree.paused)
 	assert(hud.visible and result.visible and result.started and result.won==win)
 	assert(result.duration==(3. if win else 2.))
 	if n==1:
@@ -205,6 +218,18 @@ func run() -> void:
 		if n<4:
 			click(result.actions.primary)
 			assert(GameManager.changing_chapter)
+			if n == 3:
+				while GameManager.cutscene == null:
+					await tree.process_frame
+				var film := GameManager.cutscene
+				assert(film.video.stream.resource_path.ends_with("Stage04.ogv"))
+				assert(GameManager.current_stage == 3 and tree.paused)
+				GameManager.advance_chapter(4)
+				assert(GameManager.cutscene == film)
+				await tree.process_frame
+				click(film.next_button)
+				assert(film.next_button.disabled)
+				print("STAGE4_TRANSITION_OK")
 			await tree.scene_changed
 			while GameManager.changing_chapter:
 				await tree.process_frame

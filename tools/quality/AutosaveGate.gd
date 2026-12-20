@@ -233,8 +233,41 @@ func regression() -> void:
 	menu._right_drawer_body.get_child(-1).pressed.emit()
 	await tree.create_timer(1.6).timeout
 	check_mist_sound()
+	while GameManager.cutscene == null:
+		await tree.process_frame
+	var prologue := GameManager.cutscene
+	for clip in ["P-01.ogv", "P-02.ogv", "P-03.ogv"]:
+		while prologue.next_button.disabled:
+			await tree.process_frame
+		await tree.process_frame
+		assert(prologue.video.stream.resource_path.get_file() == clip)
+		assert(prologue.video.is_playing() and not menu._music.playing)
+		assert(GameManager.read_checkpoint().progress.game.herbal_inventory.kunyit == 14)
+		var center := prologue.next_button.get_global_rect().get_center()
+		for down in [true, false]:
+			if clip == "P-01.ogv":
+				var key := InputEventKey.new()
+				key.keycode = KEY_E
+				key.pressed = down
+				tree.root.push_input(key, true)
+			elif clip == "P-02.ogv":
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = center
+				click.pressed = down
+				tree.root.push_input(click, true)
+			else:
+				var touch := InputEventScreenTouch.new()
+				touch.position = center
+				touch.pressed = down
+				tree.root.push_input(touch, true)
+		assert(prologue.next_button.disabled)
+		# A simultaneous finish must not skip the next clip.
+		prologue.video.finished.emit()
 	await tree.scene_changed
 	await tree.process_frame
+	assert(not is_instance_valid(prologue))
+	print("PROLOGUE_SKIP_OK")
 	while tree.paused:
 		await tree.process_frame
 	assert(GameManager.get_herb_count("kunyit") == 2)

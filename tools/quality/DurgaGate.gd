@@ -261,9 +261,22 @@ func run() -> void:
 	assert(dlg.left_id == "wira" and dlg.speaker.text == "Tabib Wira" and dlg.more.text == "Lihat hasil")
 	await _shot("durga_repent_p4")
 
-	key(KEY_E) # finishes repentance -> triggers Stage 4 victory & ChapterResult
+	assert(GameManager.cutscene == null)
+	key(KEY_E) # Finish repentance before showing the ending.
 	await _wait_frames(4)
-	assert(GameManager.stage_ended and hud._end_overlay.visible)
+	var ending := GameManager.cutscene
+	assert(ending != null and ending.video.stream.resource_path.ends_with("Ending.ogv"))
+	assert(GameManager.stage_ended and tree.paused and not hud._end_overlay.started)
+	key(KEY_ESCAPE)
+	await tree.create_timer(0.12).timeout
+	key(KEY_ESCAPE, false)
+	assert(GameManager.cutscene == ending)
+	key(KEY_ESCAPE)
+	await tree.create_timer(0.85).timeout
+	key(KEY_ESCAPE, false)
+	assert(GameManager.cutscene == null and not tree.paused)
+	assert(GameManager.stage_ended and hud._end_overlay.visible and hud._end_overlay.started)
+	print("DURGA_ENDING_HOLD_OK")
 	assert(hud._end_primary_action == "open_epilog")
 	hud._on_end_primary_pressed()
 	await _wait_frames(2)
@@ -278,6 +291,7 @@ func run() -> void:
 	await tree.scene_changed
 	await _wait_frames(5)
 	sim = tree.current_scene.get_node("Simulasi2D")
+	assert(GameManager.cutscene == null)
 	assert(GameManager.stage_ended and sim.game_hud._end_overlay.visible)
 	assert(sim.dialogue.mode.is_empty() and ScoreManager.total_score == won_score)
 	print("DURGA_REPENT_RESUME_OK")
