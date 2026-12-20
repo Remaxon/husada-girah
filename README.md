@@ -78,6 +78,8 @@ Lihat galeri lengkap dan halaman perkenalan interaktif di **[https://remaxon.git
 2. **Ekstrak seluruh isi file `.zip`** ke satu folder (jangan dijalankan langsung dari dalam arsip).
 3. Jalankan **`HusadaGirah.exe`** *(pastikan **`HusadaGirah.pck`** tetap berada satu folder dengan `.exe`)*.
 
+> **Catatan Windows SmartScreen:** Jika muncul layar biru *"Windows protected your PC"*, hal itu normal untuk aplikasi gim independen yang belum memakai sertifikat *code-signing* berbayar. Cukup klik **`More info`** → **`Run anyway`** (hanya muncul sekali saat pertama kali dibuka).
+
 **Kebutuhan Minimum:** Windows 10/11 (64-bit) · GPU mendukung OpenGL 3.3 (*GL Compatibility*) · Resolusi dasar 1280 × 720 · Ruang disk ± 250 MB setelah diekstrak.
 
 ---
