@@ -93,7 +93,7 @@ func render() -> void:
 	hover = ""
 	clear_children(screen)
 	map_view = null
-	if page in ["pause","guide","settings","confirm","chapters"]:
+	if page in ["pause","guide","settings","confirm"]:
 		pause_screen()
 	else:
 		panel(screen,Rect2(65,38,1150,644),Color(INK,.98))
@@ -261,7 +261,7 @@ func pause_screen() -> void:
 	label(screen,Rect2(89,56,420,58),"HUSADA GIRAH",39,GOLD,true)
 	rule(screen,91,123,320)
 	label(screen,Rect2(93,134,425,42),chapter,15,MUTED)
-	var items := [["resume","Lanjutkan"],["inventory","Kantong Herbal"],["journal","Catatan Perjalanan"],["map","Peta Wilayah"],["book","Lontar Usada"],["guide","Panduan Bermain"],["settings","Pengaturan"],["chapters","Pindah Bab"],["retry","Mulai Ulang Bab"],["menu","Kembali ke Menu Utama"]]
+	var items := [["resume","Lanjutkan"],["inventory","Kantong Herbal"],["journal","Catatan Perjalanan"],["map","Peta Wilayah"],["book","Lontar Usada"],["guide","Panduan Bermain"],["settings","Pengaturan"],["retry","Mulai Ulang Bab"],["menu","Kembali ke Menu Utama"]]
 	for i in items.size():
 		var item: Array = items[i]
 		var active: bool = item[0]==page or (page=="pause" and i==0)
@@ -276,7 +276,7 @@ func pause_screen() -> void:
 	label(screen,Rect2(765,655,404,38),saved,16,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	if page=="pause":
 		return
-	var titles := {"guide":"Panduan Bermain","settings":"Pengaturan","confirm":"Konfirmasi","chapters":"Pindah Bab"}
+	var titles := {"guide":"Panduan Bermain","settings":"Pengaturan","confirm":"Konfirmasi"}
 	panel(screen,Rect2(521,48,677,593),Color(INK,.97))
 	label(screen,Rect2(563,67,510,51),titles[page],30,GOLD,true)
 	rule(screen,562,130,588)
@@ -295,14 +295,9 @@ func pause_screen() -> void:
 			var msg := "Mulai ulang bab ini? Kemajuan sejak awal bab akan diganti."
 			if confirm=="menu":
 				msg = "Kembali ke menu utama? Perjalanan dapat dilanjutkan dari autosave terakhir."
-			elif confirm.begins_with("chapter"):
-				msg = "Pindah ke "+NAMES[int(confirm.right(1))]+"? Progres saat ini akan diganti dengan awal bab pilihanmu."
 			label(screen,Rect2(572,242,571,135),msg,22,PAPER,true,CENTER)
 			button("back",Rect2(609,440,220,52),"Batal")
 			button("accept",Rect2(874,440,220,52),"Ya, lanjutkan",true)
-		"chapters":
-			for i in range(1,5):
-				button("chapter"+str(i),Rect2(568,125+81*i,565,60),ROMAN[i]+"    "+NAMES[i]+("    ·    Aktif" if stage==i else ""),stage==i)
 
 func settings() -> void:
 	var tabs := ["Audio","Tampilan","Antarmuka","Dialog"]
@@ -373,7 +368,7 @@ func act(id: String) -> void:
 		hud.alerts.enabled = setting("notifications")
 	elif id=="fullscreen":
 		prefs.change(id,not prefs.read(id))
-	elif id in ["journal","map","settings","guide","chapters"]:
+	elif id in ["journal","map","settings","guide"]:
 		navigate(id)
 		return
 	elif id=="previous" or id=="next":
@@ -384,9 +379,7 @@ func act(id: String) -> void:
 		else:
 			hud.pause_button_pressed.emit()
 		return
-	elif id in ["retry","menu"] or id.begins_with("chapter"):
-		if id=="chapter"+str(stage):
-			return
+	elif id in ["retry","menu"]:
 		confirm = id
 		navigate("confirm")
 		return
@@ -396,8 +389,6 @@ func act(id: String) -> void:
 			GameManager.go_to_main_menu()
 		elif confirm=="retry":
 			hud.retry_stage_requested.emit()
-		else:
-			GameManager.go_to_stage(int(confirm.right(1)))
 		return
 	elif id.begins_with("filter"):
 		var key := id.trim_prefix("filter")

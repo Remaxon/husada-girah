@@ -144,6 +144,10 @@ func chapter() -> void:
 	assert(not GameManager.is_gameplay_blocked())
 	click(hud._menu_toggle_btn)
 	assert(desk.visible and desk.page=="pause")
+	assert(not desk.actions.has("chapters"), "Pindah Bab harus dihapus dari menu jeda Esc")
+	assert(desk.actions.has("retry") and desk.actions.has("menu"))
+	desk.act("chapters")
+	assert(desk.page=="pause")
 	await shot("pause")
 	desk.act("settings")
 	for i in 4:

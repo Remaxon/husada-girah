@@ -75,10 +75,6 @@ var _potions_hbox: HBoxContainer
 
 var _pause_overlay: Control
 var _pause_retry_btn: Button
-var _pause_stage1_btn: Button
-var _pause_stage2_btn: Button
-var _pause_stage3_btn: Button
-var _pause_stage4_btn: Button
 var _bharada_dialog_overlay: Control
 var _bharada_dialog_label: Label
 var _bharada_page_label: Label
@@ -2001,45 +1997,6 @@ func _build_pause_overlay(parent: Control) -> void:
 	_pause_retry_btn.pressed.connect(func() -> void: retry_stage_requested.emit())
 	v.add_child(_pause_retry_btn)
 
-	var nav_hdr: Label = Label.new()
-	nav_hdr.text = "Tujuan perjalanan" if use_lontar_style else "PILIH STAGE PROTOTYPE:"
-	nav_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nav_hdr.add_theme_font_size_override("font_size", 12)
-	nav_hdr.add_theme_color_override("font_color", Color(0.92, 0.84, 0.6))
-	v.add_child(nav_hdr)
-
-	_pause_stage1_btn = Button.new()
-	_pause_stage1_btn.text = "Stage 1: Desa Girah"
-	_pause_stage1_btn.custom_minimum_size = Vector2(0, 35)
-	_pause_stage1_btn.focus_mode = Control.FOCUS_NONE
-	_pause_stage1_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.34, 0.44), Color(0.65, 0.85, 0.95), 2, 6))
-	_pause_stage1_btn.pressed.connect(func() -> void: GameManager.go_to_stage(1))
-	v.add_child(_pause_stage1_btn)
-
-	_pause_stage2_btn = Button.new()
-	_pause_stage2_btn.text = "Stage 2: Hutan Bambu & Sendang Girah"
-	_pause_stage2_btn.custom_minimum_size = Vector2(0, 35)
-	_pause_stage2_btn.focus_mode = Control.FOCUS_NONE
-	_pause_stage2_btn.add_theme_stylebox_override("normal", _make_box(Color(0.18, 0.34, 0.44), Color(0.65, 0.85, 0.95), 2, 6))
-	_pause_stage2_btn.pressed.connect(func() -> void: GameManager.go_to_stage(2))
-	v.add_child(_pause_stage2_btn)
-
-	_pause_stage3_btn = Button.new()
-	_pause_stage3_btn.text = "Stage 3: Sekitar Pedepokan Girah"
-	_pause_stage3_btn.custom_minimum_size = Vector2(0, 35)
-	_pause_stage3_btn.focus_mode = Control.FOCUS_NONE
-	_pause_stage3_btn.add_theme_stylebox_override("normal", _make_box(Color(0.34, 0.18, 0.46), Color(0.84, 0.62, 0.98), 2, 6))
-	_pause_stage3_btn.pressed.connect(func() -> void: GameManager.go_to_stage(3))
-	v.add_child(_pause_stage3_btn)
-
-	_pause_stage4_btn = Button.new()
-	_pause_stage4_btn.text = "Stage 4: Altar Kuil Durga (Boss)"
-	_pause_stage4_btn.custom_minimum_size = Vector2(0, 35)
-	_pause_stage4_btn.focus_mode = Control.FOCUS_NONE
-	_pause_stage4_btn.add_theme_stylebox_override("normal", _make_box(Color(0.46, 0.14, 0.24), Color(0.98, 0.62, 0.72), 2, 6))
-	_pause_stage4_btn.pressed.connect(func() -> void: GameManager.go_to_stage(4))
-	v.add_child(_pause_stage4_btn)
-
 	var btn_pause_menu: Button = Button.new()
 	btn_pause_menu.text = "Kembali ke Menu Utama"
 	btn_pause_menu.custom_minimum_size = Vector2(0, 36)
@@ -2862,18 +2819,6 @@ func _on_stage_lost(summary: Dictionary) -> void:
 func _refresh_pause_buttons() -> void:
 	if _pause_retry_btn != null:
 		_pause_retry_btn.text = "Ulangi Stage %d dari Awal" % GameManager.current_stage
-	if _pause_stage1_btn != null:
-		_pause_stage1_btn.disabled = (GameManager.current_stage == 1)
-		_pause_stage1_btn.text = "Stage 1: Dukuh Wates (3D)" + (" (Aktif)" if GameManager.current_stage == 1 else "")
-	if _pause_stage2_btn != null:
-		_pause_stage2_btn.disabled = (GameManager.current_stage == 2)
-		_pause_stage2_btn.text = "Stage 2: Pulau Sendang (3D)" + (" (Aktif)" if GameManager.current_stage == 2 else "")
-	if _pause_stage3_btn != null:
-		_pause_stage3_btn.disabled = (GameManager.current_stage == 3)
-		_pause_stage3_btn.text = "Stage 3: Inti Desa Girah & Pedepokan" + (" (Aktif)" if GameManager.current_stage == 3 else "")
-	if _pause_stage4_btn != null:
-		_pause_stage4_btn.disabled = (GameManager.current_stage == 4)
-		_pause_stage4_btn.text = "Stage 4: Setra Gandamayu & Altar Durga" + (" (Aktif)" if GameManager.current_stage == 4 else "")
 
 
 func _on_end_primary_pressed() -> void:
