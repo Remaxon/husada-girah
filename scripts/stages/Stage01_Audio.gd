@@ -400,6 +400,9 @@ func _finish(cue: StringName) -> void:
 	_transition_cue.stop()
 	_kill_fade_tween()
 	_fade_tween = create_tween()
+	if _is_boss_mode and GameManager.boss_shields_remaining == 0:
+		# Selesaikan fade saat Ending menjeda dunia agar musik bos tidak kembali.
+		_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_fade_tween.set_parallel(true)
 	_fade_tween.tween_property(music, "volume_db", -55.0, 0.65)
 	_fade_tween.tween_property(_music_alt, "volume_db", -55.0, 0.65)

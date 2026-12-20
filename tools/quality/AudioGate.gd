@@ -191,6 +191,11 @@ func _run_stage4() -> void:
 	await tree.create_timer(0.8).timeout
 	st = audio.get_active_bgm_state()
 	assert(not bool(st.primary_playing) and not bool(st.alt_playing), "Stage 4 boss tracks must stop after finish")
+	var ending := GameManager.cutscene
+	assert(ending != null and ending.video.is_playing() and ending.video.bus == &"Master")
+	ending.next_button.pressed.emit()
+	await _wait_frames(3)
+	assert(not is_instance_valid(ending) and not tree.paused)
 	print("AUDIO_STAGE4_OK")
 
 

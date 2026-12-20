@@ -918,18 +918,41 @@ func start_journey(first_stage: PackedScene, checkpoint: Dictionary = {}) -> Err
 	return result
 
 
+const CutscenePlayer = preload("res://scripts/ui/CutscenePlayer.gd")
+var cutscene: CutscenePlayer
 var changing_chapter := false
 
 
+func play_cutscene(paths: Array) -> bool:
+	if cutscene != null:
+		return false
+	var tree := get_tree()
+	var was_paused := tree.paused
+	tree.paused = true
+	cutscene = CutscenePlayer.new()
+	add_child(cutscene)
+	var ok := await cutscene.play(paths)
+	cutscene.hide()
+	cutscene.queue_free()
+	cutscene = null
+	tree.paused = was_paused
+	return ok
+
+
 func advance_chapter(stage_number: int) -> void:
-	if changing_chapter or returning_to_menu or not stage_ended or not STAGE_SCENES.has(stage_number):
+	if changing_chapter or returning_to_menu or cutscene != null or not stage_ended or not STAGE_SCENES.has(stage_number):
+		return
+	if stage_number == 4 and (current_stage != 3 or not _outcome.get("won", false)):
 		return
 	changing_chapter = true
 	var tree := get_tree()
 	var mist := preload("res://scripts/ui/UsadaMist.gd").new()
 	add_child(mist)
 	await mist.cover_gameplay(tree.current_scene)
-	if go_to_stage(stage_number, true) != OK:
+	var ready_to_enter := true
+	if stage_number == 4:
+		ready_to_enter = await mist.play_clips([CutscenePlayer.BEFORE_STAGE_4])
+	if not ready_to_enter or go_to_stage(stage_number, true) != OK:
 		mist.restore_gameplay()
 	else:
 		await tree.scene_changed
@@ -1123,6 +1146,8 @@ func trigger_stage_clear_simulation() -> void:
 
 
 func _trigger_stage_won() -> void:
+	if stage_ended:
+		return
 	stage_ended = true
 	bank_pouch_silently()
 	set_plague_paused("stage_end", true)
@@ -1141,6 +1166,9 @@ func _trigger_stage_won() -> void:
 	_outcome = {"won": true, "summary": summary}
 	_save_checkpoint()
 	EventBus.stage_won.emit(summary)
+	# Hanya kemenangan baru. Memuat hasil tersimpan tidak mengulang film.
+	if current_stage == 4 and is_boss_stage and boss_shields_remaining == 0:
+		play_cutscene([CutscenePlayer.ENDING])
 
 
 func _trigger_stage_lost() -> void:

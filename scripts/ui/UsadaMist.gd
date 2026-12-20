@@ -45,6 +45,14 @@ func _process(delta: float) -> void:
 	_mist.set_shader_parameter("seconds", _clock)
 
 
+func play_clips(paths: Array) -> bool:
+	_suction.stop()
+	set_process_input(false)
+	var ok := await GameManager.play_cutscene(paths)
+	set_process_input(true)
+	return ok
+
+
 func start(background: TextureRect, music: AudioStreamPlayer, first_stage: PackedScene, checkpoint: Dictionary) -> void:
 	var tree := get_tree()
 	var dive := create_tween().set_parallel()
@@ -54,9 +62,17 @@ func start(background: TextureRect, music: AudioStreamPlayer, first_stage: Packe
 	await dive.finished
 	# Let a completely opaque frame reach the screen before instantiating the world.
 	await tree.process_frame
-	if GameManager.start_journey(first_stage, checkpoint) != OK:
+	var ready_to_start := true
+	if checkpoint.is_empty():
+		# Hanya Permainan Baru. Lanjutkan tetap memakai checkpoint secara langsung.
+		music.stop()
+		ready_to_start = await play_clips(GameManager.CutscenePlayer.PROLOGUE)
+
+	if not ready_to_start or GameManager.start_journey(first_stage, checkpoint) != OK:
 		_approach(0.0, background)
 		music.volume_db = -7.0
+		if not music.playing:
+			music.play()
 		failed.emit()
 		queue_free()
 		return
